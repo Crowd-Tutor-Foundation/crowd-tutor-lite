@@ -137,9 +137,17 @@ export function answerScaffoldQuestion(state, selectedOptionId, { isCorrectOverr
     };
   }
 
-  // Incorrect -> descend into subQuestions tier if available
-  if (Array.isArray(question.subQuestions) && question.subQuestions.length > 0) {
-    nextStack.push({ siblings: question.subQuestions, index: 0 });
+  // Incorrect -> prefer misconception-specific branch, else fall back to shared subQuestions
+  const targetedBranch = question.subQuestionsByOptionId?.[selectedOptionId];
+  const nextChildren =
+    Array.isArray(targetedBranch) && targetedBranch.length > 0
+      ? targetedBranch
+      : Array.isArray(question.subQuestions) && question.subQuestions.length > 0
+      ? question.subQuestions
+      : null;
+
+  if (nextChildren) {
+    nextStack.push({ siblings: nextChildren, index: 0 });
     const nextDepth = nextStack.length - 1;
     return {
       state: {

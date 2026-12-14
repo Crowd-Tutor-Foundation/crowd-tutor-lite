@@ -44,6 +44,7 @@ import {
 } from './utils/scaffoldTree.js';
 import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
+import BlindMapWidget from './components/BlindMapWidget.jsx';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -301,7 +302,12 @@ export default function LiteApp() {
     setSavedPackagePreview(null);
   };
 
-  const currentActivity = activePackage?.activities?.[stepIndex] || null;
+  const baseActivity = activePackage?.activities?.[stepIndex] || null;
+  // Support difficulty-specific question variants when provided via `byDifficulty`
+  const currentActivity =
+    baseActivity && baseActivity.byDifficulty?.[difficulty]
+      ? { ...baseActivity, ...baseActivity.byDifficulty[difficulty] }
+      : baseActivity;
 
   // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
   useEffect(() => {
@@ -840,6 +846,22 @@ export default function LiteApp() {
                   <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
                     {currentActivity.prompt}
                   </p>
+                )}
+
+                {/* BESPOKE INTERACTIVE BLIND MAP (Leaflet + OpenStreetMap, Zero API Key) */}
+                {currentActivity.type === 'map_label' && (
+                  <div className="mt-4">
+                    <BlindMapWidget
+                      center={currentActivity.center}
+                      zoom={currentActivity.zoom}
+                      prompt={currentActivity.mapPrompt || 'Tap the correct pin on the blind map.'}
+                      pins={currentActivity.pins || []}
+                      targetPinId={currentActivity.targetPinId}
+                      onSelectPin={({ pinId, isCorrect }) =>
+                        recordEvent('map_label_pick', { activityId: currentActivity.id, pinId, isCorrect })
+                      }
+                    />
+                  </div>
                 )}
 
                 {/* M1: VIDEO CONCEPT MAP */}

@@ -534,7 +534,50 @@ export const GUELPH_FRANCHISE_DEMO = {
         "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
         "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
       },
-      "audioUrl": ep2M1HookAudio
+      "audioUrl": ep2M1HookAudio,
+      "byDifficulty": {
+        "easy": {
+          "prompt": "Which street cuts straight through St. George’s Square as downtown Guelph’s main spine?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wyndham Street"
+            },
+            {
+              "id": "b",
+              "label": "Carden Street"
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Yes! Wyndham Street is the central spine running straight through St. George’s Square.",
+            "b": "Carden Street sits east along Market Square beside the railway — Wyndham is the central spine."
+          }
+        },
+        "hard": {
+          "prompt": "John Galt felled the maple tree in 1827 without London approval. Why does Woolwich Street jut out awkwardly like a thumb today?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Canada Company sold off public Priory square land after firing Galt in 1829"
+            },
+            {
+              "id": "b",
+              "label": "Charles Prior traced an accidental crooked thumbprint on the stump"
+            },
+            {
+              "id": "c",
+              "label": "The 1980s Eaton Centre moved Woolwich east by two blocks"
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Sharp! Selling off The Priory square land after 1829 broke Galt’s symmetry and left Woolwich jutting out.",
+            "b": "Urban historian Gilbert Stelter disputes the handprint myth — Galt actually adapted European/Buffalo plans.",
+            "c": "The Eaton Centre enclosed Quebec Street, not Woolwich."
+          }
+        }
+      }
     },
     {
       "id": "ep-wyndham-street-m1",
@@ -556,6 +599,51 @@ export const GUELPH_FRANCHISE_DEMO = {
       ],
       "startSeconds": 0,
       "endSeconds": 90
+    },
+    {
+      "id": "ep-wyndham-street-map",
+      "conceptId": "ep-wyndham-street",
+      "phase": "multisensory",
+      "type": "map_label",
+      "title": "Blind Map: Spot St. George’s Square",
+      "prompt": "Street labels are hidden. Find the focal hub where Wyndham meets Quebec & Douglas.",
+      "mapPrompt": "Tap the pin marking St. George’s Square (Wyndham & Quebec):",
+      "center": {
+        "lat": 43.5453,
+        "lng": -80.2492
+      },
+      "zoom": 16,
+      "targetPinId": "st-georges",
+      "pins": [
+        {
+          "id": "st-georges",
+          "label": "St. George’s Square",
+          "lat": 43.5453,
+          "lng": -80.2492,
+          "note": "The hub of Galt’s 1827 radial fan where Wyndham meets Quebec & Douglas."
+        },
+        {
+          "id": "city-hall",
+          "label": "City Hall / Carden St",
+          "lat": 43.5448,
+          "lng": -80.2478,
+          "note": "Borders Market Square where the 1856 railway cut the square in two."
+        },
+        {
+          "id": "albion",
+          "label": "Albion Hotel (49 Norfolk St)",
+          "lat": 43.5458,
+          "lng": -80.2512,
+          "note": "Historic 1863 hotel near Norfolk & Douglas — site of the 1856 water pipe."
+        },
+        {
+          "id": "basilica",
+          "label": "Basilica (Catholic Hill)",
+          "lat": 43.5444,
+          "lng": -80.2513,
+          "note": "Joseph Connolly’s limestone spire overlooking the radial core."
+        }
+      ]
     },
     {
       "id": "ep-wyndham-street-m3",

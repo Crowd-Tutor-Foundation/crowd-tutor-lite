@@ -89,4 +89,28 @@ describe('recursive scaffoldTree engine', () => {
     expect(r.state.mastered).toBe(true);
     expect(r.state.attempts).toBe(7);
   });
+
+  it('branches into misconception-specific subQuestionsByOptionId when provided', () => {
+    const branchingTree = {
+      id: 'root-b',
+      prompt: 'Which street is at St. George’s Square?',
+      correctOptionId: 'wyndham',
+      subQuestionsByOptionId: {
+        gordon: [
+          { id: 'fix-gordon', prompt: 'Where does Gordon begin?', correctOptionId: 'waterloo' },
+        ],
+        carden: [
+          { id: 'fix-carden', prompt: 'Which landmark borders Carden?', correctOptionId: 'city-hall' },
+        ],
+      },
+    };
+
+    const gordonMiss = answerScaffoldQuestion(createScaffoldState(branchingTree), 'gordon');
+    expect(gordonMiss.outcome).toBe('incorrect_descend');
+    expect(getCurrentQuestion(gordonMiss.state).question.id).toBe('fix-gordon');
+
+    const cardenMiss = answerScaffoldQuestion(createScaffoldState(branchingTree), 'carden');
+    expect(cardenMiss.outcome).toBe('incorrect_descend');
+    expect(getCurrentQuestion(cardenMiss.state).question.id).toBe('fix-carden');
+  });
 });
