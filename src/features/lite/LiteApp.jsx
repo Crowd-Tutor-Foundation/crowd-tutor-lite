@@ -18,6 +18,8 @@ import {
   Flame,
   Layers,
   Users,
+  Volume2,
+  Square,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
@@ -93,7 +95,51 @@ export default function LiteApp() {
   // Export state
   const [exportStatus, setExportStatus] = useState('');
   const [encryptedEnvelope, setEncryptedEnvelope] = useState(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const fileInputRef = useRef(null);
+
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  };
+
+  useEffect(() => {
+    stopSpeech();
+    return () => stopSpeech();
+  }, [stepIndex, view]);
+
+  const buildNarrationText = (activity) => {
+    if (!activity) return '';
+    const parts = [activity.title, activity.prompt];
+    if (activity.etymology) parts.push(`Etymology: ${activity.etymology}`);
+    if (activity.discoveryLineage) parts.push(`History: ${activity.discoveryLineage}`);
+    if (activity.analogicalBridge) parts.push(`Analogy: ${activity.analogicalBridge}`);
+    if (Array.isArray(activity.callouts)) parts.push(...activity.callouts);
+    if (activity.phase1?.mnemonicKey) parts.push(`Mnemonic key: ${activity.phase1.mnemonicKey}`);
+    return parts.filter(Boolean).join('. ');
+  };
+
+  const handleToggleSpeech = (activity) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setErrorMessage('Text-to-speech is not supported in this browser.');
+      return;
+    }
+    if (isSpeaking) {
+      stopSpeech();
+      return;
+    }
+    const text = buildNarrationText(activity);
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.98;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   const recordEvent = (type, detail = {}) => {
     setEvents((prev) => [
@@ -577,9 +623,34 @@ export default function LiteApp() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                {currentActivity.title || 'Learning Activity'}
-              </h2>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                  {currentActivity.title || 'Learning Activity'}
+                </h2>
+                {currentActivity.audioUrl ? (
+                  <audio controls src={currentActivity.audioUrl} className="h-8 max-w-[220px]" />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSpeech(currentActivity)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                      isSpeaking
+                        ? 'border-teal-600 bg-teal-50 text-teal-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Square className="h-3 w-3 fill-current" /> Stop
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5" /> Listen
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
               <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
                 {currentActivity.prompt}
               </p>
