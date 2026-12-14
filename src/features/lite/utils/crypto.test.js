@@ -98,7 +98,7 @@ describe('Crowd Tutor Lite crypto & schema utilities', () => {
       version: 1,
       title: 'Intro to Neuroplasticity',
       concepts: [{ id: 'c1', title: 'Synaptic Pruning', prerequisites: [] }],
-      activities: [{ id: 'a1', conceptId: 'c1', phase: 'motivational', prompt: 'Why care?' }],
+      activities: [{ id: 'a1', conceptId: 'c1', phase: 'meaningful', prompt: 'Origin & roots?' }],
     };
     expect(validateMmmaapPackage(validPkg)).toEqual({ valid: true, errors: [] });
 

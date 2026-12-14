@@ -14,6 +14,10 @@ import {
   RotateCcw,
   MapPin,
   Trash2,
+  BookOpen,
+  Flame,
+  Layers,
+  Users,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
@@ -29,12 +33,12 @@ import {
 import { DEMO_MMMAAP_PACKAGE } from './data/samplePackage.js';
 
 const PHASE_LABELS = {
-  motivational: 'Motivational',
-  multi_sensory: 'Multi-Sensory',
-  meaningful: 'Meaningful',
-  active: 'Active Check',
-  assessment: 'Assessment',
-  action_plan: 'Action Plan',
+  multisensory: 'M1 · Multisensory',
+  motivational: 'M2 · Motivational',
+  meaningful: 'M3 · Meaningful (Roots)',
+  active: 'A1 · Active (Dual-Phase)',
+  applied: 'A2 · Applied (Ladder)',
+  peer: 'P1 · Peer Commons',
 };
 
 function makeRandomId() {
@@ -81,6 +85,8 @@ export default function LiteApp() {
   const [stepIndex, setStepIndex] = useState(0);
   const [responses, setResponses] = useState({});
   const [quizFeedback, setQuizFeedback] = useState({});
+  const [activeState, setActiveState] = useState({}); // { [activityId]: { unlocked, drillIndex, streak, answers } }
+  const [ladderState, setLadderState] = useState({}); // { [activityId]: { tier: 'medium'|'easy'|'hard', mediumChoice, mediumChecked } }
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
 
@@ -107,6 +113,8 @@ export default function LiteApp() {
     setStepIndex(0);
     setResponses({});
     setQuizFeedback({});
+    setActiveState({});
+    setLadderState({});
     setEncryptedEnvelope(null);
     setExportStatus('');
     const newSessionId = makeRandomId();
@@ -603,6 +611,335 @@ export default function LiteApp() {
                     })}
                   </div>
                 )}
+
+              {/* M3: MEANINGFUL (Etymology, Discovery Lineage & Analogical Bridge) */}
+              {currentActivity.type === 'meaningful' && (
+                <div className="mt-5 space-y-3">
+                  {currentActivity.etymology && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-900">
+                        <BookOpen className="h-3.5 w-3.5" /> Etymological Root
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-amber-950">
+                        {currentActivity.etymology}
+                      </p>
+                    </div>
+                  )}
+                  {currentActivity.discoveryLineage && (
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-indigo-900">
+                        Discovery Lineage &amp; History
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-indigo-950">
+                        {currentActivity.discoveryLineage}
+                      </p>
+                    </div>
+                  )}
+                  {currentActivity.analogicalBridge && (
+                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
+                        Analogical Bridge
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-teal-950">
+                        {currentActivity.analogicalBridge}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* A1: ACTIVE TWO-PHASE COGNITIVE ENGINE */}
+              {currentActivity.type === 'active_dual_phase' && (() => {
+                const st = activeState[currentActivity.id] || {
+                  unlocked: false,
+                  drillIndex: 0,
+                  streak: 0,
+                  selected: {},
+                };
+                const updateActive = (patch) =>
+                  setActiveState((prev) => ({
+                    ...prev,
+                    [currentActivity.id]: { ...st, ...patch },
+                  }));
+                const items = currentActivity.phase2?.items || [];
+                const item = items[st.drillIndex];
+                const chosenId = item ? st.selected[item.id] : null;
+                const isCorrect = item && chosenId === item.correctOptionId;
+
+                return (
+                  <div className="mt-5 space-y-5">
+                    {/* Phase 1: Slow Elaborative Encoding */}
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                        Phase 1 · Slow Elaborative Encoding
+                      </p>
+                      {currentActivity.phase1?.mnemonicKey && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                          <strong>Mnemonic Key:</strong> {currentActivity.phase1.mnemonicKey}
+                        </div>
+                      )}
+                      {currentActivity.phase1?.bridge && (
+                        <p className="text-sm text-slate-700">{currentActivity.phase1.bridge}</p>
+                      )}
+                      {currentActivity.phase1?.selfExplainPrompt && (
+                        <div>
+                          <p className="text-xs font-semibold text-slate-800">
+                            {currentActivity.phase1.selfExplainPrompt}
+                          </p>
+                          <textarea
+                            rows={3}
+                            value={responses[currentActivity.id] || ''}
+                            onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
+                            placeholder={currentActivity.phase1.placeholder || 'Explain in your own words...'}
+                            className="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                          />
+                        </div>
+                      )}
+                      {!st.unlocked && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateActive({ unlocked: true });
+                            recordEvent('active_gate_attested', {
+                              activityId: currentActivity.id,
+                              conceptId: currentActivity.conceptId,
+                            });
+                          }}
+                          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                          {currentActivity.phase1?.gateLabel || 'I’ve Encoded This → Start Rapid Recall'}
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Phase 2: Fast-Paced Rapid Retrieval Speed Drill */}
+                    {st.unlocked && item && (
+                      <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
+                            Phase 2 · Rapid Recall ({st.drillIndex + 1}/{items.length})
+                          </p>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+                            <Flame className="h-3.5 w-3.5" /> Streak: {st.streak}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-slate-900">{item.question}</p>
+                        <div className="space-y-2">
+                          {item.options.map((opt) => {
+                            const picked = chosenId === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  if (chosenId) return;
+                                  const correct = opt.id === item.correctOptionId;
+                                  const nextStreak = correct ? st.streak + 1 : 0;
+                                  updateActive({
+                                    streak: nextStreak,
+                                    selected: { ...st.selected, [item.id]: opt.id },
+                                  });
+                                  recordEvent('speed_drill_attempt', {
+                                    activityId: currentActivity.id,
+                                    drillItemId: item.id,
+                                    correct,
+                                    streak: nextStreak,
+                                  });
+                                }}
+                                className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                                  picked
+                                    ? opt.id === item.correctOptionId
+                                      ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-950'
+                                      : 'border-red-500 bg-red-50 font-semibold text-red-950'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {chosenId && (
+                          <div
+                            className={`rounded-lg border p-3 text-xs ${
+                              isCorrect
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                                : 'border-amber-200 bg-amber-50 text-amber-950'
+                            }`}
+                          >
+                            {item.feedbackByOptionId?.[chosenId] ||
+                              (isCorrect ? 'Correct!' : 'Review the concept root and try the next item.')}
+                          </div>
+                        )}
+                        {chosenId && st.drillIndex + 1 < items.length && (
+                          <button
+                            type="button"
+                            onClick={() => updateActive({ drillIndex: st.drillIndex + 1 })}
+                            className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
+                          >
+                            Next Drill Item <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* A2: APPLIED HIERARCHICAL MASTERY LADDER */}
+              {currentActivity.type === 'applied_ladder' && (() => {
+                const lst = ladderState[currentActivity.id] || {
+                  tier: 'medium',
+                  mediumChoice: null,
+                  mediumChecked: false,
+                };
+                const setTier = (tier) => {
+                  setLadderState((prev) => ({
+                    ...prev,
+                    [currentActivity.id]: { ...lst, tier },
+                  }));
+                  recordEvent('ladder_tier_changed', {
+                    activityId: currentActivity.id,
+                    tier,
+                  });
+                };
+
+                return (
+                  <div className="mt-5 space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { id: 'easy', label: 'Easy · Scaffolding (3 Steps)' },
+                        { id: 'medium', label: 'Medium · Benchmark' },
+                        { id: 'hard', label: 'Hard · Capstone' },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setTier(t.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                            lst.tier === t.id
+                              ? 'border-teal-600 bg-teal-600 text-white'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Layers className="h-3.5 w-3.5" />
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {lst.tier === 'easy' && currentActivity.easy && (
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+                        <p className="text-sm font-bold text-emerald-950">{currentActivity.easy.title}</p>
+                        {currentActivity.easy.steps?.map((s, i) => (
+                          <div key={i} className="rounded-lg border border-emerald-200 bg-white p-3 text-sm">
+                            <p className="font-semibold text-slate-900">{s.label}</p>
+                            <p className="mt-1 text-slate-700">{s.prompt}</p>
+                            {s.hint && <p className="mt-1 text-xs text-emerald-800">Hint: {s.hint}</p>}
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => setTier('medium')}
+                          className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                        >
+                          Return to Medium Benchmark
+                        </button>
+                      </div>
+                    )}
+
+                    {lst.tier === 'medium' && currentActivity.medium && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                        <p className="text-sm font-bold text-amber-950">{currentActivity.medium.title}</p>
+                        <p className="text-sm text-slate-800">{currentActivity.medium.scenario}</p>
+                        <div className="space-y-2">
+                          {currentActivity.medium.options?.map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                setLadderState((prev) => ({
+                                  ...prev,
+                                  [currentActivity.id]: {
+                                    ...lst,
+                                    mediumChoice: opt.id,
+                                    mediumChecked: true,
+                                  },
+                                }))
+                              }
+                              className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                                lst.mediumChoice === opt.id
+                                  ? 'border-teal-600 bg-teal-50 font-semibold text-teal-950'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        {lst.mediumChecked && (
+                          <div
+                            className={`rounded-lg border p-3 text-xs ${
+                              lst.mediumChoice === currentActivity.medium.correctOptionId
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                                : 'border-amber-200 bg-amber-50 text-amber-950'
+                            }`}
+                          >
+                            {lst.mediumChoice === currentActivity.medium.correctOptionId
+                              ? currentActivity.medium.optimalFeedback
+                              : currentActivity.medium.suboptimalFeedback}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {lst.tier === 'hard' && currentActivity.hard && (
+                      <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-3">
+                        <p className="text-sm font-bold text-rose-950">{currentActivity.hard.title}</p>
+                        <p className="text-sm text-slate-800">{currentActivity.hard.scenario}</p>
+                        <textarea
+                          rows={4}
+                          value={responses[`${currentActivity.id}-hard`] || ''}
+                          onChange={(e) => handleAnswerChange(`${currentActivity.id}-hard`, e.target.value)}
+                          placeholder={currentActivity.hard.placeholder || 'Draft your synthesis...'}
+                          className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                        />
+                        {Array.isArray(currentActivity.hard.rubric) && (
+                          <ul className="space-y-1 text-xs text-rose-900">
+                            {currentActivity.hard.rubric.map((r, i) => (
+                              <li key={i}>• {r}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* P1: PEER COMMONS & INVITATION LEAF */}
+              {currentActivity.type === 'peer_commons' && (
+                <div className="mt-5 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
+                    <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
+                  </p>
+                  {Array.isArray(currentActivity.rubric) && (
+                    <ul className="space-y-1 text-xs text-sky-950">
+                      {currentActivity.rubric.map((r, i) => (
+                        <li key={i}>• {r}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <textarea
+                    rows={4}
+                    value={responses[currentActivity.id] || ''}
+                    onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
+                    placeholder={currentActivity.placeholder || 'Write your Invitation Leaf peer explanation...'}
+                    className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                  />
+                </div>
+              )}
 
               {/* INFO CALLOUTS */}
               {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (

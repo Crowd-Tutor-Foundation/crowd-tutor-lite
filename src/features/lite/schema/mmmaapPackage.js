@@ -2,28 +2,36 @@
  * Shared schema & lightweight runtime validators for Crowd Tutor Lite
  * and Educator Studio (edstudio.crowdtutor.org).
  *
+ * Canonical MMMAAP modes per docs/mmmaap_framework.md:
+ *   1. multisensory  (M1) - Dual-coding & perceptual-motor grounding
+ *   2. motivational  (M2) - Curiosity gaps & cognitive disequilibrium
+ *   3. meaningful    (M3) - Etymology, discovery lineage & narrative arc
+ *   4. active        (A1) - Two-phase engine: Slow encoding + Rapid retrieval
+ *   5. applied       (A2) - Hierarchical mastery ladder (Medium / Easy / Hard)
+ *   6. peer          (P1) - Transactive build-ons, rubrics & Invitation Leaves
+ *
  * ZERO imports from Firebase, Three.js, React Three Fiber, or Capacitor.
  * Safe for both browser (GitHub Pages) and Node.js runtimes.
  */
 
-export const PACKAGE_SCHEMA_VERSION = '1.0.0';
+export const PACKAGE_SCHEMA_VERSION = '2.0.0';
 export const ENVELOPE_FORMAT = 'ctlog-envelope-v1';
 export const WRAPPED_KEY_FORMAT = 'ctkey-v1';
 
 /**
- * Valid MMMAAP instructional phases.
+ * Valid canonical MMMAAP instructional modes.
  */
 export const MMMAAP_PHASES = Object.freeze([
+  'multisensory',
   'motivational',
-  'multi_sensory',
   'meaningful',
   'active',
-  'assessment',
-  'action_plan',
+  'applied',
+  'peer',
 ]);
 
 /**
- * Validate that a lesson package matches the expected v1 contract.
+ * Validate that a lesson package matches the canonical MMMAAP contract.
  * Returns { valid: boolean, errors: string[] }.
  *
  * @param {unknown} pkg
