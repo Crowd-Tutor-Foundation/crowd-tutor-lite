@@ -45,6 +45,7 @@ import {
 import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
 import BlindMapWidget from './components/BlindMapWidget.jsx';
+import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -1093,14 +1094,18 @@ export default function LiteApp() {
                   const msg = scaffoldMsg[currentActivity.id];
                   if (st.mastered) {
                     return (
-                      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
-                        <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-600" />
-                        {t('scaffold.mastered', locale)} ({st.attempts} attempts, max depth {st.maxDepthReached})
+                      <div className="mt-4 space-y-3">
+                        <ScaffoldMiniMap stack={st.stack} mastered />
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
+                          <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-600" />
+                          {t('scaffold.mastered', locale)} ({st.attempts} attempts, max depth {st.maxDepthReached})
+                        </div>
                       </div>
                     );
                   }
                   return (
                     <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      <ScaffoldMiniMap stack={st.stack} />
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1 font-bold text-slate-700">
                           <GitBranch className="h-3.5 w-3.5 text-teal-600" />
