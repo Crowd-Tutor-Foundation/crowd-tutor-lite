@@ -116,8 +116,10 @@ export default function LiteApp() {
   const [exportStatus, setExportStatus] = useState('');
   const [encryptedEnvelope, setEncryptedEnvelope] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [autoRead, setAutoRead] = useState(false);
   const [ageGatePackage, setAgeGatePackage] = useState(null);
   const fileInputRef = useRef(null);
+  const audioRef = useRef(null);
 
   const locale = activePackage?.locale || DEFAULT_LOCALE;
 
@@ -130,6 +132,10 @@ export default function LiteApp() {
   const stopSpeech = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
     setIsSpeaking(false);
   };
@@ -296,6 +302,33 @@ export default function LiteApp() {
   };
 
   const currentActivity = activePackage?.activities?.[stepIndex] || null;
+
+  // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
+  useEffect(() => {
+    if (view !== 'runner' || !autoRead || !currentActivity) return;
+    if (currentActivity.audioUrl) {
+      const el = audioRef.current;
+      if (el) {
+        el.currentTime = 0;
+        el.play().catch(() => {
+          // Browser may require user gesture before unmuted autoplay
+        });
+      }
+      return;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const text = buildNarrationText(currentActivity);
+      if (!text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.98;
+      u.onend = () => setIsSpeaking(false);
+      u.onerror = () => setIsSpeaking(false);
+      setIsSpeaking(true);
+      window.speechSynthesis.speak(u);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepIndex, view, autoRead, currentActivity?.id]);
   const totalSteps = activePackage?.activities?.length || 0;
   const progressPct = totalSteps > 0 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 0;
 
@@ -760,22 +793,47 @@ export default function LiteApp() {
                   <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
                     {currentActivity.title || 'Learning Activity'}
                   </h2>
-                  {currentActivity.audioUrl ? (
-                    <audio controls src={currentActivity.audioUrl} className="h-8 max-w-[220px]" />
-                  ) : (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      aria-pressed={isSpeaking}
-                      onClick={() => handleToggleSpeech(currentActivity)}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                        isSpeaking
-                          ? 'border-teal-600 bg-teal-50 text-teal-900'
+                      aria-pressed={autoRead}
+                      onClick={() => {
+                        setAutoRead((prev) => {
+                          if (prev) stopSpeech();
+                          return !prev;
+                        });
+                      }}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                        autoRead
+                          ? 'border-teal-600 bg-teal-600 text-white'
                           : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> {t('tts.stop', locale)}</> : <><Volume2 className="h-3.5 w-3.5" /> {t('tts.listen', locale)}</>}
+                      Auto-Read: {autoRead ? 'ON' : 'OFF'}
                     </button>
-                  )}
+                    {currentActivity.audioUrl ? (
+                      <audio
+                        ref={audioRef}
+                        controls
+                        src={currentActivity.audioUrl}
+                        aria-label="Episode voice narration"
+                        className="h-8 max-w-[220px]"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        aria-pressed={isSpeaking}
+                        onClick={() => handleToggleSpeech(currentActivity)}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                          isSpeaking
+                            ? 'border-teal-600 bg-teal-50 text-teal-900'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> {t('tts.stop', locale)}</> : <><Volume2 className="h-3.5 w-3.5" /> {t('tts.listen', locale)}</>}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {currentActivity.prompt && (

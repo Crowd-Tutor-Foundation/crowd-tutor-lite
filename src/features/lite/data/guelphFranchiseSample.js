@@ -1,4 +1,5 @@
-// Auto-generated via gemini-4-hydrogen Writers' Room (en-CA, Google Search grounded)
+import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
+// Auto-generated via gemini-4-hydrogen Writers' Room + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
   "locale": "en-CA",
@@ -90,7 +91,8 @@ export const GUELPH_FRANCHISE_DEMO = {
             "a": "Spot on. Acting on April 23, 1827 without London's sign-off let Galt plant Guelph as the Canada Company's Canadian headquarters—a bold move that later fuelled London's fury.",
             "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
             "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
-          }
+          },
+          "audioUrl": ep2M1HookAudio
         },
         {
           "id": "ep-wyndham-street-m1",
@@ -531,7 +533,8 @@ export const GUELPH_FRANCHISE_DEMO = {
         "a": "Spot on. Acting on April 23, 1827 without London's sign-off let Galt plant Guelph as the Canada Company's Canadian headquarters—a bold move that later fuelled London's fury.",
         "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
         "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
-      }
+      },
+      "audioUrl": ep2M1HookAudio
     },
     {
       "id": "ep-wyndham-street-m1",
