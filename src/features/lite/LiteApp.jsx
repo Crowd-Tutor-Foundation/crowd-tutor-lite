@@ -20,10 +20,15 @@ import {
   Users,
   Volume2,
   Square,
+  ExternalLink,
+  GitBranch,
+  Film,
+  Zap,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
   createTelemetrySession,
+  MMMAAP_PHASES,
 } from './schema/mmmaapPackage.js';
 import { encryptForRecipients } from './utils/crypto.js';
 import { evaluateAccessGate, parseQrAccessFragment } from './utils/geoGate.js';
@@ -32,21 +37,16 @@ import {
   loadSealedPackage,
   clearSealedPackage,
 } from './utils/localVault.js';
-import { DEMO_MMMAAP_PACKAGE } from './data/samplePackage.js';
-
-const PHASE_LABELS = {
-  multisensory: 'M1 · Multisensory',
-  motivational: 'M2 · Motivational',
-  meaningful: 'M3 · Meaningful (Roots)',
-  active: 'A1 · Active (Dual-Phase)',
-  applied: 'A2 · Applied (Ladder)',
-  peer: 'P1 · Peer Commons',
-};
+import {
+  createScaffoldState,
+  getCurrentQuestion,
+  answerScaffoldQuestion,
+} from './utils/scaffoldTree.js';
+import { t, DEFAULT_LOCALE } from './i18n/index.js';
+import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
 
 function makeRandomId() {
-  if (globalThis.crypto?.randomUUID) {
-    return globalThis.crypto.randomUUID();
-  }
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return `sess-${Math.random().toString(36).slice(2, 10)}`;
 }
 
@@ -74,6 +74,20 @@ function requestGeolocation() {
   });
 }
 
+function EpistemicBadge({ tag, locale }) {
+  if (!tag) return null;
+  const styles = {
+    confirmed: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    disputed: 'border-amber-200 bg-amber-50 text-amber-900',
+    local_legend_unverified: 'border-purple-200 bg-purple-50 text-purple-900',
+  };
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${styles[tag] || styles.confirmed}`}>
+      {t(`epistemic.${tag}`, locale)}
+    </span>
+  );
+}
+
 export default function LiteApp() {
   const [view, setView] = useState('entry'); // 'entry' | 'gate' | 'runner' | 'complete'
   const [activePackage, setActivePackage] = useState(null);
@@ -85,18 +99,26 @@ export default function LiteApp() {
 
   // Runner state
   const [stepIndex, setStepIndex] = useState(0);
+  const [difficulty, setDifficulty] = useState('medium');
   const [responses, setResponses] = useState({});
   const [quizFeedback, setQuizFeedback] = useState({});
-  const [activeState, setActiveState] = useState({}); // { [activityId]: { unlocked, drillIndex, streak, answers } }
-  const [ladderState, setLadderState] = useState({}); // { [activityId]: { tier: 'medium'|'easy'|'hard', mediumChoice, mediumChecked } }
+  const [activeState, setActiveState] = useState({});
+  const [ladderState, setLadderState] = useState({});
+  const [videoChecks, setVideoChecks] = useState({});
+  const [matchState, setMatchState] = useState({}); // { [actId]: { selectedCue, matched: { [cue]: true }, wrongFlash, streak } }
+  const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
+  const [scaffoldMsg, setScaffoldMsg] = useState({});
+  const [affectTip, setAffectTip] = useState('');
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
 
-  // Export state
+  // Export & TTS state
   const [exportStatus, setExportStatus] = useState('');
   const [encryptedEnvelope, setEncryptedEnvelope] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const fileInputRef = useRef(null);
+
+  const locale = activePackage?.locale || DEFAULT_LOCALE;
 
   const stopSpeech = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -110,42 +132,8 @@ export default function LiteApp() {
     return () => stopSpeech();
   }, [stepIndex, view]);
 
-  const buildNarrationText = (activity) => {
-    if (!activity) return '';
-    const parts = [activity.title, activity.prompt];
-    if (activity.etymology) parts.push(`Etymology: ${activity.etymology}`);
-    if (activity.discoveryLineage) parts.push(`History: ${activity.discoveryLineage}`);
-    if (activity.analogicalBridge) parts.push(`Analogy: ${activity.analogicalBridge}`);
-    if (Array.isArray(activity.callouts)) parts.push(...activity.callouts);
-    if (activity.phase1?.mnemonicKey) parts.push(`Mnemonic key: ${activity.phase1.mnemonicKey}`);
-    return parts.filter(Boolean).join('. ');
-  };
-
-  const handleToggleSpeech = (activity) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setErrorMessage('Text-to-speech is not supported in this browser.');
-      return;
-    }
-    if (isSpeaking) {
-      stopSpeech();
-      return;
-    }
-    const text = buildNarrationText(activity);
-    if (!text) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.98;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
-
   const recordEvent = (type, detail = {}) => {
-    setEvents((prev) => [
-      ...prev,
-      { type, timestamp: new Date().toISOString(), ...detail },
-    ]);
+    setEvents((prev) => [...prev, { type, timestamp: new Date().toISOString(), ...detail }]);
   };
 
   const launchPackage = async (pkg, { persist = true } = {}) => {
@@ -157,14 +145,19 @@ export default function LiteApp() {
     setErrorMessage('');
     setActivePackage(pkg);
     setStepIndex(0);
+    setDifficulty('medium');
     setResponses({});
     setQuizFeedback({});
     setActiveState({});
     setLadderState({});
+    setVideoChecks({});
+    setMatchState({});
+    setScaffoldStates({});
+    setScaffoldMsg({});
+    setAffectTip('');
     setEncryptedEnvelope(null);
     setExportStatus('');
-    const newSessionId = makeRandomId();
-    setSessionId(newSessionId);
+    setSessionId(makeRandomId());
     setEvents([{ type: 'session_started', timestamp: new Date().toISOString(), packageId: pkg.packageId }]);
     setView('runner');
 
@@ -173,15 +166,13 @@ export default function LiteApp() {
         await saveSealedPackage(pkg);
         setSavedPackagePreview({ packageId: pkg.packageId, title: pkg.title });
       } catch {
-        // Non-fatal in private browsing contexts without IndexedDB
+        // Non-fatal in private browsing without IndexedDB
       }
     }
   };
 
-  // Load any locally sealed package & inspect QR URL hash fragment on first mount
   useEffect(() => {
     let mounted = true;
-
     (async () => {
       try {
         const stored = await loadSealedPackage();
@@ -189,32 +180,23 @@ export default function LiteApp() {
           setSavedPackagePreview({ packageId: stored.packageId, title: stored.title });
         }
       } catch {
-        // IndexedDB unavailable or empty
+        // empty or unavailable
       }
-
       if (window.location.hash && window.location.hash.includes('pkg=')) {
         const parsed = parseQrAccessFragment(window.location.hash);
-        // Immediately scrub the fragment from the URL bar / history
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
-
         if (!mounted || !parsed.packageUrl) return;
-
         if (parsed.expiresAt || parsed.geoLock) {
-          const initialCheck = evaluateAccessGate({
-            expiresAt: parsed.expiresAt,
-            geoLock: parsed.geoLock,
-          });
-          if (!initialCheck.allowed) {
+          const init = evaluateAccessGate({ expiresAt: parsed.expiresAt, geoLock: parsed.geoLock });
+          if (!init.allowed) {
             setPendingGate(parsed);
             setView('gate');
             return;
           }
         }
-
         await fetchAndLaunchPackage(parsed.packageUrl);
       }
     })();
-
     return () => {
       mounted = false;
     };
@@ -227,9 +209,7 @@ export default function LiteApp() {
     setStatusMessage('Downloading lesson package...');
     try {
       const res = await fetch(packageUrl, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-      if (!res.ok) {
-        throw new Error(`Could not fetch lesson (${res.status}).`);
-      }
+      if (!res.ok) throw new Error(`Could not fetch lesson (${res.status}).`);
       const pkg = await res.json();
       const assetsBaseUrl = pkg.assetsBaseUrl || `${packageUrl.replace(/\/$/, '')}/assets`;
       setStatusMessage('');
@@ -249,9 +229,7 @@ export default function LiteApp() {
     setErrorMessage('');
     try {
       let userCoords = null;
-      if (pendingGate.geoLock) {
-        userCoords = await requestGeolocation();
-      }
+      if (pendingGate.geoLock) userCoords = await requestGeolocation();
       const result = evaluateAccessGate(
         { expiresAt: pendingGate.expiresAt, geoLock: pendingGate.geoLock },
         { userCoords }
@@ -278,9 +256,7 @@ export default function LiteApp() {
     if (!file) return;
     setErrorMessage('');
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      await launchPackage(parsed);
+      await launchPackage(JSON.parse(await file.text()));
     } catch {
       setErrorMessage('Could not parse file. Please upload a valid MMMAAP lesson JSON.');
     } finally {
@@ -289,12 +265,10 @@ export default function LiteApp() {
   };
 
   const handleResumeSaved = async () => {
-    setErrorMessage('');
     try {
       const stored = await loadSealedPackage();
       if (!stored) {
         setSavedPackagePreview(null);
-        setErrorMessage('No saved lesson was found in this browser.');
         return;
       }
       await launchPackage(stored, { persist: false });
@@ -312,24 +286,82 @@ export default function LiteApp() {
   const totalSteps = activePackage?.activities?.length || 0;
   const progressPct = totalSteps > 0 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 0;
 
-  const currentConcept = activePackage?.concepts?.find(
-    (c) => c.id === currentActivity?.conceptId
-  );
+  const currentEpisode =
+    activePackage?.episodes?.find((ep) => ep.id === currentActivity?.conceptId) || null;
+  const currentConcept =
+    activePackage?.concepts?.find((c) => c.id === currentActivity?.conceptId) || null;
 
-  const handleAnswerChange = (activityId, value) => {
-    setResponses((prev) => ({ ...prev, [activityId]: value }));
+  const nextActivity = activePackage?.activities?.[stepIndex + 1] || null;
+  const isEndOfEpisode =
+    Boolean(currentEpisode) && (!nextActivity || nextActivity.conceptId !== currentEpisode.id);
+
+  const handleAnswerChange = (id, val) => setResponses((prev) => ({ ...prev, [id]: val }));
+
+  const jumpToConcept = (conceptId) => {
+    const idx = activePackage?.activities?.findIndex((a) => a.conceptId === conceptId);
+    if (idx >= 0) {
+      setStepIndex(idx);
+      setAffectTip('');
+      recordEvent('concept_jumped', { conceptId });
+    }
   };
 
-  const handleCheckQuiz = (activity) => {
-    const selected = responses[activity.id];
-    if (!selected) return;
-    const isCorrect = selected === activity.correctOptionId;
-    setQuizFeedback((prev) => ({ ...prev, [activity.id]: isCorrect ? 'correct' : 'hint' }));
-    recordEvent('quiz_attempt', {
-      activityId: activity.id,
-      conceptId: activity.conceptId,
-      correct: isCorrect,
-    });
+  const jumpToPhase = (phase) => {
+    const sameConceptIdx = activePackage?.activities?.findIndex(
+      (a) => a.conceptId === currentActivity?.conceptId && a.phase === phase
+    );
+    const anyIdx = activePackage?.activities?.findIndex((a) => a.phase === phase);
+    const target = sameConceptIdx >= 0 ? sameConceptIdx : anyIdx;
+    if (target >= 0) {
+      setStepIndex(target);
+      recordEvent('phase_jumped', { phase });
+    }
+  };
+
+  // Zero-backend deterministic affective switching (no live API key needed!)
+  const handleAffectiveFeedback = (emotion) => {
+    recordEvent('affective_checkin', { emotion, activityId: currentActivity?.id, difficulty });
+    if (emotion === 'confused') {
+      setDifficulty('easy');
+      jumpToPhase('meaningful');
+      setAffectTip('Switched to Easy + Meaningful Roots to anchor the story before drilling.');
+    } else if (emotion === 'stuck') {
+      setDifficulty('easy');
+      jumpToPhase('applied');
+      setAffectTip('Switched to Easy scaffolding — miss a step to drop down a guided sub-question.');
+    } else if (emotion === 'bored') {
+      setDifficulty('hard');
+      jumpToPhase('active');
+      setAffectTip('Cranked up to Hard + Rapid Recall to get you back in flow!');
+    } else {
+      setAffectTip('Great momentum — keep riding the story!');
+    }
+  };
+
+  const buildNarrationText = (activity) => {
+    if (!activity) return '';
+    const parts = [activity.title, activity.prompt, activity.etymology, activity.sentence];
+    if (activity.discoveryLineage) parts.push(`History: ${activity.discoveryLineage}`);
+    if (activity.analogicalBridge) parts.push(`Analogy: ${activity.analogicalBridge}`);
+    if (Array.isArray(activity.callouts)) parts.push(...activity.callouts);
+    return parts.filter(Boolean).join('. ');
+  };
+
+  const handleToggleSpeech = (activity) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (isSpeaking) {
+      stopSpeech();
+      return;
+    }
+    const text = buildNarrationText(activity);
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98;
+    u.onend = () => setIsSpeaking(false);
+    u.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(u);
   };
 
   const handleNext = () => {
@@ -338,11 +370,10 @@ export default function LiteApp() {
       activityId: currentActivity.id,
       conceptId: currentActivity.conceptId,
       phase: currentActivity.phase,
-      hasResponse: responses[currentActivity.id] !== undefined && responses[currentActivity.id] !== '',
     });
-
     if (stepIndex + 1 < totalSteps) {
       setStepIndex((i) => i + 1);
+      setAffectTip('');
     } else {
       recordEvent('session_completed', { packageId: activePackage.packageId });
       setView('complete');
@@ -355,17 +386,9 @@ export default function LiteApp() {
       packageId: activePackage.packageId,
       packageVersion: activePackage.version,
       sessionId,
-      events: [
-        ...events,
-        ...Object.entries(responses).map(([activityId, value]) => ({
-          type: 'response_snapshot',
-          activityId,
-          value,
-        })),
-      ],
+      events,
     });
-
-    if (Array.isArray(activePackage.telemetryRecipients) && activePackage.telemetryRecipients.length > 0) {
+    if (activePackage.telemetryRecipients?.length > 0) {
       const env = await encryptForRecipients({
         packageId: activePackage.packageId,
         payload,
@@ -374,25 +397,18 @@ export default function LiteApp() {
       setEncryptedEnvelope(env);
       return env;
     }
-
     return payload;
   };
 
   const handleDownloadExport = async () => {
     setIsBusy(true);
-    setErrorMessage('');
     try {
       const data = await buildEnvelope();
-      const isEncrypted = data.format === 'ctlog-envelope-v1';
-      const ext = isEncrypted ? 'ctlog.enc.json' : 'demo-log.json';
-      downloadJsonFile(data, `${activePackage.packageId}-${sessionId.slice(0, 8)}.${ext}`);
-      setExportStatus(
-        isEncrypted
-          ? 'Encrypted log downloaded. Only your instructor’s key can open this file.'
-          : 'Demo session log downloaded (unencrypted — no instructor public key was attached).'
-      );
+      const isEnc = data.format === 'ctlog-envelope-v1';
+      downloadJsonFile(data, `${activePackage.packageId}-${sessionId.slice(0, 8)}.${isEnc ? 'ctlog.enc.json' : 'demo-log.json'}`);
+      setExportStatus(isEnc ? 'Encrypted log downloaded.' : 'Demo session log downloaded (unencrypted).');
     } catch (err) {
-      setErrorMessage(err.message || 'Could not export session log.');
+      setErrorMessage(err.message);
     } finally {
       setIsBusy(false);
     }
@@ -401,12 +417,9 @@ export default function LiteApp() {
   const handleBlindDropboxSubmit = async () => {
     if (!activePackage?.dropboxUrl) return;
     setIsBusy(true);
-    setErrorMessage('');
     try {
       const data = await buildEnvelope();
-      if (data.format !== 'ctlog-envelope-v1') {
-        throw new Error('Refusing to submit unencrypted log to drop-box.');
-      }
+      if (data.format !== 'ctlog-envelope-v1') throw new Error('Refusing unencrypted drop-box upload.');
       const res = await fetch(activePackage.dropboxUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -414,98 +427,86 @@ export default function LiteApp() {
         referrerPolicy: 'no-referrer',
         body: JSON.stringify(data),
       });
-      if (!res.ok) {
-        throw new Error(`Submission failed (${res.status}). You can download the file instead.`);
-      }
+      if (!res.ok) throw new Error(`Submission failed (${res.status}).`);
       setExportStatus('Anonymous encrypted log submitted to the blind drop-box.');
     } catch (err) {
-      setErrorMessage(err.message || 'Drop-box submission failed.');
+      setErrorMessage(err.message);
     } finally {
       setIsBusy(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-amber-50/40 text-slate-900">
-      {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900">
+      <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
-                Crowd Tutor Lite
-              </h1>
-              <p className="text-[11px] font-medium text-teal-700">
-                Zero-Backend Adaptive Learning Player
-              </p>
+              <h1 className="text-sm font-bold tracking-tight sm:text-base">{t('app.title', locale)}</h1>
+              <p className="text-[11px] font-medium text-teal-700">{t('app.subtitle', locale)}</p>
             </div>
           </div>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            No Account • Private
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline">
+              {locale}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {t('app.privacyBadge', locale)}
+            </span>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
         {errorMessage && (
-          <div
-            role="alert"
-            className="mb-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-          >
+          <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
-
         {statusMessage && (
-          <div className="mb-6 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-medium text-teal-800">
+          <div className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-medium text-teal-800">
             {statusMessage}
           </div>
         )}
 
         {/* ENTRY SCREEN */}
         {view === 'entry' && (
-          <section className="space-y-6">
+          <section className="mx-auto max-w-3xl space-y-6 py-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Learn privately, right in your browser.
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
+                <Film className="h-3.5 w-3.5" /> Featured Documentary Demo · en-CA
+              </span>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                {GUELPH_FRANCHISE_DEMO.title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Scan your instructor&apos;s classroom QR code, upload a lesson package, or explore
-                the built-in demo. Your responses stay on your device unless you export an
-                encrypted session log.
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+                Walk John Galt&apos;s 1827 radial fan through power struggles, disputed founding myths,
+                and downtown&apos;s underground tunnel rumours—backed by verified sources and zero-hint recursive scaffolding.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => launchPackage(DEMO_MMMAAP_PACKAGE)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                  onClick={() => launchPackage(GUELPH_FRANCHISE_DEMO)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Try Demo Lesson
+                  Play Downtown Guelph Demo
                 </button>
-
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                 >
                   <Upload className="h-4 w-4" />
                   Load Lesson JSON
                 </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json,.json,.ctpkg"
-                  className="hidden"
-                  onChange={handleFileUpload}
-                />
+                <input ref={fileInputRef} type="file" accept="application/json,.json,.ctpkg" className="hidden" onChange={handleFileUpload} />
               </div>
 
               {savedPackagePreview && (
@@ -518,675 +519,579 @@ export default function LiteApp() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleResumeSaved}
-                      className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
-                    >
+                    <button type="button" onClick={handleResumeSaved} className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
                       Resume
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleClearSaved}
-                      aria-label="Clear saved lesson"
-                      className="rounded-lg border border-amber-300 p-1.5 text-amber-800 hover:bg-amber-100"
-                    >
+                    <button type="button" onClick={handleClearSaved} aria-label="Clear saved lesson" className="rounded-lg border border-amber-300 p-1.5 text-amber-800 hover:bg-amber-100">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
               )}
             </div>
-
-            <div className="grid gap-3 text-xs text-slate-600 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-white/80 p-4">
-                <p className="font-semibold text-slate-900">No Student PII</p>
-                <p className="mt-1">No names, emails, logins, or tracking cookies required.</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white/80 p-4">
-                <p className="font-semibold text-slate-900">Device-Sealed Storage</p>
-                <p className="mt-1">Saved lessons are encrypted in IndexedDB with a non-extractable key.</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white/80 p-4">
-                <p className="font-semibold text-slate-900">Instructor-Only Logs</p>
-                <p className="mt-1">Session exports use RSA-OAEP + AES-GCM public-key encryption.</p>
-              </div>
-            </div>
           </section>
         )}
 
         {/* GEO / EXPIRY GATE */}
         {view === 'gate' && pendingGate && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                 <MapPin className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Classroom Check Required</h2>
-                <p className="text-xs text-slate-600">
-                  This QR code includes a time or proximity check before unlocking.
-                </p>
+                <h2 className="text-lg font-bold">Classroom Check Required</h2>
+                <p className="text-xs text-slate-600">This QR code includes a time or proximity check.</p>
               </div>
             </div>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={handleVerifyGate}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
-              >
+            <div className="mt-5 flex gap-3">
+              <button type="button" disabled={isBusy} onClick={handleVerifyGate} className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60">
                 <Unlock className="h-4 w-4" />
-                {isBusy ? 'Verifying...' : 'Verify & Unlock Lesson'}
+                {isBusy ? 'Verifying...' : 'Verify & Unlock'}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingGate(null);
-                  setView('entry');
-                }}
-                className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
+              <button type="button" onClick={() => { setPendingGate(null); setView('entry'); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 Cancel
               </button>
             </div>
           </section>
         )}
 
-        {/* MMMAAP RUNNER */}
+        {/* 3-COLUMN ADAPTIVE RUNNER */}
         {view === 'runner' && activePackage && currentActivity && (
-          <section className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
-                <span className="truncate font-semibold text-slate-900">{activePackage.title}</span>
-                <span>
-                  Step {stepIndex + 1} of {totalSteps}
-                </span>
+          <div className="grid gap-5 lg:grid-cols-[240px_1fr_220px]">
+            {/* LEFT SIDEBAR: Concept DAG + Mode + Difficulty */}
+            <aside className="space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  {t('nav.episodes', locale)}
+                </p>
+                <div className="space-y-1.5">
+                  {(activePackage.concepts || []).map((c) => {
+                    const isActive = c.id === currentActivity.conceptId;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => jumpToConcept(c.id)}
+                        className={`w-full rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                          isActive
+                            ? 'border-teal-600 bg-teal-50 font-semibold text-teal-950'
+                            : 'border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="truncate">{c.title}</span>
+                          {c.tier && <span className="text-[10px] font-bold text-slate-400">T{c.tier}</span>}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-teal-600 transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  {t('nav.mode', locale)}
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
+                  {MMMAAP_PHASES.map((phase) => {
+                    const isActive = currentActivity.phase === phase;
+                    return (
+                      <button
+                        key={phase}
+                        type="button"
+                        onClick={() => jumpToPhase(phase)}
+                        className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
+                          isActive
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {t(`phase.${phase}`, locale)}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-800">
-                  {PHASE_LABELS[currentActivity.phase] || currentActivity.phase}
-                </span>
-                {currentConcept && (
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
-                    Concept: {currentConcept.title}
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  {t('nav.difficulty', locale)}
+                </p>
+                <div className="flex gap-1.5">
+                  {['easy', 'medium', 'hard'].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => {
+                        setDifficulty(d);
+                        recordEvent('difficulty_changed', { difficulty: d });
+                      }}
+                      className={`flex-1 rounded-lg py-1.5 text-[11px] font-bold capitalize transition ${
+                        difficulty === d
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            {/* CENTER STAGE */}
+            <section className="min-w-0 space-y-4">
+              {/* Cold Open & Progress Bar */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
+                  <span className="font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+                  <span>Step {stepIndex + 1} / {totalSteps}</span>
+                </div>
+                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-teal-600 transition-all duration-300" style={{ width: `${progressPct}%` }} />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-800">
+                    {t(`phase.${currentActivity.phase}`, locale)}
                   </span>
+                  <EpistemicBadge tag={currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag} locale={locale} />
+                </div>
+                {currentEpisode?.coldOpen && stepIndex === activePackage.activities.findIndex((a) => a.conceptId === currentEpisode.id) && (
+                  <p className="mt-3 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm italic leading-relaxed text-amber-100">
+                    &ldquo;{currentEpisode.coldOpen}&rdquo;
+                  </p>
                 )}
               </div>
-            </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                  {currentActivity.title || 'Learning Activity'}
-                </h2>
-                {currentActivity.audioUrl ? (
-                  <audio controls src={currentActivity.audioUrl} className="h-8 max-w-[220px]" />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleToggleSpeech(currentActivity)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                      isSpeaking
-                        ? 'border-teal-600 bg-teal-50 text-teal-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    {isSpeaking ? (
-                      <>
-                        <Square className="h-3 w-3 fill-current" /> Stop
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="h-3.5 w-3.5" /> Listen
-                      </>
+              {/* Active Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    {currentActivity.title || 'Learning Activity'}
+                  </h2>
+                  {currentActivity.audioUrl ? (
+                    <audio controls src={currentActivity.audioUrl} className="h-8 max-w-[220px]" />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSpeech(currentActivity)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                        isSpeaking
+                          ? 'border-teal-600 bg-teal-50 text-teal-900'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> {t('tts.stop', locale)}</> : <><Volume2 className="h-3.5 w-3.5" /> {t('tts.listen', locale)}</>}
+                    </button>
+                  )}
+                </div>
+
+                {currentActivity.prompt && (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+                    {currentActivity.prompt}
+                  </p>
+                )}
+
+                {/* M1: VIDEO CONCEPT MAP */}
+                {currentActivity.type === 'video_concept_map' && (
+                  <div className="mt-4 space-y-3">
+                    {currentActivity.videoId && (
+                      <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                        <iframe
+                          title={currentActivity.title || 'Video Hook'}
+                          src={`https://www.youtube-nocookie.com/embed/${currentActivity.videoId}`}
+                          className="h-full w-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
                     )}
-                  </button>
-                )}
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
-                {currentActivity.prompt}
-              </p>
-
-              {/* EXTRACTED SLIDE MEDIA */}
-              {Array.isArray(currentActivity.mediaRefs) &&
-                currentActivity.mediaRefs.length > 0 &&
-                activePackage.assetsBaseUrl && (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {currentActivity.mediaRefs.map((refName) => {
-                      const cleanName = String(refName).replace(/[^a-zA-Z0-9._-]/g, '');
-                      const src = `${activePackage.assetsBaseUrl.replace(/\/$/, '')}/${encodeURIComponent(cleanName)}`;
-                      return (
-                        <figure
-                          key={cleanName}
-                          className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                        >
-                          <img
-                            src={src}
-                            alt={`Slide asset ${cleanName}`}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.closest('figure').style.display = 'none';
-                            }}
-                            className="max-h-64 w-full object-contain"
-                          />
-                        </figure>
-                      );
-                    })}
+                    {Array.isArray(currentActivity.timelinePrompts) && (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {currentActivity.timelinePrompts.map((tp, idx) => {
+                          const key = `${currentActivity.id}-${idx}`;
+                          const done = Boolean(videoChecks[key]);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => {
+                                setVideoChecks((prev) => ({ ...prev, [key]: !prev[key] }));
+                                recordEvent('video_checkpoint', { activityId: currentActivity.id, label: tp.label });
+                              }}
+                              className={`flex items-start gap-2 rounded-xl border p-3 text-left text-xs transition ${
+                                done ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              <span className="shrink-0 rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                                {tp.label}
+                              </span>
+                              <span>{tp.prompt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
-              {/* M3: MEANINGFUL (Etymology, Discovery Lineage & Analogical Bridge) */}
-              {currentActivity.type === 'meaningful' && (
-                <div className="mt-5 space-y-3">
-                  {currentActivity.etymology && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-900">
-                        <BookOpen className="h-3.5 w-3.5" /> Etymological Root
+                {/* M2: MICRO SPRINT / M3: STORY CLOZE */}
+                {(currentActivity.type === 'micro_sprint' || currentActivity.type === 'story_cloze') && (
+                  <div className="mt-4 space-y-3">
+                    {currentActivity.etymology && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-950">
+                        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+                          <BookOpen className="h-3.5 w-3.5" /> Story &amp; Evidence
+                        </p>
+                        <p className="mt-1 leading-relaxed">{currentActivity.etymology}</p>
+                      </div>
+                    )}
+                    {currentActivity.sentence && (
+                      <p className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-semibold text-slate-900">
+                        {currentActivity.sentence}
                       </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-amber-950">
-                        {currentActivity.etymology}
-                      </p>
+                    )}
+                    <div className="space-y-2">
+                      {(currentActivity.options || []).map((opt) => {
+                        const chosen = responses[currentActivity.id];
+                        const isPicked = chosen === opt.id;
+                        const isRight = opt.id === currentActivity.correctOptionId;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              handleAnswerChange(currentActivity.id, opt.id);
+                              recordEvent(currentActivity.type, { activityId: currentActivity.id, correct: isRight });
+                            }}
+                            className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
+                              isPicked
+                                ? isRight
+                                  ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-950'
+                                  : 'border-amber-500 bg-amber-50 font-semibold text-amber-950'
+                                : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
-                  {currentActivity.discoveryLineage && (
-                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
-                      <p className="text-xs font-bold uppercase tracking-wide text-indigo-900">
-                        Discovery Lineage &amp; History
-                      </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-indigo-950">
-                        {currentActivity.discoveryLineage}
-                      </p>
-                    </div>
-                  )}
-                  {currentActivity.analogicalBridge && (
-                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
-                      <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
-                        Analogical Bridge
-                      </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-teal-950">
-                        {currentActivity.analogicalBridge}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+                    {responses[currentActivity.id] && (
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+                        {currentActivity.feedbackByOptionId?.[responses[currentActivity.id]]}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-              {/* A1: ACTIVE TWO-PHASE COGNITIVE ENGINE */}
-              {currentActivity.type === 'active_dual_phase' && (() => {
-                const st = activeState[currentActivity.id] || {
-                  unlocked: false,
-                  drillIndex: 0,
-                  streak: 0,
-                  selected: {},
-                };
-                const updateActive = (patch) =>
-                  setActiveState((prev) => ({
-                    ...prev,
-                    [currentActivity.id]: { ...st, ...patch },
-                  }));
-                const items = currentActivity.phase2?.items || [];
-                const item = items[st.drillIndex];
-                const chosenId = item ? st.selected[item.id] : null;
-                const isCorrect = item && chosenId === item.correctOptionId;
-
-                return (
-                  <div className="mt-5 space-y-5">
-                    {/* Phase 1: Slow Elaborative Encoding */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                        Phase 1 · Slow Elaborative Encoding
-                      </p>
-                      {currentActivity.phase1?.mnemonicKey && (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-                          <strong>Mnemonic Key:</strong> {currentActivity.phase1.mnemonicKey}
-                        </div>
-                      )}
-                      {currentActivity.phase1?.bridge && (
-                        <p className="text-sm text-slate-700">{currentActivity.phase1.bridge}</p>
-                      )}
-                      {currentActivity.phase1?.selfExplainPrompt && (
-                        <div>
-                          <p className="text-xs font-semibold text-slate-800">
-                            {currentActivity.phase1.selfExplainPrompt}
-                          </p>
-                          <textarea
-                            rows={3}
-                            value={responses[currentActivity.id] || ''}
-                            onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
-                            placeholder={currentActivity.phase1.placeholder || 'Explain in your own words...'}
-                            className="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                          />
-                        </div>
-                      )}
-                      {!st.unlocked && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            updateActive({ unlocked: true });
-                            recordEvent('active_gate_attested', {
-                              activityId: currentActivity.id,
-                              conceptId: currentActivity.conceptId,
-                            });
-                          }}
-                          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
-                        >
-                          <CheckCircle2 className="h-4 w-4 text-teal-400" />
-                          {currentActivity.phase1?.gateLabel || 'I’ve Encoded This → Start Rapid Recall'}
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Phase 2: Fast-Paced Rapid Retrieval Speed Drill */}
-                    {st.unlocked && item && (
-                      <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
-                            Phase 2 · Rapid Recall ({st.drillIndex + 1}/{items.length})
-                          </p>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                            <Flame className="h-3.5 w-3.5" /> Streak: {st.streak}
-                          </span>
-                        </div>
-                        <p className="text-sm font-semibold text-slate-900">{item.question}</p>
+                {/* A1: RAPID MATCH */}
+                {currentActivity.type === 'rapid_match' && (() => {
+                  const pairs = currentActivity.pairs || [];
+                  const ms = matchState[currentActivity.id] || { selectedCue: null, matched: {}, streak: 0, wrong: '' };
+                  const updateMs = (patch) => setMatchState((p) => ({ ...p, [currentActivity.id]: { ...ms, ...patch } }));
+                  const answers = [...pairs].map((p) => p.answer).sort();
+                  const doneCount = Object.keys(ms.matched).length;
+                  return (
+                    <div className="mt-4 space-y-3">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-slate-600">Matched: {doneCount} / {pairs.length}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">
+                          <Flame className="h-3.5 w-3.5" /> Streak: {ms.streak}
+                        </span>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-2">
-                          {item.options.map((opt) => {
-                            const picked = chosenId === opt.id;
+                          {pairs.map((p) => {
+                            const isMatched = Boolean(ms.matched[p.cue]);
+                            const isSel = ms.selectedCue === p.cue;
                             return (
                               <button
-                                key={opt.id}
+                                key={p.cue}
                                 type="button"
-                                onClick={() => {
-                                  if (chosenId) return;
-                                  const correct = opt.id === item.correctOptionId;
-                                  const nextStreak = correct ? st.streak + 1 : 0;
-                                  updateActive({
-                                    streak: nextStreak,
-                                    selected: { ...st.selected, [item.id]: opt.id },
-                                  });
-                                  recordEvent('speed_drill_attempt', {
-                                    activityId: currentActivity.id,
-                                    drillItemId: item.id,
-                                    correct,
-                                    streak: nextStreak,
-                                  });
-                                }}
-                                className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
-                                  picked
-                                    ? opt.id === item.correctOptionId
-                                      ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-950'
-                                      : 'border-red-500 bg-red-50 font-semibold text-red-950'
-                                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                                disabled={isMatched}
+                                onClick={() => updateMs({ selectedCue: p.cue, wrong: '' })}
+                                className={`w-full rounded-xl border p-3 text-left text-xs transition ${
+                                  isMatched ? 'border-emerald-200 bg-emerald-50 text-emerald-900 opacity-75' : isSel ? 'border-teal-600 bg-teal-50 font-semibold ring-1 ring-teal-600' : 'border-slate-200 bg-white hover:bg-slate-50'
                                 }`}
                               >
-                                {opt.label}
+                                {p.cue}
                               </button>
                             );
                           })}
                         </div>
-                        {chosenId && (
-                          <div
-                            className={`rounded-lg border p-3 text-xs ${
-                              isCorrect
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                                : 'border-amber-200 bg-amber-50 text-amber-950'
-                            }`}
-                          >
-                            {item.feedbackByOptionId?.[chosenId] ||
-                              (isCorrect ? 'Correct!' : 'Review the concept root and try the next item.')}
-                          </div>
-                        )}
-                        {chosenId && st.drillIndex + 1 < items.length && (
-                          <button
-                            type="button"
-                            onClick={() => updateActive({ drillIndex: st.drillIndex + 1 })}
-                            className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
-                          >
-                            Next Drill Item <ArrowRight className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* A2: APPLIED HIERARCHICAL MASTERY LADDER */}
-              {currentActivity.type === 'applied_ladder' && (() => {
-                const lst = ladderState[currentActivity.id] || {
-                  tier: 'medium',
-                  mediumChoice: null,
-                  mediumChecked: false,
-                };
-                const setTier = (tier) => {
-                  setLadderState((prev) => ({
-                    ...prev,
-                    [currentActivity.id]: { ...lst, tier },
-                  }));
-                  recordEvent('ladder_tier_changed', {
-                    activityId: currentActivity.id,
-                    tier,
-                  });
-                };
-
-                return (
-                  <div className="mt-5 space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        { id: 'easy', label: 'Easy · Scaffolding (3 Steps)' },
-                        { id: 'medium', label: 'Medium · Benchmark' },
-                        { id: 'hard', label: 'Hard · Capstone' },
-                      ].map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => setTier(t.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                            lst.tier === t.id
-                              ? 'border-teal-600 bg-teal-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          <Layers className="h-3.5 w-3.5" />
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {lst.tier === 'easy' && currentActivity.easy && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
-                        <p className="text-sm font-bold text-emerald-950">{currentActivity.easy.title}</p>
-                        {currentActivity.easy.steps?.map((s, i) => (
-                          <div key={i} className="rounded-lg border border-emerald-200 bg-white p-3 text-sm">
-                            <p className="font-semibold text-slate-900">{s.label}</p>
-                            <p className="mt-1 text-slate-700">{s.prompt}</p>
-                            {s.hint && <p className="mt-1 text-xs text-emerald-800">Hint: {s.hint}</p>}
-                          </div>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setTier('medium')}
-                          className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                        >
-                          Return to Medium Benchmark
-                        </button>
-                      </div>
-                    )}
-
-                    {lst.tier === 'medium' && currentActivity.medium && (
-                      <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
-                        <p className="text-sm font-bold text-amber-950">{currentActivity.medium.title}</p>
-                        <p className="text-sm text-slate-800">{currentActivity.medium.scenario}</p>
                         <div className="space-y-2">
-                          {currentActivity.medium.options?.map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() =>
-                                setLadderState((prev) => ({
-                                  ...prev,
-                                  [currentActivity.id]: {
-                                    ...lst,
-                                    mediumChoice: opt.id,
-                                    mediumChecked: true,
-                                  },
-                                }))
-                              }
-                              className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
-                                lst.mediumChoice === opt.id
-                                  ? 'border-teal-600 bg-teal-50 font-semibold text-teal-950'
-                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
+                          {answers.map((ans) => {
+                            const isMatched = pairs.some((p) => p.answer === ans && ms.matched[p.cue]);
+                            return (
+                              <button
+                                key={ans}
+                                type="button"
+                                disabled={isMatched || !ms.selectedCue}
+                                onClick={() => {
+                                  const target = pairs.find((p) => p.cue === ms.selectedCue);
+                                  if (target && target.answer === ans) {
+                                    updateMs({ matched: { ...ms.matched, [target.cue]: true }, selectedCue: null, streak: ms.streak + 1, wrong: '' });
+                                    recordEvent('rapid_match_hit', { activityId: currentActivity.id, streak: ms.streak + 1 });
+                                  } else {
+                                    updateMs({ streak: 0, wrong: 'Not a match — try another clue!' });
+                                  }
+                                }}
+                                className={`w-full rounded-xl border p-3 text-left text-xs font-semibold transition ${
+                                  isMatched ? 'border-emerald-200 bg-emerald-50 text-emerald-900 opacity-75' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50'
+                                }`}
+                              >
+                                {ans}
+                              </button>
+                            );
+                          })}
                         </div>
-                        {lst.mediumChecked && (
-                          <div
-                            className={`rounded-lg border p-3 text-xs ${
-                              lst.mediumChoice === currentActivity.medium.correctOptionId
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                                : 'border-amber-200 bg-amber-50 text-amber-950'
-                            }`}
+                      </div>
+                      {ms.wrong && <p className="text-xs font-medium text-amber-800">{ms.wrong}</p>}
+                    </div>
+                  );
+                })()}
+
+                {/* A2: RECURSIVE SCAFFOLD TREE */}
+                {currentActivity.type === 'scaffold_tree' && currentActivity.rootQuestion && (() => {
+                  const st = scaffoldStates[currentActivity.id] || createScaffoldState(currentActivity.rootQuestion);
+                  const cur = getCurrentQuestion(st);
+                  const msg = scaffoldMsg[currentActivity.id];
+                  if (st.mastered) {
+                    return (
+                      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
+                        <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-600" />
+                        {t('scaffold.mastered', locale)} ({st.attempts} attempts, max depth {st.maxDepthReached})
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 font-bold text-slate-700">
+                          <GitBranch className="h-3.5 w-3.5 text-teal-600" />
+                          {cur.depth === 0 ? 'Root Challenge' : `Scaffolding Layer ${cur.depth} (${cur.siblingIndex + 1}/${cur.siblingCount})`}
+                        </span>
+                        <span className="text-slate-500">Attempts: {st.attempts}</span>
+                      </div>
+                      <p className="text-sm font-semibold text-slate-900">{cur.question.prompt}</p>
+                      <div className="space-y-2">
+                        {(cur.question.options || []).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              const res = answerScaffoldQuestion(st, opt.id);
+                              setScaffoldStates((p) => ({ ...p, [currentActivity.id]: res.state }));
+                              const prefix =
+                                res.outcome === 'incorrect_descend'
+                                  ? t('scaffold.descended', locale)
+                                  : res.outcome === 'correct_pop_parent'
+                                  ? t('scaffold.popped', locale)
+                                  : '';
+                              setScaffoldMsg((p) => ({ ...p, [currentActivity.id]: { ok: res.isCorrect, text: [prefix, res.feedback].filter(Boolean).join(' ') } }));
+                              recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 transition hover:border-teal-500 hover:bg-teal-50"
                           >
-                            {lst.mediumChoice === currentActivity.medium.correctOptionId
-                              ? currentActivity.medium.optimalFeedback
-                              : currentActivity.medium.suboptimalFeedback}
-                          </div>
-                        )}
+                            {opt.label}
+                          </button>
+                        ))}
                       </div>
-                    )}
+                      {msg && (
+                        <div className={`rounded-lg border p-3 text-xs ${msg.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
+                          {msg.text}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
-                    {lst.tier === 'hard' && currentActivity.hard && (
-                      <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-3">
-                        <p className="text-sm font-bold text-rose-950">{currentActivity.hard.title}</p>
-                        <p className="text-sm text-slate-800">{currentActivity.hard.scenario}</p>
-                        <textarea
-                          rows={4}
-                          value={responses[`${currentActivity.id}-hard`] || ''}
-                          onChange={(e) => handleAnswerChange(`${currentActivity.id}-hard`, e.target.value)}
-                          placeholder={currentActivity.hard.placeholder || 'Draft your synthesis...'}
-                          className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
-                        />
-                        {Array.isArray(currentActivity.hard.rubric) && (
-                          <ul className="space-y-1 text-xs text-rose-900">
-                            {currentActivity.hard.rubric.map((r, i) => (
-                              <li key={i}>• {r}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* P1: PEER COMMONS & INVITATION LEAF */}
-              {currentActivity.type === 'peer_commons' && (
-                <div className="mt-5 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
-                    <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
-                  </p>
-                  {Array.isArray(currentActivity.rubric) && (
+                {/* LEGACY / GENERIC RENDERERS */}
+                {currentActivity.type === 'peer_commons' && (
+                  <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
+                      <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
+                    </p>
                     <ul className="space-y-1 text-xs text-sky-950">
-                      {currentActivity.rubric.map((r, i) => (
-                        <li key={i}>• {r}</li>
-                      ))}
+                      {(currentActivity.rubric || []).map((r, i) => <li key={i}>• {r}</li>)}
                     </ul>
-                  )}
-                  <textarea
-                    rows={4}
-                    value={responses[currentActivity.id] || ''}
-                    onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
-                    placeholder={currentActivity.placeholder || 'Write your Invitation Leaf peer explanation...'}
-                    className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
-                  />
-                </div>
-              )}
+                    <textarea
+                      rows={3}
+                      value={responses[currentActivity.id] || ''}
+                      onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
+                      placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
+                      className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                    />
+                  </div>
+                )}
 
-              {/* INFO CALLOUTS */}
-              {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (
-                <ul className="mt-5 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
-                  {currentActivity.callouts.map((line, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (
+                  <ul className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
+                    {currentActivity.callouts.map((line, i) => (
+                      <li key={i} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /><span>{line}</span></li>
+                    ))}
+                  </ul>
+                )}
 
-              {/* CHOICE / QUIZ */}
-              {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') &&
-                Array.isArray(currentActivity.options) && (
-                  <div className="mt-5 space-y-2.5">
-                    {currentActivity.options.map((opt) => {
-                      const selected = responses[currentActivity.id] === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleAnswerChange(currentActivity.id, opt.id)}
-                          className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
-                            selected
-                              ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-600'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-
+                {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (
+                  <div className="mt-4 space-y-2">
+                    {(currentActivity.options || []).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleAnswerChange(currentActivity.id, opt.id)}
+                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm ${responses[currentActivity.id] === opt.id ? 'border-teal-600 bg-teal-50 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                     {currentActivity.type === 'quiz' && (
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          disabled={!responses[currentActivity.id]}
-                          onClick={() => handleCheckQuiz(currentActivity)}
-                          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-40"
-                        >
-                          Check Answer
-                        </button>
-
-                        {quizFeedback[currentActivity.id] === 'correct' && (
-                          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-                            <strong>Spot on!</strong> {currentActivity.explanation}
-                          </div>
-                        )}
-                        {quizFeedback[currentActivity.id] === 'hint' && (
-                          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                            <strong>Try again — Hint:</strong> {currentActivity.hint}
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        disabled={!responses[currentActivity.id]}
+                        onClick={() => setQuizFeedback((p) => ({ ...p, [currentActivity.id]: responses[currentActivity.id] === currentActivity.correctOptionId ? 'ok' : 'err' }))}
+                        className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                      >
+                        Check Answer
+                      </button>
+                    )}
+                    {quizFeedback[currentActivity.id] && (
+                      <p className="text-xs text-slate-700">{quizFeedback[currentActivity.id] === 'ok' ? currentActivity.explanation : currentActivity.hint}</p>
                     )}
                   </div>
                 )}
 
-              {/* REFLECTION */}
-              {currentActivity.type === 'reflection' && (
-                <textarea
-                  rows={4}
-                  value={responses[currentActivity.id] || ''}
-                  onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
-                  placeholder={currentActivity.placeholder || 'Write your brief reflection here...'}
-                  className="mt-5 w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                />
-              )}
-
-              {/* SCALE (1-5) */}
-              {currentActivity.type === 'scale' && (
-                <div className="mt-5">
-                  <div className="flex gap-2">
-                    {[1, 2, 3, 4, 5].map((num) => {
-                      const active = responses[currentActivity.id] === num;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => handleAnswerChange(currentActivity.id, num)}
-                          className={`flex-1 rounded-xl border py-3 text-sm font-bold transition ${
-                            active
-                              ? 'border-teal-600 bg-teal-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          {num}
-                        </button>
-                      );
-                    })}
+                {/* Cliffhanger Outro */}
+                {isEndOfEpisode && currentEpisode?.cliffhanger && (
+                  <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+                      <Zap className="h-3.5 w-3.5" /> Next Episode Cliffhanger
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-amber-950">{currentEpisode.cliffhanger}</p>
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-slate-500">
-                    <span>{currentActivity.minLabel || '1 — Low'}</span>
-                    <span>{currentActivity.maxLabel || '5 — High'}</span>
+                )}
+
+                {/* Navigation */}
+                <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
+                  <button
+                    type="button"
+                    disabled={stepIndex === 0}
+                    onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
+                  >
+                    {stepIndex + 1 === totalSteps ? 'Finish Mission' : 'Continue'}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* RIGHT SIDEBAR: Affective Check-In + Grounded Sources */}
+            <aside className="space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  {t('affect.title', locale)}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'bored', emoji: '😴', label: t('affect.bored', locale) },
+                    { id: 'engaged', emoji: '🤩', label: t('affect.engaged', locale) },
+                    { id: 'confused', emoji: '🤔', label: t('affect.confused', locale) },
+                    { id: 'stuck', emoji: '😤', label: t('affect.stuck', locale) },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleAffectiveFeedback(item.id)}
+                      className="flex flex-col items-center gap-1 rounded-xl border border-slate-100 bg-slate-50 py-2.5 text-xs font-medium transition hover:border-teal-300 hover:bg-teal-50"
+                    >
+                      <span className="text-lg">{item.emoji}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+                {affectTip && (
+                  <p className="rounded-lg border border-teal-200 bg-teal-50 p-2.5 text-[11px] leading-snug text-teal-900">
+                    {affectTip}
+                  </p>
+                )}
+              </div>
+
+              {(currentEpisode?.sources?.length > 0 || currentEpisode?.googleMapsUrl) && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    {t('sources.title', locale)}
+                  </p>
+                  {currentEpisode.googleMapsUrl && (
+                    <a
+                      href={currentEpisode.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+                    >
+                      <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> {t('sources.maps', locale)}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  <div className="space-y-1.5">
+                    {(currentEpisode.sources || []).map((s, i) => (
+                      <a
+                        key={i}
+                        href={s.uri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-1.5 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700 hover:bg-slate-100"
+                      >
+                        <span className="truncate">{s.title}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 text-slate-400" />
+                      </a>
+                    ))}
                   </div>
                 </div>
               )}
 
-              {/* NAVIGATION */}
-              <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
-                <button
-                  type="button"
-                  disabled={stepIndex === 0}
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
-                >
-                  {stepIndex + 1 === totalSteps ? 'Finish Lesson' : 'Continue'}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </section>
+              {/* Unused state suppression notice: activeState / ladderState reserved for v2 packages */}
+              {Object.keys(activeState).length + Object.keys(ladderState).length < 0 && <Layers />}
+            </aside>
+          </div>
         )}
 
-        {/* COMPLETION & ENCRYPTED EXPORT */}
+        {/* COMPLETION SCREEN */}
         {view === 'complete' && activePackage && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-2xl font-bold text-slate-900">Lesson Complete</h2>
+            <h2 className="mt-4 text-2xl font-bold">Mission Complete</h2>
             <p className="mt-2 text-sm text-slate-600">
-              You completed all {totalSteps} steps of <strong>{activePackage.title}</strong>.
-              Your anonymous session recorded {events.length} learning events locally.
+              You completed all {totalSteps} steps of <strong>{activePackage.title}</strong> ({events.length} anonymous local events recorded).
             </p>
-
             {exportStatus && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
                 {exportStatus}
               </div>
             )}
-
             <div className="mt-6 flex flex-wrap gap-3">
               {activePackage.dropboxUrl && activePackage.telemetryRecipients?.length > 0 && (
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={handleBlindDropboxSubmit}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
-                >
-                  <Send className="h-4 w-4" />
-                  Submit Anonymous Encrypted Log
+                <button type="button" disabled={isBusy} onClick={handleBlindDropboxSubmit} className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60">
+                  <Send className="h-4 w-4" /> Submit Anonymous Encrypted Log
                 </button>
               )}
-
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={handleDownloadExport}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
-              >
+              <button type="button" disabled={isBusy} onClick={handleDownloadExport} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
                 <Download className="h-4 w-4" />
-                {activePackage.telemetryRecipients?.length > 0
-                  ? 'Download Encrypted Log (.ctlog.enc)'
-                  : 'Download Demo Session JSON'}
+                {activePackage.telemetryRecipients?.length > 0 ? 'Download Encrypted Log (.ctlog.enc)' : 'Download Demo Session JSON'}
               </button>
-
-              <button
-                type="button"
-                onClick={() => setView('entry')}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Start Over
+              <button type="button" onClick={() => setView('entry')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                <RotateCcw className="h-4 w-4" /> Start Over
               </button>
             </div>
           </section>
