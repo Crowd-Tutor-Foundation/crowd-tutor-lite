@@ -22,8 +22,8 @@ export const WRAPPED_KEY_FORMAT = 'ctkey-v1';
  * Valid canonical MMMAAP instructional modes.
  */
 export const MMMAAP_PHASES = Object.freeze([
-  'multisensory',
   'motivational',
+  'multisensory',
   'meaningful',
   'active',
   'applied',

@@ -65,25 +65,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       ],
       "activities": [
         {
-          "id": "ep-wyndham-street-m1",
-          "conceptId": "ep-wyndham-street",
-          "phase": "multisensory",
-          "type": "video_concept_map",
-          "videoId": "2RopGW56mEY",
-          "title": "Walk the Radial Spine",
-          "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
-          "timelinePrompts": [
-            {
-              "label": "0:30",
-              "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
-            },
-            {
-              "label": "1:30",
-              "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
-            }
-          ]
-        },
-        {
           "id": "ep-wyndham-street-m2",
           "conceptId": "ep-wyndham-street",
           "phase": "motivational",
@@ -110,6 +91,27 @@ export const GUELPH_FRANCHISE_DEMO = {
             "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
             "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
           }
+        },
+        {
+          "id": "ep-wyndham-street-m1",
+          "conceptId": "ep-wyndham-street",
+          "phase": "multisensory",
+          "type": "video_concept_map",
+          "videoId": "2RopGW56mEY",
+          "title": "Walk the Radial Spine",
+          "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
+          "timelinePrompts": [
+            {
+              "label": "0:30",
+              "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
+            },
+            {
+              "label": "1:30",
+              "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
+            }
+          ],
+          "startSeconds": 0,
+          "endSeconds": 90
         },
         {
           "id": "ep-wyndham-street-m3",
@@ -294,25 +296,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       ],
       "activities": [
         {
-          "id": "ep-prohibition-tunnels-albion-m1",
-          "conceptId": "ep-prohibition-tunnels-albion",
-          "phase": "multisensory",
-          "type": "video_concept_map",
-          "videoId": "9LFSVhmIOeA",
-          "title": "Cold Limestone, Hot Rumours",
-          "prompt": "Watch how shallow bedrock and Victorian utility lines collide with bootlegger legends—where does hard evidence split from tavern folklore?",
-          "timelinePrompts": [
-            {
-              "label": "0:30",
-              "prompt": "Notice the streetscape around 49 Norfolk Street near Douglas—not Carden—and track how shallow bedrock limits deep digging downtown."
-            },
-            {
-              "label": "1:30",
-              "prompt": "Compare verified industrial and brewing pipes beneath Baker Street and Catholic Hill against the myth of walkable Prohibition escape tunnels."
-            }
-          ]
-        },
-        {
           "id": "ep-prohibition-tunnels-albion-m2",
           "conceptId": "ep-prohibition-tunnels-albion",
           "phase": "motivational",
@@ -339,6 +322,27 @@ export const GUELPH_FRANCHISE_DEMO = {
             "b": "That is local folklore, not physical evidence. Shallow limestone bedrock long prevented deep underground construction, and the passage was far too small for people or kegs.",
             "c": "No such vault or walkable passage exists under Wyndham Street; the romanticized Capone connection remains unverified legend."
           }
+        },
+        {
+          "id": "ep-prohibition-tunnels-albion-m1",
+          "conceptId": "ep-prohibition-tunnels-albion",
+          "phase": "multisensory",
+          "type": "video_concept_map",
+          "videoId": "9LFSVhmIOeA",
+          "title": "Cold Limestone, Hot Rumours",
+          "prompt": "Watch how shallow bedrock and Victorian utility lines collide with bootlegger legends—where does hard evidence split from tavern folklore?",
+          "timelinePrompts": [
+            {
+              "label": "0:30",
+              "prompt": "Notice the streetscape around 49 Norfolk Street near Douglas—not Carden—and track how shallow bedrock limits deep digging downtown."
+            },
+            {
+              "label": "1:30",
+              "prompt": "Compare verified industrial and brewing pipes beneath Baker Street and Catholic Hill against the myth of walkable Prohibition escape tunnels."
+            }
+          ],
+          "startSeconds": 0,
+          "endSeconds": 80
         },
         {
           "id": "ep-prohibition-tunnels-albion-m3",
@@ -502,25 +506,6 @@ export const GUELPH_FRANCHISE_DEMO = {
   ],
   "activities": [
     {
-      "id": "ep-wyndham-street-m1",
-      "conceptId": "ep-wyndham-street",
-      "phase": "multisensory",
-      "type": "video_concept_map",
-      "videoId": "2RopGW56mEY",
-      "title": "Walk the Radial Spine",
-      "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
-      "timelinePrompts": [
-        {
-          "label": "0:30",
-          "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
-        },
-        {
-          "label": "1:30",
-          "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
-        }
-      ]
-    },
-    {
       "id": "ep-wyndham-street-m2",
       "conceptId": "ep-wyndham-street",
       "phase": "motivational",
@@ -547,6 +532,27 @@ export const GUELPH_FRANCHISE_DEMO = {
         "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
         "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
       }
+    },
+    {
+      "id": "ep-wyndham-street-m1",
+      "conceptId": "ep-wyndham-street",
+      "phase": "multisensory",
+      "type": "video_concept_map",
+      "videoId": "2RopGW56mEY",
+      "title": "Walk the Radial Spine",
+      "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
+      "timelinePrompts": [
+        {
+          "label": "0:30",
+          "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
+        },
+        {
+          "label": "1:30",
+          "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
+        }
+      ],
+      "startSeconds": 0,
+      "endSeconds": 90
     },
     {
       "id": "ep-wyndham-street-m3",
@@ -706,25 +712,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       ]
     },
     {
-      "id": "ep-prohibition-tunnels-albion-m1",
-      "conceptId": "ep-prohibition-tunnels-albion",
-      "phase": "multisensory",
-      "type": "video_concept_map",
-      "videoId": "9LFSVhmIOeA",
-      "title": "Cold Limestone, Hot Rumours",
-      "prompt": "Watch how shallow bedrock and Victorian utility lines collide with bootlegger legends—where does hard evidence split from tavern folklore?",
-      "timelinePrompts": [
-        {
-          "label": "0:30",
-          "prompt": "Notice the streetscape around 49 Norfolk Street near Douglas—not Carden—and track how shallow bedrock limits deep digging downtown."
-        },
-        {
-          "label": "1:30",
-          "prompt": "Compare verified industrial and brewing pipes beneath Baker Street and Catholic Hill against the myth of walkable Prohibition escape tunnels."
-        }
-      ]
-    },
-    {
       "id": "ep-prohibition-tunnels-albion-m2",
       "conceptId": "ep-prohibition-tunnels-albion",
       "phase": "motivational",
@@ -751,6 +738,27 @@ export const GUELPH_FRANCHISE_DEMO = {
         "b": "That is local folklore, not physical evidence. Shallow limestone bedrock long prevented deep underground construction, and the passage was far too small for people or kegs.",
         "c": "No such vault or walkable passage exists under Wyndham Street; the romanticized Capone connection remains unverified legend."
       }
+    },
+    {
+      "id": "ep-prohibition-tunnels-albion-m1",
+      "conceptId": "ep-prohibition-tunnels-albion",
+      "phase": "multisensory",
+      "type": "video_concept_map",
+      "videoId": "9LFSVhmIOeA",
+      "title": "Cold Limestone, Hot Rumours",
+      "prompt": "Watch how shallow bedrock and Victorian utility lines collide with bootlegger legends—where does hard evidence split from tavern folklore?",
+      "timelinePrompts": [
+        {
+          "label": "0:30",
+          "prompt": "Notice the streetscape around 49 Norfolk Street near Douglas—not Carden—and track how shallow bedrock limits deep digging downtown."
+        },
+        {
+          "label": "1:30",
+          "prompt": "Compare verified industrial and brewing pipes beneath Baker Street and Catholic Hill against the myth of walkable Prohibition escape tunnels."
+        }
+      ],
+      "startSeconds": 0,
+      "endSeconds": 80
     },
     {
       "id": "ep-prohibition-tunnels-albion-m3",

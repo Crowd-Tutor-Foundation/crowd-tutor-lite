@@ -787,22 +787,42 @@ export default function LiteApp() {
                 {/* M1: VIDEO CONCEPT MAP */}
                 {currentActivity.type === 'video_concept_map' && (
                   <div className="mt-4 space-y-3">
-                    {currentActivity.videoId && (
-                      <div className="space-y-1">
-                        <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
-                          <iframe
-                            title={currentActivity.title || 'Video Hook'}
-                            src={`https://www.youtube-nocookie.com/embed/${currentActivity.videoId}`}
-                            className="h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
+                    {currentActivity.videoId && (() => {
+                      const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
+                      if (typeof currentActivity.startSeconds === 'number') params.set('start', String(currentActivity.startSeconds));
+                      if (typeof currentActivity.endSeconds === 'number') params.set('end', String(currentActivity.endSeconds));
+                      const embedUrl = `https://www.youtube-nocookie.com/embed/${currentActivity.videoId}?${params.toString()}`;
+                      const watchUrl = `https://www.youtube.com/watch?v=${currentActivity.videoId}${typeof currentActivity.startSeconds === 'number' ? `&t=${currentActivity.startSeconds}s` : ''}`;
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                            <iframe
+                              title={currentActivity.title || 'Video Hook'}
+                              src={embedUrl}
+                              referrerPolicy="strict-origin-when-cross-origin"
+                              className="h-full w-full"
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                              allowFullScreen
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                            <span>
+                              {typeof currentActivity.startSeconds === 'number' && typeof currentActivity.endSeconds === 'number'
+                                ? `Cropped clip: ${Math.floor(currentActivity.startSeconds / 60)}:${String(currentActivity.startSeconds % 60).padStart(2, '0')}–${Math.floor(currentActivity.endSeconds / 60)}:${String(currentActivity.endSeconds % 60).padStart(2, '0')} · Enable CC if needed.`
+                                : 'Accessibility tip: Enable closed captions (CC) inside the video player if needed.'}
+                            </span>
+                            <a
+                              href={watchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+                            >
+                              Open on YouTube <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
                         </div>
-                        <p className="text-[11px] text-slate-600">
-                          Accessibility tip: Enable closed captions (CC) inside the video player if needed.
-                        </p>
-                      </div>
-                    )}
+                      );
+                    })()}
                     {Array.isArray(currentActivity.timelinePrompts) && (
                       <div className="grid gap-2 sm:grid-cols-2">
                         {currentActivity.timelinePrompts.map((tp, idx) => {
