@@ -1,5 +1,5 @@
 import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
-// Auto-generated via gemini-4-hydrogen Writers' Room + gemini-3.8-flash-tts (en-CA)
+// Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
   "locale": "en-CA",
@@ -536,47 +536,1254 @@ export const GUELPH_FRANCHISE_DEMO = {
       },
       "audioUrl": ep2M1HookAudio,
       "byDifficulty": {
-        "easy": {
-          "prompt": "Which street cuts straight through St. George’s Square as downtown Guelph’s main spine?",
-          "options": [
-            {
-              "id": "a",
-              "label": "Wyndham Street"
+        "easy": [
+          {
+            "id": "wyndham-easy-1",
+            "title": "The Fan's Central Spine",
+            "prompt": "Which street forms the central spine through St. George's Square in John Galt's unauthorized 1827 fan blueprint?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Macdonell Street"
+              },
+              {
+                "id": "b",
+                "label": "Wyndham Street"
+              },
+              {
+                "id": "c",
+                "label": "Quebec Street"
+              }
+            ],
+            "correctOptionId": "b",
+            "feedbackByOptionId": {
+              "a": "Macdonell Street is a vital radiating rib of the fan, not its central axis. Keep tracing back to the street cutting straight through St. George's Square!",
+              "b": "Spot on! Wyndham Street acts as the bold central spine anchoring St. George's Square and organizing Galt's daring vision.",
+              "c": "Quebec Street fans out alongside the central axis rather than forming the spine itself. Let's pinpoint which street anchors the very centre."
             },
-            {
-              "id": "b",
-              "label": "Carden Street"
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-easy-1-a",
+                  "prompt": "In Galt's radial plan, how does Macdonell Street relate to Wyndham Street?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "It fans out as a flanking avenue off the central Wyndham Street spine."
+                    },
+                    {
+                      "id": "y",
+                      "label": "It replaces Wyndham Street as the central line through St. George's Square."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly right—Macdonell Street radiates outward while Wyndham Street holds the centre through St. George's Square.",
+                    "y": "Not quite: Wyndham Street is the central axis, and Macdonell Street is one of the flanking streets radiating from the fan."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-easy-1-c",
+                  "prompt": "Why is Quebec Street confused with Wyndham Street in the downtown fan?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "It radiates from the same focal hub, flanking Wyndham Street rather than forming the central spine."
+                    },
+                    {
+                      "id": "y",
+                      "label": "It was the only street John Galt laid out on April 23, 1827."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Yes! Seeing how Quebec Street flanks the main axis makes Wyndham Street's role as the central spine stand out clearly.",
+                    "y": "Close, but Galt's April 23, 1827 launch anchored the entire radial blueprint around Wyndham Street as the central spine."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-easy-1",
+              "prompt": "Which street forms the central spine through St. George's Square in John Galt's unauthorized 1827 fan blueprint?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Macdonell Street"
+                },
+                {
+                  "id": "b",
+                  "label": "Wyndham Street"
+                },
+                {
+                  "id": "c",
+                  "label": "Quebec Street"
+                }
+              ],
+              "correctOptionId": "b",
+              "feedbackByOptionId": {
+                "a": "Macdonell Street is a vital radiating rib of the fan, not its central axis. Keep tracing back to the street cutting straight through St. George's Square!",
+                "b": "Spot on! Wyndham Street acts as the bold central spine anchoring St. George's Square and organizing Galt's daring vision.",
+                "c": "Quebec Street fans out alongside the central axis rather than forming the spine itself. Let's pinpoint which street anchors the very centre."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-easy-1-a",
+                    "prompt": "In Galt's radial plan, how does Macdonell Street relate to Wyndham Street?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "It fans out as a flanking avenue off the central Wyndham Street spine."
+                      },
+                      {
+                        "id": "y",
+                        "label": "It replaces Wyndham Street as the central line through St. George's Square."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly right—Macdonell Street radiates outward while Wyndham Street holds the centre through St. George's Square.",
+                      "y": "Not quite: Wyndham Street is the central axis, and Macdonell Street is one of the flanking streets radiating from the fan."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-easy-1-c",
+                    "prompt": "Why is Quebec Street confused with Wyndham Street in the downtown fan?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "It radiates from the same focal hub, flanking Wyndham Street rather than forming the central spine."
+                      },
+                      {
+                        "id": "y",
+                        "label": "It was the only street John Galt laid out on April 23, 1827."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Yes! Seeing how Quebec Street flanks the main axis makes Wyndham Street's role as the central spine stand out clearly.",
+                      "y": "Close, but Galt's April 23, 1827 launch anchored the entire radial blueprint around Wyndham Street as the central spine."
+                    }
+                  }
+                ]
+              }
             }
-          ],
-          "correctOptionId": "a",
-          "feedbackByOptionId": {
-            "a": "Yes! Wyndham Street is the central spine running straight through St. George’s Square.",
-            "b": "Carden Street sits east along Market Square beside the railway — Wyndham is the central spine."
-          }
-        },
-        "hard": {
-          "prompt": "John Galt felled the maple tree in 1827 without London approval. Why does Woolwich Street jut out awkwardly like a thumb today?",
-          "options": [
-            {
-              "id": "a",
-              "label": "Canada Company sold off public Priory square land after firing Galt in 1829"
+          },
+          {
+            "id": "wyndham-easy-2",
+            "title": "The Priory Land Ripple",
+            "prompt": "Which street juts out awkwardly today because the Canada Company sold the Priory land after firing Galt in 1829?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Carden Street"
+              },
+              {
+                "id": "b",
+                "label": "Quebec Street"
+              },
+              {
+                "id": "c",
+                "label": "Woolwich Street"
+              }
+            ],
+            "correctOptionId": "c",
+            "feedbackByOptionId": {
+              "a": "Carden Street runs along the edge of the downtown core rather than jutting out from the Priory land sale. Let's look closer at the 1829 disruption.",
+              "b": "Quebec Street stayed true to the original fan radiating from St. George's Square. Another nearby street took the brunt of the Priory land sale.",
+              "c": "Right on! When the Canada Company dismissed Galt in 1829 and sold off the Priory land, Woolwich Street was left jutting out from the fan's clean symmetry."
             },
-            {
-              "id": "b",
-              "label": "Charles Prior traced an accidental crooked thumbprint on the stump"
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-easy-2-a",
+                  "prompt": "Which event directly caused Woolwich Street, rather than Carden Street, to jut out awkwardly?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "The 1829 sale of the Priory land after the Canada Company fired Galt."
+                    },
+                    {
+                      "id": "y",
+                      "label": "John Galt's decision to spare the maple tree on April 23, 1827."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "You've got it! That 1829 Priory land sale distorted the edge of the fan, leaving Woolwich Street with its distinctive jut.",
+                    "y": "Actually, Galt felled the maple tree on April 23, 1827—and it was the 1829 Priory sale after his firing that made Woolwich Street jut out."
+                  }
+                }
+              ],
+              "b": [
+                {
+                  "id": "fix-wyndham-easy-2-b",
+                  "prompt": "How did the 1829 Priory land sale affect Quebec Street compared to Woolwich Street?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Quebec Street kept its radial alignment, whereas Woolwich Street was forced to jut out."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Quebec Street was erased entirely while Woolwich Street became the central spine."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Nicely done! Separating the intact fan ribs like Quebec Street from Woolwich Street's awkward jut shows how clearly you can read the streetscape.",
+                    "y": "Not quite—Quebec Street survived intact in the fan, Wyndham Street remained the central spine, and Woolwich Street jutted out due to the Priory sale."
+                  }
+                }
+              ]
             },
-            {
-              "id": "c",
-              "label": "The 1980s Eaton Centre moved Woolwich east by two blocks"
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-easy-2",
+              "prompt": "Which street juts out awkwardly today because the Canada Company sold the Priory land after firing Galt in 1829?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Carden Street"
+                },
+                {
+                  "id": "b",
+                  "label": "Quebec Street"
+                },
+                {
+                  "id": "c",
+                  "label": "Woolwich Street"
+                }
+              ],
+              "correctOptionId": "c",
+              "feedbackByOptionId": {
+                "a": "Carden Street runs along the edge of the downtown core rather than jutting out from the Priory land sale. Let's look closer at the 1829 disruption.",
+                "b": "Quebec Street stayed true to the original fan radiating from St. George's Square. Another nearby street took the brunt of the Priory land sale.",
+                "c": "Right on! When the Canada Company dismissed Galt in 1829 and sold off the Priory land, Woolwich Street was left jutting out from the fan's clean symmetry."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-easy-2-a",
+                    "prompt": "Which event directly caused Woolwich Street, rather than Carden Street, to jut out awkwardly?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "The 1829 sale of the Priory land after the Canada Company fired Galt."
+                      },
+                      {
+                        "id": "y",
+                        "label": "John Galt's decision to spare the maple tree on April 23, 1827."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "You've got it! That 1829 Priory land sale distorted the edge of the fan, leaving Woolwich Street with its distinctive jut.",
+                      "y": "Actually, Galt felled the maple tree on April 23, 1827—and it was the 1829 Priory sale after his firing that made Woolwich Street jut out."
+                    }
+                  }
+                ],
+                "b": [
+                  {
+                    "id": "fix-wyndham-easy-2-b",
+                    "prompt": "How did the 1829 Priory land sale affect Quebec Street compared to Woolwich Street?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Quebec Street kept its radial alignment, whereas Woolwich Street was forced to jut out."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Quebec Street was erased entirely while Woolwich Street became the central spine."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Nicely done! Separating the intact fan ribs like Quebec Street from Woolwich Street's awkward jut shows how clearly you can read the streetscape.",
+                      "y": "Not quite—Quebec Street survived intact in the fan, Wyndham Street remained the central spine, and Woolwich Street jutted out due to the Priory sale."
+                    }
+                  }
+                ]
+              }
             }
-          ],
-          "correctOptionId": "a",
-          "feedbackByOptionId": {
-            "a": "Sharp! Selling off The Priory square land after 1829 broke Galt’s symmetry and left Woolwich jutting out.",
-            "b": "Urban historian Gilbert Stelter disputes the handprint myth — Galt actually adapted European/Buffalo plans.",
-            "c": "The Eaton Centre enclosed Quebec Street, not Woolwich."
+          },
+          {
+            "id": "wyndham-easy-3",
+            "title": "Fact Over Folklore",
+            "prompt": "Whose supposed handprint inspired the famous myth about Wyndham Street's fan layout that Gilbert Stelter later disputed?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Charles Prior"
+              },
+              {
+                "id": "b",
+                "label": "John Galt"
+              },
+              {
+                "id": "c",
+                "label": "Gilbert Stelter"
+              }
+            ],
+            "correctOptionId": "a",
+            "feedbackByOptionId": {
+              "a": "Well done! The colourful legend credits Charles Prior's handprint for the splayed avenues, though historian Gilbert Stelter challenges that folklore.",
+              "b": "John Galt was the visionary novelist behind the unauthorized blueprint, not the figure in the handprint myth. Let's untangle who belongs to the legend.",
+              "c": "Gilbert Stelter is the historian who disputed the handprint story rather than its originator! Let's check whose handprint sparked the myth."
+            },
+            "subQuestionsByOptionId": {
+              "b": [
+                {
+                  "id": "fix-wyndham-easy-3-b",
+                  "prompt": "How do John Galt and Charles Prior differ in the story of Wyndham Street's fan blueprint?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Galt launched the unauthorized plan by felling the maple tree, whereas Prior is linked to the disputed handprint myth."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Galt invented the handprint myth in 1829 after Charles Prior fired him from the Canada Company."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Great distinction! Remembering Galt as the bold planner and Prior as the figure in the disputed myth keeps history and legend cleanly separated.",
+                    "y": "In fact, the Canada Company fired Galt in 1829; Galt initiated the blueprint, while Charles Prior is the figure behind the disputed handprint myth."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-easy-3-c",
+                  "prompt": "What role does Gilbert Stelter play in our understanding of Wyndham Street's radiating plan?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "He is the historian who disputes the Charles Prior handprint myth."
+                    },
+                    {
+                      "id": "y",
+                      "label": "He was Galt's surveyor who pressed his handprint into the 1827 map."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly! Stelter's research reminds us to look beyond charming folklore to appreciate intentional urban design.",
+                    "y": "Not quite—Gilbert Stelter is a modern historian who questioned the Charles Prior handprint story."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-easy-3",
+              "prompt": "Whose supposed handprint inspired the famous myth about Wyndham Street's fan layout that Gilbert Stelter later disputed?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Charles Prior"
+                },
+                {
+                  "id": "b",
+                  "label": "John Galt"
+                },
+                {
+                  "id": "c",
+                  "label": "Gilbert Stelter"
+                }
+              ],
+              "correctOptionId": "a",
+              "feedbackByOptionId": {
+                "a": "Well done! The colourful legend credits Charles Prior's handprint for the splayed avenues, though historian Gilbert Stelter challenges that folklore.",
+                "b": "John Galt was the visionary novelist behind the unauthorized blueprint, not the figure in the handprint myth. Let's untangle who belongs to the legend.",
+                "c": "Gilbert Stelter is the historian who disputed the handprint story rather than its originator! Let's check whose handprint sparked the myth."
+              },
+              "subQuestionsByOptionId": {
+                "b": [
+                  {
+                    "id": "fix-wyndham-easy-3-b",
+                    "prompt": "How do John Galt and Charles Prior differ in the story of Wyndham Street's fan blueprint?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Galt launched the unauthorized plan by felling the maple tree, whereas Prior is linked to the disputed handprint myth."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Galt invented the handprint myth in 1829 after Charles Prior fired him from the Canada Company."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Great distinction! Remembering Galt as the bold planner and Prior as the figure in the disputed myth keeps history and legend cleanly separated.",
+                      "y": "In fact, the Canada Company fired Galt in 1829; Galt initiated the blueprint, while Charles Prior is the figure behind the disputed handprint myth."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-easy-3-c",
+                    "prompt": "What role does Gilbert Stelter play in our understanding of Wyndham Street's radiating plan?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "He is the historian who disputes the Charles Prior handprint myth."
+                      },
+                      {
+                        "id": "y",
+                        "label": "He was Galt's surveyor who pressed his handprint into the 1827 map."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly! Stelter's research reminds us to look beyond charming folklore to appreciate intentional urban design.",
+                      "y": "Not quite—Gilbert Stelter is a modern historian who questioned the Charles Prior handprint story."
+                    }
+                  }
+                ]
+              }
+            }
           }
-        }
+        ],
+        "medium": [
+          {
+            "id": "wyndham-med-1",
+            "title": "Anchoring an Audacious Plan",
+            "prompt": "On April 23, 1827, John Galt felled a maple tree without London's permission to launch a daring fan blueprint. How does Wyndham Street anchor that vision?",
+            "options": [
+              {
+                "id": "a",
+                "label": "It runs horizontally along the southern edge like Carden Street to frame the outer boundary."
+              },
+              {
+                "id": "b",
+                "label": "It serves as the central spine cutting straight through St. George's Square to organize the radiating avenues."
+              },
+              {
+                "id": "c",
+                "label": "It bends sharply around the Priory grounds like Woolwich Street to protect early company lots."
+              }
+            ],
+            "correctOptionId": "b",
+            "feedbackByOptionId": {
+              "a": "That describes an edge street rather than the heart of Galt's radial geometry. Think about which street commands the focal square.",
+              "b": "Brilliant! Galt turned an unauthorized moment in the forest into an enduring civic centrepiece, using Wyndham Street to carry the eye straight through St. George's Square.",
+              "c": "Bending around the Priory land describes Woolwich Street's later distortion, not Wyndham Street's purposeful central line."
+            },
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-med-1-a",
+                  "prompt": "Why is comparing Wyndham Street to Carden Street misleading when mapping Galt's fan?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Wyndham Street cuts directly through St. George's Square as the central spine, unlike outer streets such as Carden Street."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Carden Street was the unauthorized axis felled on April 23, 1827, while Wyndham Street came later."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Spot on! Recognizing Wyndham Street as the central spine through St. George's Square brings the whole radial blueprint into focus.",
+                    "y": "Actually, Wyndham Street was the heart of Galt's April 23, 1827 radial design through St. George's Square."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-med-1-c",
+                  "prompt": "Which street actually shows the awkward bend caused by the Priory land, rather than anchoring the fan's centre?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Woolwich Street, which juts out because the Canada Company sold the Priory land in 1829."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Macdonell Street, which was redirected around St. George's Square by London directors."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Right! Once you separate Woolwich Street's 1829 detour from Wyndham Street's central spine, the town plan tells a crystal-clear story.",
+                    "y": "Not quite—Macdonell Street remained a radiating fan rib, whereas Woolwich Street jutted out after the 1829 Priory land sale."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-med-1",
+              "prompt": "On April 23, 1827, John Galt felled a maple tree without London's permission to launch a daring fan blueprint. How does Wyndham Street anchor that vision?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "It runs horizontally along the southern edge like Carden Street to frame the outer boundary."
+                },
+                {
+                  "id": "b",
+                  "label": "It serves as the central spine cutting straight through St. George's Square to organize the radiating avenues."
+                },
+                {
+                  "id": "c",
+                  "label": "It bends sharply around the Priory grounds like Woolwich Street to protect early company lots."
+                }
+              ],
+              "correctOptionId": "b",
+              "feedbackByOptionId": {
+                "a": "That describes an edge street rather than the heart of Galt's radial geometry. Think about which street commands the focal square.",
+                "b": "Brilliant! Galt turned an unauthorized moment in the forest into an enduring civic centrepiece, using Wyndham Street to carry the eye straight through St. George's Square.",
+                "c": "Bending around the Priory land describes Woolwich Street's later distortion, not Wyndham Street's purposeful central line."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-med-1-a",
+                    "prompt": "Why is comparing Wyndham Street to Carden Street misleading when mapping Galt's fan?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Wyndham Street cuts directly through St. George's Square as the central spine, unlike outer streets such as Carden Street."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Carden Street was the unauthorized axis felled on April 23, 1827, while Wyndham Street came later."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Spot on! Recognizing Wyndham Street as the central spine through St. George's Square brings the whole radial blueprint into focus.",
+                      "y": "Actually, Wyndham Street was the heart of Galt's April 23, 1827 radial design through St. George's Square."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-med-1-c",
+                    "prompt": "Which street actually shows the awkward bend caused by the Priory land, rather than anchoring the fan's centre?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Woolwich Street, which juts out because the Canada Company sold the Priory land in 1829."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Macdonell Street, which was redirected around St. George's Square by London directors."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Right! Once you separate Woolwich Street's 1829 detour from Wyndham Street's central spine, the town plan tells a crystal-clear story.",
+                      "y": "Not quite—Macdonell Street remained a radiating fan rib, whereas Woolwich Street jutted out after the 1829 Priory land sale."
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "wyndham-med-2",
+            "title": "Fallout of 1829",
+            "prompt": "Why did the Canada Company's decision to fire John Galt in 1829 leave a lasting mark on the street geometry surrounding Wyndham Street?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Selling the Priory land broke the planned symmetry, causing Woolwich Street to jut out irregularly."
+              },
+              {
+                "id": "b",
+                "label": "London directors immediately erased Macdonell Street and Quebec Street from the fan to punish Galt's ambition."
+              },
+              {
+                "id": "c",
+                "label": "Surveyors shifted St. George's Square onto Carden Street to honour the company's new leadership."
+              }
+            ],
+            "correctOptionId": "a",
+            "feedbackByOptionId": {
+              "a": "Spot on! Even after corporate pushback fired Galt and sold the Priory land—making Woolwich Street jut out—his core fan centred on Wyndham Street endured.",
+              "b": "Thankfully, Macdonell and Quebec Streets remained intact as classic ribs of Galt's fan! The real geometric disruption happened elsewhere.",
+              "c": "St. George's Square stayed anchored squarely on Wyndham Street rather than moving to Carden Street. Let's trace where the 1829 sale actually left its scar."
+            },
+            "subQuestionsByOptionId": {
+              "b": [
+                {
+                  "id": "fix-wyndham-med-2-b",
+                  "prompt": "What actually happened to Macdonell Street and Quebec Street versus Woolwich Street after Galt was fired in 1829?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Macdonell and Quebec Streets kept radiating from Wyndham Street, while the Priory sale made Woolwich Street jut out."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Macdonell and Quebec Streets were closed off and merged into Carden Street."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Yes! Seeing how Galt's core fan survived while Woolwich Street absorbed the impact of the Priory sale shows real mastery of the layout.",
+                    "y": "Actually, Macdonell and Quebec Streets both survived in the radial fan; it was Woolwich Street that jutted out after the Priory land sale."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-med-2-c",
+                  "prompt": "Which street remained the home of St. George's Square despite Galt's 1829 dismissal?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Wyndham Street, while the Priory sale instead forced Woolwich Street to jut out."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Carden Street, after London directors dismantled Wyndham Street's fan."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly! Galt's bold centrepiece on Wyndham Street outlasted his firing, leaving Woolwich Street as the telltale quirk from the Priory sale.",
+                    "y": "Not quite—Wyndham Street kept St. George's Square as its hub, while the 1829 Priory sale altered Woolwich Street."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-med-2",
+              "prompt": "Why did the Canada Company's decision to fire John Galt in 1829 leave a lasting mark on the street geometry surrounding Wyndham Street?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Selling the Priory land broke the planned symmetry, causing Woolwich Street to jut out irregularly."
+                },
+                {
+                  "id": "b",
+                  "label": "London directors immediately erased Macdonell Street and Quebec Street from the fan to punish Galt's ambition."
+                },
+                {
+                  "id": "c",
+                  "label": "Surveyors shifted St. George's Square onto Carden Street to honour the company's new leadership."
+                }
+              ],
+              "correctOptionId": "a",
+              "feedbackByOptionId": {
+                "a": "Spot on! Even after corporate pushback fired Galt and sold the Priory land—making Woolwich Street jut out—his core fan centred on Wyndham Street endured.",
+                "b": "Thankfully, Macdonell and Quebec Streets remained intact as classic ribs of Galt's fan! The real geometric disruption happened elsewhere.",
+                "c": "St. George's Square stayed anchored squarely on Wyndham Street rather than moving to Carden Street. Let's trace where the 1829 sale actually left its scar."
+              },
+              "subQuestionsByOptionId": {
+                "b": [
+                  {
+                    "id": "fix-wyndham-med-2-b",
+                    "prompt": "What actually happened to Macdonell Street and Quebec Street versus Woolwich Street after Galt was fired in 1829?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Macdonell and Quebec Streets kept radiating from Wyndham Street, while the Priory sale made Woolwich Street jut out."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Macdonell and Quebec Streets were closed off and merged into Carden Street."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Yes! Seeing how Galt's core fan survived while Woolwich Street absorbed the impact of the Priory sale shows real mastery of the layout.",
+                      "y": "Actually, Macdonell and Quebec Streets both survived in the radial fan; it was Woolwich Street that jutted out after the Priory land sale."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-med-2-c",
+                    "prompt": "Which street remained the home of St. George's Square despite Galt's 1829 dismissal?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Wyndham Street, while the Priory sale instead forced Woolwich Street to jut out."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Carden Street, after London directors dismantled Wyndham Street's fan."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly! Galt's bold centrepiece on Wyndham Street outlasted his firing, leaving Woolwich Street as the telltale quirk from the Priory sale.",
+                      "y": "Not quite—Wyndham Street kept St. George's Square as its hub, while the 1829 Priory sale altered Woolwich Street."
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "wyndham-med-3",
+            "title": "Separating Legend from Design",
+            "prompt": "As a researcher explaining how Wyndham Street's radiating fan took shape, why is it important to cite historian Gilbert Stelter?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Stelter proved that Charles Prior pressed his hand into wet clay to map Wyndham, Macdonell, and Quebec Streets."
+              },
+              {
+                "id": "b",
+                "label": "Stelter confirmed that London directors quietly approved Galt's April 23, 1827 maple-felling ceremony in advance."
+              },
+              {
+                "id": "c",
+                "label": "Stelter disputed the Charles Prior handprint myth, pointing toward deliberate civic planning rather than folk legend."
+              }
+            ],
+            "correctOptionId": "c",
+            "feedbackByOptionId": {
+              "a": "Careful—Stelter actually challenges that very story rather than proving it! Let's revisit what his scholarship argues.",
+              "b": "In reality, Galt felled the maple tree on April 23, 1827 without London's permission, which fueled the later corporate conflict.",
+              "c": "Sharp thinking! Honouring Galt's achievement means replacing the catchy Charles Prior handprint myth with Stelter's evidence-based look at intentional planning."
+            },
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-med-3-a",
+                  "prompt": "What stance does Gilbert Stelter actually take toward the Charles Prior handprint story?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "He disputes the handprint myth as an explanation for the fan centred on Wyndham Street."
+                    },
+                    {
+                      "id": "y",
+                      "label": "He treats the handprint story as the primary blueprint Galt followed on April 23, 1827."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly right—Stelter pushes back against the Charles Prior myth so we credit deliberate planning instead.",
+                    "y": "Not quite: Stelter explicitly disputes the Charles Prior handprint myth rather than endorsing it."
+                  }
+                }
+              ],
+              "b": [
+                {
+                  "id": "fix-wyndham-med-3-b",
+                  "prompt": "How did London's Canada Company directors view Galt's April 23, 1827 blueprint launch?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Galt acted without London's permission, and the company later fired him in 1829."
+                    },
+                    {
+                      "id": "y",
+                      "label": "London pre-approved the fan blueprint and celebrated it alongside Charles Prior."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Bingo! Galt's willingness to act without permission in 1827—and his firing in 1829—are key to appreciating why Wyndham Street still stands as his bold legacy.",
+                    "y": "Actually, Galt had no London permission when he felled the maple tree on April 23, 1827, and tensions led to his 1829 dismissal."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-med-3",
+              "prompt": "As a researcher explaining how Wyndham Street's radiating fan took shape, why is it important to cite historian Gilbert Stelter?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Stelter proved that Charles Prior pressed his hand into wet clay to map Wyndham, Macdonell, and Quebec Streets."
+                },
+                {
+                  "id": "b",
+                  "label": "Stelter confirmed that London directors quietly approved Galt's April 23, 1827 maple-felling ceremony in advance."
+                },
+                {
+                  "id": "c",
+                  "label": "Stelter disputed the Charles Prior handprint myth, pointing toward deliberate civic planning rather than folk legend."
+                }
+              ],
+              "correctOptionId": "c",
+              "feedbackByOptionId": {
+                "a": "Careful—Stelter actually challenges that very story rather than proving it! Let's revisit what his scholarship argues.",
+                "b": "In reality, Galt felled the maple tree on April 23, 1827 without London's permission, which fueled the later corporate conflict.",
+                "c": "Sharp thinking! Honouring Galt's achievement means replacing the catchy Charles Prior handprint myth with Stelter's evidence-based look at intentional planning."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-med-3-a",
+                    "prompt": "What stance does Gilbert Stelter actually take toward the Charles Prior handprint story?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "He disputes the handprint myth as an explanation for the fan centred on Wyndham Street."
+                      },
+                      {
+                        "id": "y",
+                        "label": "He treats the handprint story as the primary blueprint Galt followed on April 23, 1827."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly right—Stelter pushes back against the Charles Prior myth so we credit deliberate planning instead.",
+                      "y": "Not quite: Stelter explicitly disputes the Charles Prior handprint myth rather than endorsing it."
+                    }
+                  }
+                ],
+                "b": [
+                  {
+                    "id": "fix-wyndham-med-3-b",
+                    "prompt": "How did London's Canada Company directors view Galt's April 23, 1827 blueprint launch?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Galt acted without London's permission, and the company later fired him in 1829."
+                      },
+                      {
+                        "id": "y",
+                        "label": "London pre-approved the fan blueprint and celebrated it alongside Charles Prior."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Bingo! Galt's willingness to act without permission in 1827—and his firing in 1829—are key to appreciating why Wyndham Street still stands as his bold legacy.",
+                      "y": "Actually, Galt had no London permission when he felled the maple tree on April 23, 1827, and tensions led to his 1829 dismissal."
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "hard": [
+          {
+            "id": "wyndham-hard-1",
+            "title": "Reading the Streetscape Narrative",
+            "prompt": "Imagine leading a heritage walking tour celebrating Galt's audacity. How should you contrast Wyndham Street with Macdonell, Quebec, and Woolwich Streets to tell the complete story?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Present Woolwich Street as Galt's primary axial spine, while treating Wyndham, Macdonell, and Quebec Streets as accidental deviations from the 1829 Priory sale."
+              },
+              {
+                "id": "b",
+                "label": "Position Wyndham Street as the central spine through St. George's Square flanked by Macdonell and Quebec Streets, while Woolwich Street's jut reflects the 1829 Priory sale after Galt's firing."
+              },
+              {
+                "id": "c",
+                "label": "Highlight Carden Street and Woolwich Street as the original 1827 handprint lines designed by Charles Prior before Galt joined the Canada Company."
+              }
+            ],
+            "correctOptionId": "b",
+            "feedbackByOptionId": {
+              "a": "That reverses the streetscape's real drama: Wyndham—not Woolwich—anchors the fan, and Woolwich's awkward angle is the telltale trace of the 1829 Priory sale.",
+              "b": "Masterful synthesis! Your tour honours Galt's unauthorized 1827 blueprint at Wyndham Street while showing how Macdonell, Quebec, and Woolwich Streets each record a different chapter of ambition and corporate fallout.",
+              "c": "Careful not to blend folklore with the wrong streets: Charles Prior's handprint is a disputed myth, and Galt initiated the fan centred on Wyndham Street on April 23, 1827."
+            },
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-hard-1-a",
+                  "prompt": "Which pair of streets accurately pairs Galt's intact central spine with the street distorted by the 1829 Priory sale?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Wyndham Street is the central spine; Woolwich Street is the one that juts out from the Priory sale."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Woolwich Street is the central spine; Wyndham Street is the one that juts out from the Priory sale."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Locked in! Keeping Wyndham as the central axis and Woolwich as the 1829 Priory distortion makes the entire street map legible.",
+                    "y": "Flip those two around: Wyndham Street runs straight through St. George's Square as the spine, whereas Woolwich Street juts out after the 1829 Priory sale."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-hard-1-c",
+                  "prompt": "Why does attributing the 1827 fan to Charles Prior's handprint on Carden and Woolwich Streets miss the mark?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Galt initiated the fan around Wyndham Street on April 23, 1827, and Gilbert Stelter disputes the Prior handprint myth."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Charles Prior actually designed St. George's Square in 1829 after buying the Priory land from Galt."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Right on! You've separated Galt's unauthorized 1827 initiative around Wyndham Street from both the disputed Prior myth and the later Priory sale.",
+                    "y": "Actually, the Canada Company fired Galt in 1829 and sold the Priory land (affecting Woolwich Street), while Stelter disputes the Prior handprint myth."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-hard-1",
+              "prompt": "Imagine leading a heritage walking tour celebrating Galt's audacity. How should you contrast Wyndham Street with Macdonell, Quebec, and Woolwich Streets to tell the complete story?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Present Woolwich Street as Galt's primary axial spine, while treating Wyndham, Macdonell, and Quebec Streets as accidental deviations from the 1829 Priory sale."
+                },
+                {
+                  "id": "b",
+                  "label": "Position Wyndham Street as the central spine through St. George's Square flanked by Macdonell and Quebec Streets, while Woolwich Street's jut reflects the 1829 Priory sale after Galt's firing."
+                },
+                {
+                  "id": "c",
+                  "label": "Highlight Carden Street and Woolwich Street as the original 1827 handprint lines designed by Charles Prior before Galt joined the Canada Company."
+                }
+              ],
+              "correctOptionId": "b",
+              "feedbackByOptionId": {
+                "a": "That reverses the streetscape's real drama: Wyndham—not Woolwich—anchors the fan, and Woolwich's awkward angle is the telltale trace of the 1829 Priory sale.",
+                "b": "Masterful synthesis! Your tour honours Galt's unauthorized 1827 blueprint at Wyndham Street while showing how Macdonell, Quebec, and Woolwich Streets each record a different chapter of ambition and corporate fallout.",
+                "c": "Careful not to blend folklore with the wrong streets: Charles Prior's handprint is a disputed myth, and Galt initiated the fan centred on Wyndham Street on April 23, 1827."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-hard-1-a",
+                    "prompt": "Which pair of streets accurately pairs Galt's intact central spine with the street distorted by the 1829 Priory sale?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Wyndham Street is the central spine; Woolwich Street is the one that juts out from the Priory sale."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Woolwich Street is the central spine; Wyndham Street is the one that juts out from the Priory sale."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Locked in! Keeping Wyndham as the central axis and Woolwich as the 1829 Priory distortion makes the entire street map legible.",
+                      "y": "Flip those two around: Wyndham Street runs straight through St. George's Square as the spine, whereas Woolwich Street juts out after the 1829 Priory sale."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-hard-1-c",
+                    "prompt": "Why does attributing the 1827 fan to Charles Prior's handprint on Carden and Woolwich Streets miss the mark?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Galt initiated the fan around Wyndham Street on April 23, 1827, and Gilbert Stelter disputes the Prior handprint myth."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Charles Prior actually designed St. George's Square in 1829 after buying the Priory land from Galt."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Right on! You've separated Galt's unauthorized 1827 initiative around Wyndham Street from both the disputed Prior myth and the later Priory sale.",
+                      "y": "Actually, the Canada Company fired Galt in 1829 and sold the Priory land (affecting Woolwich Street), while Stelter disputes the Prior handprint myth."
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "wyndham-hard-2",
+            "title": "Vision Versus Bureaucracy",
+            "prompt": "Why does Wyndham Street serve as an inspiring case study in bold initiative colliding with corporate bureaucracy?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Galt compromised his radial plan on April 23, 1827 to appease London, making Carden Street the main spine and leaving Wyndham Street unfinished."
+              },
+              {
+                "id": "b",
+                "label": "The Canada Company rewarded Galt in 1829 by naming St. George's Square after him and extending Macdonell Street cleanly through the Priory lands."
+              },
+              {
+                "id": "c",
+                "label": "Galt launched the fan blueprint centred on Wyndham Street without London's permission, creating an enduring civic hub even though he was fired in 1829 and Woolwich Street's edge was fragmented."
+              }
+            ],
+            "correctOptionId": "c",
+            "feedbackByOptionId": {
+              "a": "Galt didn't compromise on April 23, 1827—he boldly felled the maple tree without permission and kept Wyndham Street as the uncompromising central spine.",
+              "b": "Far from rewarding him, the Canada Company fired Galt in 1829 and sold the Priory land, leaving Woolwich Street jutting out.",
+              "c": "Spot on! That tension—taking an unauthorized creative leap in 1827, paying the career price in 1829, yet leaving a timeless centrepiece on Wyndham Street—is what makes this story so compelling."
+            },
+            "subQuestionsByOptionId": {
+              "a": [
+                {
+                  "id": "fix-wyndham-hard-2-a",
+                  "prompt": "How did Galt treat London's authority when he felled the maple tree on April 23, 1827?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "He proceeded without London's permission, centering his radial plan on Wyndham Street rather than yielding to Carden Street."
+                    },
+                    {
+                      "id": "y",
+                      "label": "He waited for London's written licence before laying out Macdonell and Quebec Streets."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly! His refusal to wait for distant approval turned Wyndham Street into a lasting symbol of creative nerve.",
+                    "y": "Actually, acting without London's permission on April 23, 1827 is the defining feature of Galt's unauthorized blueprint."
+                  }
+                }
+              ],
+              "b": [
+                {
+                  "id": "fix-wyndham-hard-2-b",
+                  "prompt": "What actually happened between Galt and the Canada Company in 1829?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "The company fired Galt and sold the Priory land, causing Woolwich Street to jut out."
+                    },
+                    {
+                      "id": "y",
+                      "label": "The company promoted Galt after Gilbert Stelter validated Charles Prior's handprint map."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "That's it! Understanding the 1829 firing and Priory sale explains both Galt's personal sacrifice and Woolwich Street's quirk.",
+                    "y": "Not quite—Galt was fired in 1829, the Priory land was sold, and historian Gilbert Stelter disputes the Prior handprint myth."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-hard-2",
+              "prompt": "Why does Wyndham Street serve as an inspiring case study in bold initiative colliding with corporate bureaucracy?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Galt compromised his radial plan on April 23, 1827 to appease London, making Carden Street the main spine and leaving Wyndham Street unfinished."
+                },
+                {
+                  "id": "b",
+                  "label": "The Canada Company rewarded Galt in 1829 by naming St. George's Square after him and extending Macdonell Street cleanly through the Priory lands."
+                },
+                {
+                  "id": "c",
+                  "label": "Galt launched the fan blueprint centred on Wyndham Street without London's permission, creating an enduring civic hub even though he was fired in 1829 and Woolwich Street's edge was fragmented."
+                }
+              ],
+              "correctOptionId": "c",
+              "feedbackByOptionId": {
+                "a": "Galt didn't compromise on April 23, 1827—he boldly felled the maple tree without permission and kept Wyndham Street as the uncompromising central spine.",
+                "b": "Far from rewarding him, the Canada Company fired Galt in 1829 and sold the Priory land, leaving Woolwich Street jutting out.",
+                "c": "Spot on! That tension—taking an unauthorized creative leap in 1827, paying the career price in 1829, yet leaving a timeless centrepiece on Wyndham Street—is what makes this story so compelling."
+              },
+              "subQuestionsByOptionId": {
+                "a": [
+                  {
+                    "id": "fix-wyndham-hard-2-a",
+                    "prompt": "How did Galt treat London's authority when he felled the maple tree on April 23, 1827?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "He proceeded without London's permission, centering his radial plan on Wyndham Street rather than yielding to Carden Street."
+                      },
+                      {
+                        "id": "y",
+                        "label": "He waited for London's written licence before laying out Macdonell and Quebec Streets."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly! His refusal to wait for distant approval turned Wyndham Street into a lasting symbol of creative nerve.",
+                      "y": "Actually, acting without London's permission on April 23, 1827 is the defining feature of Galt's unauthorized blueprint."
+                    }
+                  }
+                ],
+                "b": [
+                  {
+                    "id": "fix-wyndham-hard-2-b",
+                    "prompt": "What actually happened between Galt and the Canada Company in 1829?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "The company fired Galt and sold the Priory land, causing Woolwich Street to jut out."
+                      },
+                      {
+                        "id": "y",
+                        "label": "The company promoted Galt after Gilbert Stelter validated Charles Prior's handprint map."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "That's it! Understanding the 1829 firing and Priory sale explains both Galt's personal sacrifice and Woolwich Street's quirk.",
+                      "y": "Not quite—Galt was fired in 1829, the Priory land was sold, and historian Gilbert Stelter disputes the Prior handprint myth."
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "wyndham-hard-3",
+            "title": "Rebutting the Myth",
+            "prompt": "Suppose a classmate argues that Guelph's downtown fan was purely a lucky accident from Charles Prior's handprint and that Woolwich Street's angle proves nobody had a plan. Which evidence-based rebuttal best honours the historical record?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Gilbert Stelter disputes the Prior handprint myth, and Woolwich Street's irregular jut stems from the 1829 Priory land sale after Galt's firing—not from a lack of structure around Wyndham Street's central spine."
+              },
+              {
+                "id": "b",
+                "label": "Charles Prior's handprint actually shaped Carden Street rather than Wyndham Street, while Macdonell and Quebec Streets were added decades later without Galt's involvement."
+              },
+              {
+                "id": "c",
+                "label": "Galt's April 23, 1827 maple felling was sanctioned by London specifically to test Prior's handprint layout before expanding Woolwich Street into the central spine."
+              }
+            ],
+            "correctOptionId": "a",
+            "feedbackByOptionId": {
+              "a": "Outstanding! You dismantle both halves of the misconception at once—using Gilbert Stelter's critique of the Prior myth and showing how the 1829 Priory sale explains Woolwich Street without diminishing Galt's intentional design on Wyndham Street.",
+              "b": "Careful: attributing the handprint to Carden Street still treats the myth as fact, and Macdonell and Quebec Streets belong right at the heart of Galt's radiating fan.",
+              "c": "Remember that Galt acted without London's permission on April 23, 1827, and Wyndham Street—not Woolwich Street—is the central spine through St. George's Square."
+            },
+            "subQuestionsByOptionId": {
+              "b": [
+                {
+                  "id": "fix-wyndham-hard-3-b",
+                  "prompt": "How should you address the Charles Prior handprint claim directly instead of moving it to Carden Street?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Point out that historian Gilbert Stelter disputes the handprint myth altogether, highlighting intentional planning around Wyndham Street."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Argue that Macdonell and Quebec Streets were never part of Galt's 1827 blueprint."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Exactly! Challenging the myth directly with Stelter's research gives credit where it's due: deliberate urban vision centred on Wyndham Street.",
+                    "y": "Actually, Macdonell and Quebec Streets are classic ribs flanking Wyndham Street; the stronger rebuttal is citing Stelter's critique of the Prior myth."
+                  }
+                }
+              ],
+              "c": [
+                {
+                  "id": "fix-wyndham-hard-3-c",
+                  "prompt": "Why does Woolwich Street's irregular angle NOT prove that Galt's 1827 fan lacked a deliberate plan?",
+                  "options": [
+                    {
+                      "id": "x",
+                      "label": "Because Woolwich Street's jut was caused later in 1829 when the Canada Company fired Galt and sold the Priory land."
+                    },
+                    {
+                      "id": "y",
+                      "label": "Because London directors forced Galt to make Woolwich Street the central spine through St. George's Square."
+                    }
+                  ],
+                  "correctOptionId": "x",
+                  "feedbackByOptionId": {
+                    "x": "Spot on! Separating Galt's 1827 vision from the 1829 Priory land sale lets you defend the clarity of the Wyndham Street blueprint with confidence.",
+                    "y": "Not quite—Wyndham Street remained the central spine through St. George's Square, and Woolwich Street's jut came from the 1829 Priory sale after Galt's firing."
+                  }
+                }
+              ]
+            },
+            "type": "scaffold_tree",
+            "rootQuestion": {
+              "id": "wyndham-hard-3",
+              "prompt": "Suppose a classmate argues that Guelph's downtown fan was purely a lucky accident from Charles Prior's handprint and that Woolwich Street's angle proves nobody had a plan. Which evidence-based rebuttal best honours the historical record?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Gilbert Stelter disputes the Prior handprint myth, and Woolwich Street's irregular jut stems from the 1829 Priory land sale after Galt's firing—not from a lack of structure around Wyndham Street's central spine."
+                },
+                {
+                  "id": "b",
+                  "label": "Charles Prior's handprint actually shaped Carden Street rather than Wyndham Street, while Macdonell and Quebec Streets were added decades later without Galt's involvement."
+                },
+                {
+                  "id": "c",
+                  "label": "Galt's April 23, 1827 maple felling was sanctioned by London specifically to test Prior's handprint layout before expanding Woolwich Street into the central spine."
+                }
+              ],
+              "correctOptionId": "a",
+              "feedbackByOptionId": {
+                "a": "Outstanding! You dismantle both halves of the misconception at once—using Gilbert Stelter's critique of the Prior myth and showing how the 1829 Priory sale explains Woolwich Street without diminishing Galt's intentional design on Wyndham Street.",
+                "b": "Careful: attributing the handprint to Carden Street still treats the myth as fact, and Macdonell and Quebec Streets belong right at the heart of Galt's radiating fan.",
+                "c": "Remember that Galt acted without London's permission on April 23, 1827, and Wyndham Street—not Woolwich Street—is the central spine through St. George's Square."
+              },
+              "subQuestionsByOptionId": {
+                "b": [
+                  {
+                    "id": "fix-wyndham-hard-3-b",
+                    "prompt": "How should you address the Charles Prior handprint claim directly instead of moving it to Carden Street?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Point out that historian Gilbert Stelter disputes the handprint myth altogether, highlighting intentional planning around Wyndham Street."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Argue that Macdonell and Quebec Streets were never part of Galt's 1827 blueprint."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Exactly! Challenging the myth directly with Stelter's research gives credit where it's due: deliberate urban vision centred on Wyndham Street.",
+                      "y": "Actually, Macdonell and Quebec Streets are classic ribs flanking Wyndham Street; the stronger rebuttal is citing Stelter's critique of the Prior myth."
+                    }
+                  }
+                ],
+                "c": [
+                  {
+                    "id": "fix-wyndham-hard-3-c",
+                    "prompt": "Why does Woolwich Street's irregular angle NOT prove that Galt's 1827 fan lacked a deliberate plan?",
+                    "options": [
+                      {
+                        "id": "x",
+                        "label": "Because Woolwich Street's jut was caused later in 1829 when the Canada Company fired Galt and sold the Priory land."
+                      },
+                      {
+                        "id": "y",
+                        "label": "Because London directors forced Galt to make Woolwich Street the central spine through St. George's Square."
+                      }
+                    ],
+                    "correctOptionId": "x",
+                    "feedbackByOptionId": {
+                      "x": "Spot on! Separating Galt's 1827 vision from the 1829 Priory land sale lets you defend the clarity of the Wyndham Street blueprint with confidence.",
+                      "y": "Not quite—Wyndham Street remained the central spine through St. George's Square, and Woolwich Street's jut came from the 1829 Priory sale after Galt's firing."
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     {

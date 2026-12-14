@@ -101,6 +101,7 @@ export default function LiteApp() {
   // Runner state
   const [stepIndex, setStepIndex] = useState(0);
   const [difficulty, setDifficulty] = useState('medium');
+  const [bankItemIndex, setBankItemIndex] = useState(0);
   const [responses, setResponses] = useState({});
   const [quizFeedback, setQuizFeedback] = useState({});
   const [activeState, setActiveState] = useState({});
@@ -303,11 +304,23 @@ export default function LiteApp() {
   };
 
   const baseActivity = activePackage?.activities?.[stepIndex] || null;
-  // Support difficulty-specific question variants when provided via `byDifficulty`
-  const currentActivity =
-    baseActivity && baseActivity.byDifficulty?.[difficulty]
-      ? { ...baseActivity, ...baseActivity.byDifficulty[difficulty] }
-      : baseActivity;
+  // Support both single-object AND multi-item array `byDifficulty` banks (Issue #16)
+  const rawDifficultySlot = baseActivity?.byDifficulty?.[difficulty];
+  const difficultyBank = Array.isArray(rawDifficultySlot) ? rawDifficultySlot : null;
+  const activeBankItem = difficultyBank
+    ? difficultyBank[Math.min(bankItemIndex, difficultyBank.length - 1)]
+    : null;
+  const currentActivity = baseActivity
+    ? activeBankItem
+      ? { ...baseActivity, ...activeBankItem, id: activeBankItem.id || `${baseActivity.id}-${difficulty}-${bankItemIndex}` }
+      : rawDifficultySlot && typeof rawDifficultySlot === 'object'
+      ? { ...baseActivity, ...rawDifficultySlot }
+      : baseActivity
+    : null;
+
+  useEffect(() => {
+    setBankItemIndex(0);
+  }, [stepIndex, difficulty]);
 
   // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
   useEffect(() => {
@@ -846,6 +859,30 @@ export default function LiteApp() {
                   <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
                     {currentActivity.prompt}
                   </p>
+                )}
+
+                {/* Issue #16: Multi-Item Difficulty Bank Switcher (Q1 / Q2 / Q3) */}
+                {difficultyBank && difficultyBank.length > 1 && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                      {difficulty} Question Bank:
+                    </span>
+                    {difficultyBank.map((item, idx) => (
+                      <button
+                        key={item.id || idx}
+                        type="button"
+                        aria-pressed={bankItemIndex === idx}
+                        onClick={() => setBankItemIndex(idx)}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                          bankItemIndex === idx
+                            ? 'bg-teal-600 text-white'
+                            : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        Q{idx + 1}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* BESPOKE INTERACTIVE BLIND MAP (Leaflet + OpenStreetMap, Zero API Key) */}
