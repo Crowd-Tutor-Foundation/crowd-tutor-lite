@@ -3,6 +3,12 @@ export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
   "locale": "en-CA",
   "targetAge": "University undergraduate (18+)",
+  "contentRating": "PG",
+  "contentWarnings": [
+    "Colonial land displacement",
+    "Historical executions & sectarian conflict (referenced)",
+    "Alcohol & Prohibition smuggling lore"
+  ],
   "packageId": "guelph-radial-gamble-demo",
   "version": 1,
   "title": "The Radial Gamble: Power, Limestone & Secrets of Downtown Guelph",

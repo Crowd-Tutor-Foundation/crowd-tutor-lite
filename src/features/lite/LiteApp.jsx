@@ -116,9 +116,16 @@ export default function LiteApp() {
   const [exportStatus, setExportStatus] = useState('');
   const [encryptedEnvelope, setEncryptedEnvelope] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [ageGatePackage, setAgeGatePackage] = useState(null);
   const fileInputRef = useRef(null);
 
   const locale = activePackage?.locale || DEFAULT_LOCALE;
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
+  }, [locale]);
 
   const stopSpeech = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -136,12 +143,18 @@ export default function LiteApp() {
     setEvents((prev) => [...prev, { type, timestamp: new Date().toISOString(), ...detail }]);
   };
 
-  const launchPackage = async (pkg, { persist = true } = {}) => {
+  const launchPackage = async (pkg, { persist = true, ageConfirmed = false } = {}) => {
     const check = validateMmmaapPackage(pkg);
     if (!check.valid) {
       setErrorMessage(`Invalid lesson package: ${check.errors[0]}`);
       return;
     }
+    const rating = String(pkg.contentRating || 'G').toUpperCase();
+    if (!ageConfirmed && rating !== 'G') {
+      setAgeGatePackage({ pkg, persist, rating });
+      return;
+    }
+    setAgeGatePackage(null);
     setErrorMessage('');
     setActivePackage(pkg);
     setStepIndex(0);
@@ -438,6 +451,73 @@ export default function LiteApp() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      {/* Advisory Content Rating & Age Confirmation Modal (Zero-PII) */}
+      {ageGatePackage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="age-gate-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-900">
+                Rated {ageGatePackage.rating}
+              </span>
+              <h2 id="age-gate-title" className="text-lg font-bold text-slate-900">
+                Content Advisory
+              </h2>
+            </div>
+            <p className="text-sm text-slate-700">
+              <strong>{ageGatePackage.pkg.title}</strong> includes historical or mature themes:
+            </p>
+            {Array.isArray(ageGatePackage.pkg.contentWarnings) &&
+              ageGatePackage.pkg.contentWarnings.length > 0 && (
+                <ul className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                  {ageGatePackage.pkg.contentWarnings.map((w, i) => (
+                    <li key={i}>• {w}</li>
+                  ))}
+                </ul>
+              )}
+            <p className="text-[11px] text-slate-600">
+              No birthdate or personal information is collected or stored.
+            </p>
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setAgeGatePackage(null)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Go Back
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  launchPackage(ageGatePackage.pkg, {
+                    persist: ageGatePackage.persist,
+                    ageConfirmed: true,
+                  })
+                }
+                className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+              >
+                {ageGatePackage.rating === '18A'
+                  ? 'I am 18+ — Proceed'
+                  : ageGatePackage.rating === '14A'
+                  ? 'I am 14+ — Proceed'
+                  : 'I Understand — Proceed'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
@@ -461,7 +541,7 @@ export default function LiteApp() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
         {errorMessage && (
           <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -469,7 +549,7 @@ export default function LiteApp() {
           </div>
         )}
         {statusMessage && (
-          <div className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-medium text-teal-800">
+          <div role="status" aria-live="polite" className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-medium text-teal-800">
             {statusMessage}
           </div>
         )}
@@ -560,9 +640,9 @@ export default function LiteApp() {
         {view === 'runner' && activePackage && currentActivity && (
           <div className="grid gap-5 lg:grid-cols-[240px_1fr_220px]">
             {/* LEFT SIDEBAR: Concept DAG + Mode + Difficulty */}
-            <aside className="space-y-4">
+            <aside aria-label="Mission navigation" className="space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.episodes', locale)}
                 </p>
                 <div className="space-y-1.5">
@@ -572,6 +652,7 @@ export default function LiteApp() {
                       <button
                         key={c.id}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => jumpToConcept(c.id)}
                         className={`w-full rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                           isActive
@@ -581,7 +662,7 @@ export default function LiteApp() {
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="truncate">{c.title}</span>
-                          {c.tier && <span className="text-[10px] font-bold text-slate-400">T{c.tier}</span>}
+                          {c.tier && <span className="text-[10px] font-bold text-slate-600">T{c.tier}</span>}
                         </div>
                       </button>
                     );
@@ -590,7 +671,7 @@ export default function LiteApp() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.mode', locale)}
                 </p>
                 <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
@@ -600,6 +681,7 @@ export default function LiteApp() {
                       <button
                         key={phase}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => jumpToPhase(phase)}
                         className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
                           isActive
@@ -615,7 +697,7 @@ export default function LiteApp() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.difficulty', locale)}
                 </p>
                 <div className="flex gap-1.5">
@@ -623,6 +705,7 @@ export default function LiteApp() {
                     <button
                       key={d}
                       type="button"
+                      aria-pressed={difficulty === d}
                       onClick={() => {
                         setDifficulty(d);
                         recordEvent('difficulty_changed', { difficulty: d });
@@ -648,7 +731,14 @@ export default function LiteApp() {
                   <span className="font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
                   <span>Step {stepIndex + 1} / {totalSteps}</span>
                 </div>
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  role="progressbar"
+                  aria-label="Lesson progress"
+                  aria-valuenow={progressPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                >
                   <div className="h-full rounded-full bg-teal-600 transition-all duration-300" style={{ width: `${progressPct}%` }} />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -675,6 +765,7 @@ export default function LiteApp() {
                   ) : (
                     <button
                       type="button"
+                      aria-pressed={isSpeaking}
                       onClick={() => handleToggleSpeech(currentActivity)}
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                         isSpeaking
@@ -697,14 +788,19 @@ export default function LiteApp() {
                 {currentActivity.type === 'video_concept_map' && (
                   <div className="mt-4 space-y-3">
                     {currentActivity.videoId && (
-                      <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
-                        <iframe
-                          title={currentActivity.title || 'Video Hook'}
-                          src={`https://www.youtube-nocookie.com/embed/${currentActivity.videoId}`}
-                          className="h-full w-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
+                      <div className="space-y-1">
+                        <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                          <iframe
+                            title={currentActivity.title || 'Video Hook'}
+                            src={`https://www.youtube-nocookie.com/embed/${currentActivity.videoId}`}
+                            className="h-full w-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                        <p className="text-[11px] text-slate-600">
+                          Accessibility tip: Enable closed captions (CC) inside the video player if needed.
+                        </p>
                       </div>
                     )}
                     {Array.isArray(currentActivity.timelinePrompts) && (
@@ -779,7 +875,7 @@ export default function LiteApp() {
                       })}
                     </div>
                     {responses[currentActivity.id] && (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+                      <div role="status" aria-live="polite" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
                         {currentActivity.feedbackByOptionId?.[responses[currentActivity.id]]}
                       </div>
                     )}
@@ -900,7 +996,7 @@ export default function LiteApp() {
                         ))}
                       </div>
                       {msg && (
-                        <div className={`rounded-lg border p-3 text-xs ${msg.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
+                        <div role="status" aria-live="polite" className={`rounded-lg border p-3 text-xs ${msg.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
                           {msg.text}
                         </div>
                       )}
@@ -919,6 +1015,7 @@ export default function LiteApp() {
                     </ul>
                     <textarea
                       rows={3}
+                      aria-label={currentActivity.title || 'Peer Commons response'}
                       value={responses[currentActivity.id] || ''}
                       onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
                       placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
@@ -996,9 +1093,9 @@ export default function LiteApp() {
             </section>
 
             {/* RIGHT SIDEBAR: Affective Check-In + Grounded Sources */}
-            <aside className="space-y-4">
+            <aside aria-label="Check-in and sources" className="space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('affect.title', locale)}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -1014,13 +1111,13 @@ export default function LiteApp() {
                       onClick={() => handleAffectiveFeedback(item.id)}
                       className="flex flex-col items-center gap-1 rounded-xl border border-slate-100 bg-slate-50 py-2.5 text-xs font-medium transition hover:border-teal-300 hover:bg-teal-50"
                     >
-                      <span className="text-lg">{item.emoji}</span>
+                      <span className="text-lg" aria-hidden="true">{item.emoji}</span>
                       <span>{item.label}</span>
                     </button>
                   ))}
                 </div>
                 {affectTip && (
-                  <p className="rounded-lg border border-teal-200 bg-teal-50 p-2.5 text-[11px] leading-snug text-teal-900">
+                  <p role="status" aria-live="polite" className="rounded-lg border border-teal-200 bg-teal-50 p-2.5 text-[11px] leading-snug text-teal-900">
                     {affectTip}
                   </p>
                 )}
