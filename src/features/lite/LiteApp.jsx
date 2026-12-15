@@ -159,6 +159,41 @@ export default function LiteApp() {
   const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
+  const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const swipeStartRef = useRef(null);
+
+  // Auto-hide mobile header after ~1.8s inside the active question runner
+  useEffect(() => {
+    if (view !== 'runner') {
+      setHeaderHidden(false);
+      setMobileDrawer(null);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setHeaderHidden(true);
+      }
+    }, 1800);
+    let lastY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const onScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      const y = window.scrollY;
+      if (y > lastY + 8 && y > 40) setHeaderHidden(true);
+      else if (y < lastY - 8) setHeaderHidden(false);
+      lastY = y;
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileDrawer(null);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [view]);
 
   // Persist current tab position & answers in sessionStorage (tab-local only, zero cookies/server)
   useEffect(() => {
@@ -784,7 +819,29 @@ export default function LiteApp() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900">
+    <div
+      className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900"
+      onTouchStart={(e) => {
+        if (view !== 'runner') return;
+        const t = e.touches?.[0];
+        if (!t) return;
+        swipeStartRef.current = { x: t.clientX, y: t.clientY, w: window.innerWidth };
+      }}
+      onTouchEnd={(e) => {
+        if (view !== 'runner' || !swipeStartRef.current) return;
+        const t = e.changedTouches?.[0];
+        if (!t) return;
+        const { x, y, w } = swipeStartRef.current;
+        const dx = t.clientX - x;
+        const dy = Math.abs(t.clientY - y);
+        swipeStartRef.current = null;
+        if (dy > 60) return;
+        if (x <= 28 && dx >= 48) setMobileDrawer('left');
+        else if (x >= w - 28 && dx <= -48) setMobileDrawer('right');
+        else if (mobileDrawer === 'left' && dx <= -48) setMobileDrawer(null);
+        else if (mobileDrawer === 'right' && dx >= 48) setMobileDrawer(null);
+      }}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -863,7 +920,11 @@ export default function LiteApp() {
         </div>
       )}
 
-      <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+      <header
+        className={`sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur transition-transform duration-300 lg:translate-y-0 ${
+          view === 'runner' && headerHidden ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <button
             type="button"
@@ -898,6 +959,48 @@ export default function LiteApp() {
           </div>
         </div>
       </header>
+
+      {/* Tiny mobile pull-down tab when header auto-hides in runner */}
+      {view === 'runner' && headerHidden && (
+        <button
+          type="button"
+          onClick={() => setHeaderHidden(false)}
+          aria-label="Show top navigation bar"
+          className="fixed left-1/2 top-0 z-20 -translate-x-1/2 rounded-b-lg border border-t-0 border-slate-200 bg-white/90 px-4 py-0.5 text-[10px] font-semibold text-slate-600 shadow-sm backdrop-blur lg:hidden"
+        >
+          Show Header
+        </button>
+      )}
+
+      {/* Mobile edge drawer backdrop & handle buttons */}
+      {view === 'runner' && mobileDrawer && (
+        <button
+          type="button"
+          aria-label="Close side panel"
+          onClick={() => setMobileDrawer(null)}
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+      {view === 'runner' && !mobileDrawer && (
+        <>
+          <button
+            type="button"
+            onClick={() => setMobileDrawer('left')}
+            aria-label="Open concepts, mode, and difficulty menu"
+            className="fixed left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-xl border border-l-0 border-teal-200 bg-white/95 px-1.5 py-3 text-teal-800 shadow-md backdrop-blur lg:hidden"
+          >
+            <Layers className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileDrawer('right')}
+            aria-label="Open check-in and sources panel"
+            className="fixed right-0 top-1/2 z-30 -translate-y-1/2 rounded-l-xl border border-r-0 border-amber-200 bg-white/95 px-1.5 py-3 text-amber-800 shadow-md backdrop-blur lg:hidden"
+          >
+            <BookOpen className="h-4 w-4" />
+          </button>
+        </>
+      )}
 
       <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
         {errorMessage && (
@@ -1260,8 +1363,23 @@ export default function LiteApp() {
         {/* 3-COLUMN ADAPTIVE RUNNER */}
         {view === 'runner' && activePackage && currentActivity && (
           <div className="grid gap-5 lg:grid-cols-[240px_1fr_220px]">
-            {/* LEFT SIDEBAR: Concept DAG + Mode + Difficulty (shown BELOW question on mobile!) */}
-            <aside aria-label="Mission navigation" className="order-2 min-w-0 space-y-4 lg:order-1">
+            {/* LEFT SIDEBAR: Slide-out drawer on mobile, static column on desktop */}
+            <aside
+              aria-label="Mission navigation"
+              className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] overflow-y-auto bg-slate-50 p-4 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none lg:order-1 min-w-0 space-y-4 ${
+                mobileDrawer === 'left' ? 'translate-x-0' : '-translate-x-full'
+              }`}
+            >
+              <div className="flex items-center justify-between pb-1 lg:hidden">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-700">Mission Menu</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawer(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                >
+                  Close
+                </button>
+              </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.episodes', locale)}
@@ -1990,8 +2108,23 @@ export default function LiteApp() {
               </div>
             </section>
 
-            {/* RIGHT SIDEBAR: Affective Check-In + Grounded Sources */}
-            <aside aria-label="Check-in and sources" className="order-3 min-w-0 space-y-4">
+            {/* RIGHT SIDEBAR: Slide-out drawer on mobile, static column on desktop */}
+            <aside
+              aria-label="Check-in and sources"
+              className={`fixed inset-y-0 right-0 z-50 w-72 max-w-[82vw] overflow-y-auto bg-slate-50 p-4 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none lg:order-3 min-w-0 space-y-4 ${
+                mobileDrawer === 'right' ? 'translate-x-0' : 'translate-x-full'
+              }`}
+            >
+              <div className="flex items-center justify-between pb-1 lg:hidden">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-700">Check-In &amp; Sources</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawer(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                >
+                  Close
+                </button>
+              </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('affect.title', locale)}
