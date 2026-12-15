@@ -24,6 +24,8 @@ import {
   GitBranch,
   Film,
   Zap,
+  Play,
+  List,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
@@ -183,7 +185,7 @@ export default function LiteApp() {
     setExportStatus('');
     setSessionId(makeRandomId());
     setEvents([{ type: 'session_started', timestamp: new Date().toISOString(), packageId: pkg.packageId }]);
-    setView('runner');
+    setView('hero');
 
     if (persist) {
       try {
@@ -771,6 +773,263 @@ export default function LiteApp() {
               <button type="button" onClick={() => { setPendingGate(null); setView('entry'); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 Cancel
               </button>
+            </div>
+          </section>
+        )}
+
+        {/* DISNEY+ STYLE HERO LAUNCH SCREEN */}
+        {view === 'hero' && activePackage && (
+          <section className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 text-white shadow-2xl">
+            <div className="relative flex min-h-[380px] flex-col justify-between bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950 p-7 sm:p-12">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                <span className="rounded-full bg-amber-400/20 px-3 py-1 text-amber-300 border border-amber-400/30">
+                  {activePackage.contentRating || 'G'}
+                </span>
+                {activePackage.overviewTrailer?.estimatedMinutes && (
+                  <span className="rounded-full bg-white/10 px-3 py-1 text-slate-200">
+                    ~{activePackage.overviewTrailer.estimatedMinutes} min
+                  </span>
+                )}
+                <span className="rounded-full bg-white/10 px-3 py-1 text-slate-200">
+                  {(activePackage.concepts || []).length} concept{(activePackage.concepts || []).length === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              <div className="my-6 flex flex-col items-center text-center sm:items-start sm:text-left">
+                <button
+                  type="button"
+                  aria-label="Play mission with narration and trailer"
+                  onClick={() => {
+                    stopSpeech();
+                    setAutoRead(true);
+                    setStepIndex(0);
+                    const tr = activePackage.overviewTrailer;
+                    if (tr) {
+                      setView('trailer');
+                      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                        const script = [
+                          tr.headline,
+                          tr.hookQuestion,
+                          ...(tr.teaserBeats || []),
+                          tr.cliffhanger,
+                        ]
+                          .filter(Boolean)
+                          .join('. ');
+                        const u = new SpeechSynthesisUtterance(script);
+                        u.rate = 0.98;
+                        u.onend = () => setIsSpeaking(false);
+                        u.onerror = () => setIsSpeaking(false);
+                        setIsSpeaking(true);
+                        window.speechSynthesis.speak(u);
+                      }
+                    } else {
+                      setView('runner');
+                    }
+                  }}
+                  className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-500 text-white shadow-lg shadow-teal-500/40 ring-4 ring-white/20 transition hover:scale-105 hover:bg-teal-400 focus:outline-none focus:ring-amber-300"
+                >
+                  <Play className="ml-1 h-9 w-9 fill-current" />
+                </button>
+
+                <h2 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+                  {activePackage.title}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
+                  {activePackage.overviewTrailer?.hookQuestion || activePackage.subtitle || 'Interactive learning mission ready to begin.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeech();
+                    setAutoRead(true);
+                    setStepIndex(0);
+                    const tr = activePackage.overviewTrailer;
+                    if (tr) {
+                      setView('trailer');
+                      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                        const script = [
+                          tr.headline,
+                          tr.hookQuestion,
+                          ...(tr.teaserBeats || []),
+                          tr.cliffhanger,
+                        ]
+                          .filter(Boolean)
+                          .join('. ');
+                        const u = new SpeechSynthesisUtterance(script);
+                        u.rate = 0.98;
+                        u.onend = () => setIsSpeaking(false);
+                        u.onerror = () => setIsSpeaking(false);
+                        setIsSpeaking(true);
+                        window.speechSynthesis.speak(u);
+                      }
+                    } else {
+                      setView('runner');
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-500/30 transition hover:bg-teal-400"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Play Mission (Trailer + Narration)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeech();
+                    setAutoRead(false);
+                    setView('details');
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                >
+                  <List className="h-4 w-4" />
+                  Details &amp; Choose Concept
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* OVERVIEW TRAILER VIEW */}
+        {view === 'trailer' && activePackage?.overviewTrailer && (
+          <section className="mx-auto max-w-3xl rounded-3xl border border-amber-300/60 bg-slate-950 p-7 text-white shadow-2xl sm:p-10 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                <Film className="h-3.5 w-3.5" /> Mission Overview Trailer
+                {isSpeaking && <span className="ml-1 animate-pulse text-amber-200">· Reading aloud</span>}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSpeaking) {
+                    stopSpeech();
+                  } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    const tr = activePackage.overviewTrailer;
+                    const script = [tr.headline, tr.hookQuestion, ...(tr.teaserBeats || []), tr.cliffhanger]
+                      .filter(Boolean)
+                      .join('. ');
+                    const u = new SpeechSynthesisUtterance(script);
+                    u.rate = 0.98;
+                    u.onend = () => setIsSpeaking(false);
+                    u.onerror = () => setIsSpeaking(false);
+                    setIsSpeaking(true);
+                    window.speechSynthesis.speak(u);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+              >
+                {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> Stop</> : <><Volume2 className="h-3.5 w-3.5" /> Read Aloud</>}
+              </button>
+            </div>
+
+            <div
+              className={`rounded-2xl border p-5 space-y-4 transition-all duration-300 ${
+                isSpeaking
+                  ? 'border-amber-400 bg-amber-500/10 ring-2 ring-amber-300/60'
+                  : 'border-white/10 bg-white/5'
+              }`}
+            >
+              <h2 className="text-2xl font-extrabold sm:text-3xl">
+                {activePackage.overviewTrailer.headline}
+              </h2>
+              {activePackage.overviewTrailer.hookQuestion && (
+                <p className="text-base italic text-amber-100">
+                  {activePackage.overviewTrailer.hookQuestion}
+                </p>
+              )}
+              {Array.isArray(activePackage.overviewTrailer.teaserBeats) && (
+                <ul className="space-y-2 text-sm text-slate-200 list-disc pl-5">
+                  {activePackage.overviewTrailer.teaserBeats.map((beat, idx) => (
+                    <li key={idx}>{beat}</li>
+                  ))}
+                </ul>
+              )}
+              {activePackage.overviewTrailer.cliffhanger && (
+                <p className="border-t border-white/10 pt-3 text-sm font-semibold text-amber-300">
+                  {activePackage.overviewTrailer.cliffhanger}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeech();
+                  setView('details');
+                }}
+                className="rounded-xl border border-white/20 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/10"
+              >
+                Browse Concepts
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeech();
+                  setStepIndex(0);
+                  setView('runner');
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-500/30 hover:bg-teal-400"
+              >
+                Start First Question
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* DETAILS & CONCEPT PICKER (Skips Trailer + Auto-TTS) */}
+        {view === 'details' && activePackage && (
+          <section className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Mission Details</p>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">{activePackage.title}</h2>
+                {activePackage.subtitle && <p className="mt-1 text-sm text-slate-600">{activePackage.subtitle}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setView('hero')}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Back to Cover
+              </button>
+            </div>
+
+            {Array.isArray(activePackage.contentWarnings) && activePackage.contentWarnings.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <strong>Content Advisory ({activePackage.contentRating || 'PG'}):</strong>{' '}
+                {activePackage.contentWarnings.join(' · ')}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                Choose a concept to begin (auto-narration stays off)
+              </p>
+              {(activePackage.concepts || []).map((c, idx) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    stopSpeech();
+                    setAutoRead(false);
+                    const targetIdx = (activePackage.activities || []).findIndex((a) => a.conceptId === c.id);
+                    setStepIndex(targetIdx >= 0 ? targetIdx : 0);
+                    setView('runner');
+                  }}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-teal-500 hover:bg-teal-50"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      {idx + 1}. {c.title}
+                    </p>
+                    {c.summary && <p className="text-xs text-slate-600">{c.summary}</p>}
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-teal-700" />
+                </button>
+              ))}
             </div>
           </section>
         )}
