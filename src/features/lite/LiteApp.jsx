@@ -162,6 +162,39 @@ export default function LiteApp() {
   const [events, setEvents] = useState([]);
   const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
   const swipeStartRef = useRef(null);
+  const isPopNavRef = useRef(false);
+
+  // Sync in-app view/step with browser history so edge-swipe Back stays inside LiteApp
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPopState = (e) => {
+      if (mobileDrawer) {
+        setMobileDrawer(null);
+        window.history.pushState({ ctView: view, ctStep: stepIndex }, '');
+        return;
+      }
+      const st = e.state;
+      if (st && typeof st.ctView === 'string') {
+        isPopNavRef.current = true;
+        stopSpeech();
+        setView(st.ctView);
+        if (Number.isInteger(st.ctStep)) setStepIndex(st.ctStep);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [mobileDrawer, view, stepIndex]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isPopNavRef.current) {
+      isPopNavRef.current = false;
+      return;
+    }
+    const cur = window.history.state;
+    if (cur?.ctView === view && cur?.ctStep === stepIndex) return;
+    window.history.pushState({ ctView: view, ctStep: stepIndex }, '');
+  }, [view, stepIndex]);
 
   // Close mobile drawers cleanly on Escape or leaving runner view
   useEffect(() => {
@@ -801,7 +834,7 @@ export default function LiteApp() {
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900"
+      className="min-h-screen overflow-x-hidden overscroll-x-contain bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900"
       onTouchStart={(e) => {
         if (view !== 'runner') return;
         const t = e.touches?.[0];
