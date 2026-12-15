@@ -413,10 +413,34 @@ export default function LiteApp() {
 
   const buildNarrationText = (activity) => {
     if (!activity) return '';
-    const parts = [activity.title, activity.prompt, activity.etymology, activity.sentence];
+    const parts = [];
+    if (activity.title) parts.push(activity.title);
+    const activePrompt = activity.type === 'scaffold_tree'
+      ? (activity.rootQuestion?.prompt || activity.prompt)
+      : activity.prompt;
+    if (activePrompt) parts.push(activePrompt);
+    if (activity.etymology) parts.push(activity.etymology);
+    if (activity.sentence) parts.push(activity.sentence);
     if (activity.discoveryLineage) parts.push(`History: ${activity.discoveryLineage}`);
     if (activity.analogicalBridge) parts.push(`Analogy: ${activity.analogicalBridge}`);
     if (Array.isArray(activity.callouts)) parts.push(...activity.callouts);
+
+    const opts = activity.type === 'scaffold_tree'
+      ? (activity.rootQuestion?.options || [])
+      : (activity.options || []);
+    if (opts.length > 0) {
+      parts.push('Choose one of the following options.');
+      opts.forEach((opt, idx) => {
+        const letter = String(opt.id || String.fromCharCode(65 + idx)).toUpperCase();
+        parts.push(`Option ${letter}: ${opt.label}`);
+      });
+    } else if (activity.type === 'rapid_match') {
+      parts.push('Match each item on the left with its best partner on the right.');
+    } else if (activity.type === 'fact_legend') {
+      parts.push('Classify each claim as verified fact, disputed, or unverified legend.');
+    } else if (activity.type === 'peer_commons') {
+      parts.push('Short written response. Draft your explanation for a classmate.');
+    }
     return parts.filter(Boolean).join('. ');
   };
 
@@ -597,7 +621,7 @@ export default function LiteApp() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -926,28 +950,44 @@ export default function LiteApp() {
                 <Film className="h-3.5 w-3.5" /> Mission Overview Trailer
                 {isSpeaking && <span className="ml-1 animate-pulse text-amber-200">· Reading aloud</span>}
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isSpeaking) {
-                    stopSpeech();
-                  } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                    const tr = activePackage.overviewTrailer;
-                    const script = [tr.headline, tr.hookQuestion, ...(tr.teaserBeats || []), tr.cliffhanger]
-                      .filter(Boolean)
-                      .join('. ');
-                    const u = new SpeechSynthesisUtterance(script);
-                    u.rate = 0.98;
-                    u.onend = () => setIsSpeaking(false);
-                    u.onerror = () => setIsSpeaking(false);
-                    setIsSpeaking(true);
-                    window.speechSynthesis.speak(u);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
-              >
-                {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> Stop</> : <><Volume2 className="h-3.5 w-3.5" /> Read Aloud</>}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {activePackage.overviewTrailer.audioUrl ? (
+                  <audio
+                    ref={audioRef}
+                    controls
+                    autoPlay
+                    src={activePackage.overviewTrailer.audioUrl}
+                    aria-label="Mission overview trailer narration"
+                    onPlay={() => setIsSpeaking(true)}
+                    onPause={() => setIsSpeaking(false)}
+                    onEnded={() => setIsSpeaking(false)}
+                    className="h-9 w-full max-w-[260px]"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSpeaking) {
+                        stopSpeech();
+                      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                        const tr = activePackage.overviewTrailer;
+                        const script = [tr.headline, tr.hookQuestion, ...(tr.teaserBeats || []), tr.cliffhanger]
+                          .filter(Boolean)
+                          .join('. ');
+                        const u = new SpeechSynthesisUtterance(script);
+                        u.rate = 0.98;
+                        u.onend = () => setIsSpeaking(false);
+                        u.onerror = () => setIsSpeaking(false);
+                        setIsSpeaking(true);
+                        window.speechSynthesis.speak(u);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+                  >
+                    {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> Stop</> : <><Volume2 className="h-3.5 w-3.5" /> Read Aloud</>}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div
@@ -1077,8 +1117,8 @@ export default function LiteApp() {
         {/* 3-COLUMN ADAPTIVE RUNNER */}
         {view === 'runner' && activePackage && currentActivity && (
           <div className="grid gap-5 lg:grid-cols-[240px_1fr_220px]">
-            {/* LEFT SIDEBAR: Concept DAG + Mode + Difficulty */}
-            <aside aria-label="Mission navigation" className="space-y-4">
+            {/* LEFT SIDEBAR: Concept DAG + Mode + Difficulty (shown BELOW question on mobile!) */}
+            <aside aria-label="Mission navigation" className="order-2 min-w-0 space-y-4 lg:order-1">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.episodes', locale)}
@@ -1184,40 +1224,13 @@ export default function LiteApp() {
               </div>
             </aside>
 
-            {/* CENTER STAGE */}
-            <section className="min-w-0 space-y-4">
-              {activePackage?.overviewTrailer && stepIndex === 0 && (
-                <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                    Mission Overview Trailer
-                    {activePackage.overviewTrailer.estimatedMinutes
-                      ? ` · ~${activePackage.overviewTrailer.estimatedMinutes} min`
-                      : ''}
-                  </p>
-                  <h2 className="text-lg font-extrabold text-slate-900">
-                    {activePackage.overviewTrailer.headline}
-                  </h2>
-                  {activePackage.overviewTrailer.hookQuestion && (
-                    <p className="text-sm italic text-slate-700">
-                      {activePackage.overviewTrailer.hookQuestion}
-                    </p>
-                  )}
-                  {Array.isArray(activePackage.overviewTrailer.teaserBeats) &&
-                    activePackage.overviewTrailer.teaserBeats.length > 0 && (
-                      <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-700">
-                        {activePackage.overviewTrailer.teaserBeats.map((beat, idx) => (
-                          <li key={idx}>{beat}</li>
-                        ))}
-                      </ul>
-                    )}
-                </div>
-              )}
-
-              {/* Cold Open & Progress Bar */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            {/* CENTER STAGE (shown FIRST on mobile so question stays in frame!) */}
+            <section className="order-1 min-w-0 space-y-4 lg:order-2">
+              {/* Progress Bar (deduplicated: trailer lives in view==='trailer', coldOpen hidden when narrationText exists) */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
-                  <span className="font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
-                  <span>Step {stepIndex + 1} / {totalSteps}</span>
+                  <span className="truncate font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+                  <span className="shrink-0">Step {stepIndex + 1} / {totalSteps}</span>
                 </div>
                 <div
                   role="progressbar"
@@ -1235,11 +1248,13 @@ export default function LiteApp() {
                   </span>
                   <EpistemicBadge tag={currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag} locale={locale} />
                 </div>
-                {currentEpisode?.coldOpen && stepIndex === activePackage.activities.findIndex((a) => a.conceptId === currentEpisode.id) && (
-                  <p className="mt-3 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm italic leading-relaxed text-amber-100">
-                    &ldquo;{currentEpisode.coldOpen}&rdquo;
-                  </p>
-                )}
+                {!currentActivity.narrationText &&
+                  currentEpisode?.coldOpen &&
+                  stepIndex === activePackage.activities.findIndex((a) => a.conceptId === currentEpisode.id) && (
+                    <p className="mt-3 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm italic leading-relaxed text-amber-100">
+                      &ldquo;{currentEpisode.coldOpen}&rdquo;
+                    </p>
+                  )}
               </div>
 
               {/* Active Card */}
@@ -1267,16 +1282,26 @@ export default function LiteApp() {
                       Auto-Read: {autoRead ? 'ON' : 'OFF'}
                     </button>
                     {currentActivity.audioUrl ? (
-                      <audio
-                        ref={audioRef}
-                        controls
-                        src={currentActivity.audioUrl}
-                        aria-label="Episode voice narration"
-                        onPlay={() => setIsSpeaking(true)}
-                        onPause={() => setIsSpeaking(false)}
-                        onEnded={() => setIsSpeaking(false)}
-                        className="h-8 max-w-[220px]"
-                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <audio
+                          ref={audioRef}
+                          controls
+                          src={currentActivity.audioUrl}
+                          aria-label="Narrator cold open audio"
+                          onPlay={() => setIsSpeaking(true)}
+                          onPause={() => setIsSpeaking(false)}
+                          onEnded={() => setIsSpeaking(false)}
+                          className="h-8 max-w-full w-[210px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSpeech(currentActivity)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                          title="Read the question and answer options aloud"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
@@ -1317,17 +1342,22 @@ export default function LiteApp() {
                   </div>
                 )}
 
-                {currentActivity.prompt && (
-                  <p
-                    className={`mt-3 rounded-xl px-2 py-1.5 text-sm leading-relaxed transition-all duration-300 sm:text-base ${
-                      isSpeaking && !currentActivity.audioUrl
-                        ? 'bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4'
-                        : 'text-slate-700'
-                    }`}
-                  >
-                    {currentActivity.prompt}
-                  </p>
-                )}
+                {currentActivity.prompt &&
+                  !(
+                    currentActivity.type === 'scaffold_tree' &&
+                    currentActivity.rootQuestion?.prompt &&
+                    currentActivity.rootQuestion.prompt.trim() === currentActivity.prompt.trim()
+                  ) && (
+                    <p
+                      className={`mt-3 rounded-xl px-2 py-1.5 text-sm leading-relaxed transition-all duration-300 sm:text-base ${
+                        isSpeaking && !currentActivity.audioUrl
+                          ? 'bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4'
+                          : 'text-slate-700'
+                      }`}
+                    >
+                      {currentActivity.prompt}
+                    </p>
+                  )}
 
                 {/* Issue #16: Multi-Item Difficulty Bank Switcher (Q1 / Q2 / Q3) */}
                 {difficultyBank && difficultyBank.length > 1 && (
@@ -1778,7 +1808,7 @@ export default function LiteApp() {
             </section>
 
             {/* RIGHT SIDEBAR: Affective Check-In + Grounded Sources */}
-            <aside aria-label="Check-in and sources" className="space-y-4">
+            <aside aria-label="Check-in and sources" className="order-3 min-w-0 space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('affect.title', locale)}

@@ -1,4 +1,5 @@
 import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
+import ep2TrailerAudio from '../assets/audio/ep2-trailer.mp3';
 // Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
@@ -16,6 +17,7 @@ export const GUELPH_FRANCHISE_DEMO = {
   "subtitle": "2 Flagship Episodes · Grounded Documentary Demo (en-CA)",
   "isDemo": true,
   "overviewTrailer": {
+    "audioUrl": ep2TrailerAudio,
     "headline": "Why Gamble Everything on a European Fan in the Bush?",
     "hookQuestion": "How did one unauthorized 1827 tree-felling spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
     "teaserBeats": [
