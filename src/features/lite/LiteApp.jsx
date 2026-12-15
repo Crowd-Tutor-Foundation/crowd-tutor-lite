@@ -153,6 +153,7 @@ export default function LiteApp() {
   const [matchState, setMatchState] = useState({}); // { [actId]: { selectedCue, matched: { [cue]: true }, wrongFlash, streak } }
   const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
   const [scaffoldMsg, setScaffoldMsg] = useState({});
+  const [pendingScaffold, setPendingScaffold] = useState({}); // { [actId]: { pickedOptionId, result } }
   const [widgetStatus, setWidgetStatus] = useState({}); // { [actId]: boolean }
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
@@ -1904,35 +1905,109 @@ export default function LiteApp() {
                         {cur.question.prompt}
                       </p>
                       <div className="space-y-2">
-                        {(cur.question.options || []).map((opt, idx) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              const res = answerScaffoldQuestion(st, opt.id);
-                              setScaffoldStates((p) => ({ ...p, [currentActivity.id]: res.state }));
-                              const prefix =
-                                res.outcome === 'incorrect_descend'
-                                  ? t('scaffold.descended', locale)
-                                  : res.outcome === 'correct_pop_parent'
-                                  ? t('scaffold.popped', locale)
-                                  : '';
-                              setScaffoldMsg((p) => ({ ...p, [currentActivity.id]: { ok: res.isCorrect, text: [prefix, res.feedback].filter(Boolean).join(' ') } }));
-                              recordAdaptiveOutcome(res.isCorrect, currentActivity);
-                              recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
-                            }}
-                            className="flex w-full items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 transition hover:border-teal-500 hover:bg-teal-50"
-                          >
-                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-bold uppercase text-slate-700">
-                              {String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
-                            </span>
-                            <span>{opt.label}</span>
-                          </button>
-                        ))}
+                        {(cur.question.options || []).map((opt, idx) => {
+                          const pending = pendingScaffold[currentActivity.id];
+                          const isPendingPick = pending?.pickedOptionId === opt.id;
+                          const isPendingOk = pending?.result?.isCorrect;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={Boolean(pending)}
+                              onClick={() => {
+                                const res = answerScaffoldQuestion(st, opt.id);
+                                const prefix =
+                                  res.outcome === 'incorrect_descend'
+                                    ? 'Not quite — quick detour! Let’s check one piece first, then come right back to the main question.'
+                                    : res.outcome === 'correct_pop_parent'
+                                    ? 'Correct! Nice work — ready to return to the main question.'
+                                    : res.isCorrect
+                                    ? 'Correct!'
+                                    : 'Not quite — try again.';
+                                const fullText = [prefix, res.feedback].filter(Boolean).join(' ');
+                                setScaffoldMsg((p) => ({ ...p, [currentActivity.id]: { ok: res.isCorrect, text: fullText } }));
+                                recordAdaptiveOutcome(res.isCorrect, currentActivity);
+                                recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
+                                if (autoRead && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                                  window.speechSynthesis.cancel();
+                                  const u = new SpeechSynthesisUtterance(res.isCorrect ? 'Correct.' : 'Not quite. Let us take a quick detour.');
+                                  u.rate = 1.0;
+                                  window.speechSynthesis.speak(u);
+                                }
+                                if (res.outcome === 'incorrect_descend' || res.outcome === 'correct_pop_parent') {
+                                  setPendingScaffold((p) => ({
+                                    ...p,
+                                    [currentActivity.id]: { pickedOptionId: opt.id, result: res },
+                                  }));
+                                } else {
+                                  setScaffoldStates((p) => ({ ...p, [currentActivity.id]: res.state }));
+                                }
+                              }}
+                              className={`flex w-full items-start gap-2.5 rounded-xl border px-4 py-2.5 text-left text-sm transition ${
+                                isPendingPick
+                                  ? isPendingOk
+                                    ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-950 ring-2 ring-emerald-200'
+                                    : 'border-amber-500 bg-amber-50 font-semibold text-amber-950 ring-2 ring-amber-200'
+                                  : 'border-slate-200 bg-white text-slate-800 hover:border-teal-500 hover:bg-teal-50 disabled:opacity-60'
+                              }`}
+                            >
+                              <span
+                                className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-bold uppercase ${
+                                  isPendingPick
+                                    ? isPendingOk
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-amber-500 text-white'
+                                    : 'bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {isPendingPick ? (isPendingOk ? '✓' : '!') : String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
+                              </span>
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                       {msg && (
-                        <div role="status" aria-live="polite" className={`rounded-lg border p-3 text-xs ${msg.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
-                          {msg.text}
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className={`rounded-xl border p-3.5 text-xs space-y-2.5 ${
+                            msg.ok
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                              : 'border-amber-300 bg-amber-50 text-amber-950'
+                          }`}
+                        >
+                          <p className="font-medium leading-relaxed">{msg.text}</p>
+                          {pendingScaffold[currentActivity.id] && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const pend = pendingScaffold[currentActivity.id];
+                                if (!pend) return;
+                                setScaffoldStates((p) => ({ ...p, [currentActivity.id]: pend.result.state }));
+                                setPendingScaffold((p) => {
+                                  const next = { ...p };
+                                  delete next[currentActivity.id];
+                                  return next;
+                                });
+                                setScaffoldMsg((p) => {
+                                  const next = { ...p };
+                                  delete next[currentActivity.id];
+                                  return next;
+                                });
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold text-white transition ${
+                                pendingScaffold[currentActivity.id].result.isCorrect
+                                  ? 'bg-emerald-700 hover:bg-emerald-800'
+                                  : 'bg-amber-600 hover:bg-amber-700'
+                              }`}
+                            >
+                              {pendingScaffold[currentActivity.id].result.outcome === 'incorrect_descend'
+                                ? 'Take Quick Detour'
+                                : 'Return to Main Question'}
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
