@@ -2178,14 +2178,18 @@ export default function LiteApp() {
                 <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
                   <button
                     type="button"
-                    disabled={stepIndex === 0}
                     onClick={() => {
+                      stopSpeech();
                       setGateWarning('');
-                      setStepIndex((i) => Math.max(0, i - 1));
+                      if (stepIndex > 0) {
+                        setStepIndex((i) => Math.max(0, i - 1));
+                      } else {
+                        setView(activePackage?.overviewTrailer ? 'trailer' : 'hero');
+                      }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                    <ArrowLeft className="h-3.5 w-3.5" /> {stepIndex === 0 ? 'Trailer' : 'Back'}
                   </button>
                   <button
                     type="button"
