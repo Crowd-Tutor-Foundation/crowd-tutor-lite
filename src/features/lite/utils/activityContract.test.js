@@ -12,6 +12,7 @@ const SUPPORTED_TYPES = new Set([
   'peer_commons',
   'video_concept_map',
   'map_label',
+  'geo_map',
   'fact_legend',
   'timeline_scrubber',
 ]);

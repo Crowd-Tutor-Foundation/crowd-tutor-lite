@@ -50,6 +50,8 @@ import BlindMapWidget from './components/BlindMapWidget.jsx';
 import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
 import FactLegendWidget from './components/FactLegendWidget.jsx';
 import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
+import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
+import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -149,8 +151,6 @@ export default function LiteApp() {
   const [quizFeedback, setQuizFeedback] = useState({});
   const [activeState, setActiveState] = useState({});
   const [ladderState, setLadderState] = useState({});
-  const [videoChecks, setVideoChecks] = useState({});
-  const [videoSeek, setVideoSeek] = useState({}); // { [actId]: seconds }
   const [matchState, setMatchState] = useState({}); // { [actId]: { selectedCue, matched: { [cue]: true }, wrongFlash, streak } }
   const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
   const [scaffoldMsg, setScaffoldMsg] = useState({});
@@ -346,7 +346,6 @@ export default function LiteApp() {
     setQuizFeedback({});
     setActiveState({});
     setLadderState({});
-    setVideoChecks({});
     setMatchState({});
     setScaffoldStates({});
     setScaffoldMsg({});
@@ -639,10 +638,30 @@ export default function LiteApp() {
       parts.push('Scrub through the timeline milestones to find the target event.');
     } else if (activity.type === 'map_label') {
       parts.push('Select the matching pin on the map.');
+    } else if (activity.type === 'geo_map') {
+      parts.push('Explore the aerial map tour steps, inspect landmarks, or trace a route.');
     } else if (activity.type === 'peer_commons') {
       parts.push('Short written response. Draft your explanation for a classmate.');
     }
     return parts.filter(Boolean).join('. ');
+  };
+
+  const speakPlainText = (text) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+    stopSpeech();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.rate = 0.98;
+    u.onend = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+    };
+    u.onerror = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+    };
+    setIsSpeaking(true);
+    setSpeakingTarget('question');
+    window.speechSynthesis.speak(u);
   };
 
   const speakQuestionAndOptions = (activity) => {
@@ -678,6 +697,9 @@ export default function LiteApp() {
     if (!act) return false;
     if (act.type === 'info' || act.type === 'video_concept_map' || act.type === 'map_label') {
       return true;
+    }
+    if (act.type === 'geo_map') {
+      return act.targetPinId ? Boolean(widgetStatus[act.id]) : true;
     }
     if (act.type === 'quiz') {
       return Boolean(act.correctOptionId && responses[act.id] === act.correctOptionId);
@@ -1677,6 +1699,37 @@ export default function LiteApp() {
                   </div>
                 )}
 
+                {/* BESPOKE INTERACTIVE GEO-MAP (Aerial/Satellite + Drawing + Narrated Camera Tour) */}
+                {currentActivity.type === 'geo_map' && (
+                  <div className="mt-4">
+                    <GeoMapCanvasWidget
+                      center={currentActivity.center}
+                      zoom={currentActivity.zoom}
+                      defaultLayer={currentActivity.defaultLayer || 'aerial'}
+                      googleMapsTileUrl={currentActivity.googleMapsTileUrl || null}
+                      pins={currentActivity.pins || []}
+                      paths={currentActivity.paths || []}
+                      steps={currentActivity.steps || []}
+                      allowDraw={Boolean(currentActivity.allowDraw)}
+                      drawPrompt={currentActivity.drawPrompt}
+                      targetPinId={currentActivity.targetPinId || null}
+                      onStepChange={({ index, step }) =>
+                        recordEvent('geo_map_step', { activityId: currentActivity.id, index, label: step?.label })
+                      }
+                      onSelectPin={({ pinId, isCorrect }) => {
+                        if (currentActivity.targetPinId) {
+                          setWidgetStatus((p) => ({ ...p, [currentActivity.id]: isCorrect }));
+                        }
+                        recordEvent('geo_map_pin', { activityId: currentActivity.id, pinId, isCorrect });
+                      }}
+                      onDrawChange={(pts) =>
+                        recordEvent('geo_map_draw', { activityId: currentActivity.id, pointCount: pts.length })
+                      }
+                      onSpeakText={(txt) => speakPlainText(txt)}
+                    />
+                  </div>
+                )}
+
                 {/* BESPOKE INTERACTIVE BLIND MAP (Leaflet + OpenStreetMap, Zero API Key) */}
                 {currentActivity.type === 'map_label' && (
                   <div className="mt-4">
@@ -1718,95 +1771,18 @@ export default function LiteApp() {
                   </div>
                 )}
 
-                {/* M1: VIDEO CONCEPT MAP (Interactive Chapter-Seeking) */}
+                {/* M2: VIDEO CONCEPT MAP (Continuous Video + Clickable Concept Graph) */}
                 {currentActivity.type === 'video_concept_map' && (
-                  <div className="mt-4 space-y-3">
-                    {currentActivity.videoId && (() => {
-                      const seekOverride = videoSeek[currentActivity.id];
-                      const activeStart = typeof seekOverride === 'number' ? seekOverride : currentActivity.startSeconds;
-                      const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
-                      if (typeof activeStart === 'number') params.set('start', String(activeStart));
-                      if (typeof seekOverride === 'number') {
-                        params.set('autoplay', '1');
-                      } else if (typeof currentActivity.endSeconds === 'number') {
-                        params.set('end', String(currentActivity.endSeconds));
+                  <div className="mt-4">
+                    <VideoConceptMapperWidget
+                      videoId={currentActivity.videoId}
+                      title={currentActivity.title || 'Video Concept Map'}
+                      timelinePrompts={currentActivity.timelinePrompts || []}
+                      conceptEdges={currentActivity.conceptEdges || []}
+                      onSeek={({ label, seconds, concept }) =>
+                        recordEvent('video_checkpoint', { activityId: currentActivity.id, label, seconds, concept })
                       }
-                      const embedUrl = `https://www.youtube-nocookie.com/embed/${currentActivity.videoId}?${params.toString()}`;
-                      const watchUrl = `https://www.youtube.com/watch?v=${currentActivity.videoId}${typeof activeStart === 'number' ? `&t=${activeStart}s` : ''}`;
-                      return (
-                        <div className="space-y-1.5">
-                          <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
-                            <iframe
-                              key={`${currentActivity.videoId}-${activeStart ?? 'start'}`}
-                              title={currentActivity.title || 'Video Concept Map'}
-                              src={embedUrl}
-                              referrerPolicy="strict-origin-when-cross-origin"
-                              className="h-full w-full"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                              allowFullScreen
-                            />
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                            <span>
-                              {typeof seekOverride === 'number'
-                                ? `Jumped to ${Math.floor(seekOverride / 60)}:${String(seekOverride % 60).padStart(2, '0')} · Tap any chapter below to seek.`
-                                : typeof currentActivity.startSeconds === 'number' && typeof currentActivity.endSeconds === 'number'
-                                  ? `Featured chapter: ${Math.floor(currentActivity.startSeconds / 60)}:${String(currentActivity.startSeconds % 60).padStart(2, '0')}–${Math.floor(currentActivity.endSeconds / 60)}:${String(currentActivity.endSeconds % 60).padStart(2, '0')} · Tap a chapter below to jump.`
-                                  : 'Accessibility tip: Enable closed captions (CC) inside the video player if needed.'}
-                            </span>
-                            <a
-                              href={watchUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
-                            >
-                              Open on YouTube <ExternalLink className="h-3 w-3" />
-                            </a>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                    {Array.isArray(currentActivity.timelinePrompts) && (
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {currentActivity.timelinePrompts.map((tp, idx) => {
-                          const key = `${currentActivity.id}-${idx}`;
-                          const done = Boolean(videoChecks[key]);
-                          const isCurrentSeek = typeof tp.seconds === 'number' && videoSeek[currentActivity.id] === tp.seconds;
-                          return (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => {
-                                if (typeof tp.seconds === 'number') {
-                                  setVideoSeek((prev) => ({ ...prev, [currentActivity.id]: tp.seconds }));
-                                }
-                                setVideoChecks((prev) => ({ ...prev, [key]: true }));
-                                recordEvent('video_checkpoint', { activityId: currentActivity.id, label: tp.label, seconds: tp.seconds });
-                              }}
-                              className={`flex items-start gap-2.5 rounded-xl border p-3 text-left text-xs transition ${
-                                isCurrentSeek
-                                  ? 'border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-200'
-                                  : done
-                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                              }`}
-                            >
-                              <span className="shrink-0 rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                                {tp.label}
-                              </span>
-                              <span className="space-y-0.5">
-                                {tp.concept && (
-                                  <span className="block font-bold text-slate-900">
-                                    {done ? '✓ ' : ''}{tp.concept}
-                                  </span>
-                                )}
-                                <span className="block text-[11px] leading-snug">{tp.prompt}</span>
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                    />
                   </div>
                 )}
 

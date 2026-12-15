@@ -118,8 +118,8 @@ export const GUELPH_FRANCHISE_DEMO = {
           "phase": "multisensory",
           "type": "video_concept_map",
           "videoId": "SFsRCw83f9M",
-          "title": "Walk the Radial Spine (Verified Chapters)",
-          "prompt": "Jump through the verified chapters of Guelph's evolution from Indigenous Speed River homelands to John Galt's 1827 planned town, railway era, and street grid.",
+          "title": "Evolution of Guelph: 1827 Plan to Modern Grid",
+          "prompt": "Explore the full documentary freely or click any verified concept node below to jump straight to how Indigenous Speed River homelands, John Galt's 1827 plan, the railway, and the street grid connect.",
           "timelinePrompts": [
             {
               "label": "1:34",
@@ -146,8 +146,11 @@ export const GUELPH_FRANCHISE_DEMO = {
               "prompt": "Animated evolution of wagon roads, railways, and streetcars across the city."
             }
           ],
-          "startSeconds": 141,
-          "endSeconds": 202
+          "conceptEdges": [
+            { "fromIndex": 0, "toIndex": 1, "label": "sets site for" },
+            { "fromIndex": 1, "toIndex": 2, "label": "reshaped by" },
+            { "fromIndex": 2, "toIndex": 3, "label": "expands into" }
+          ]
         },
         {
           "id": "ep-wyndham-street-m3",
@@ -1827,8 +1830,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "multisensory",
       "type": "video_concept_map",
       "videoId": "SFsRCw83f9M",
-      "title": "Walk the Radial Spine (Verified Chapters)",
-      "prompt": "Jump through the verified chapters of Guelph's evolution from Indigenous Speed River homelands to John Galt's 1827 planned town, railway era, and street grid.",
+      "title": "Evolution of Guelph: 1827 Plan to Modern Grid",
+      "prompt": "Explore the full documentary freely or click any verified concept node below to jump straight to how Indigenous Speed River homelands, John Galt's 1827 plan, the railway, and the street grid connect.",
       "timelinePrompts": [
         {
           "label": "1:34",
@@ -1855,8 +1858,86 @@ export const GUELPH_FRANCHISE_DEMO = {
           "prompt": "Animated evolution of wagon roads, railways, and streetcars across the city."
         }
       ],
-      "startSeconds": 141,
-      "endSeconds": 202
+      "conceptEdges": [
+        { "fromIndex": 0, "toIndex": 1, "label": "sets site for" },
+        { "fromIndex": 1, "toIndex": 2, "label": "reshaped by" },
+        { "fromIndex": 2, "toIndex": 3, "label": "expands into" }
+      ]
+    },
+    {
+      "id": "ep-wyndham-street-aerial",
+      "conceptId": "ep-wyndham-street",
+      "phase": "multisensory",
+      "type": "geo_map",
+      "title": "Aerial Tour & Trace: Wyndham Street's Radial Spine",
+      "prompt": "Step through the narrated aerial tour to see how Wyndham Street links the Speed River to St. George's Square and the hilltop Basilica—then toggle Draw Route to trace the spine yourself.",
+      "defaultLayer": "aerial",
+      "center": { "lat": 43.5453, "lng": -80.2482 },
+      "zoom": 16,
+      "allowDraw": true,
+      "drawPrompt": "Tap along Wyndham Street from the Speed River up through St. George's Square toward the Basilica.",
+      "pins": [
+        { "id": "river", "label": "Speed River / Priory Site", "lat": 43.5426, "lng": -80.2454, "note": "Near where John Galt began laying out Guelph in April 1827." },
+        { "id": "market", "label": "Market Square (City Hall)", "lat": 43.5446, "lng": -80.2498, "note": "Original crescent-shaped market site framing the civic edge." },
+        { "id": "square", "label": "St. George's Square", "lat": 43.5453, "lng": -80.2482, "note": "Focal hub where Wyndham meets Quebec and Douglas Streets." },
+        { "id": "basilica", "label": "Basilica of Our Lady", "lat": 43.5469, "lng": -80.2515, "note": "Hilltop landmark anchoring the axial vista up Macdonell Street." }
+      ],
+      "paths": [
+        {
+          "id": "wyndham-spine",
+          "kind": "polyline",
+          "label": "Wyndham Street Spine",
+          "color": "#14b8a6",
+          "weight": 5,
+          "points": [
+            [43.5428, -80.2458],
+            [43.5443, -80.2471],
+            [43.5453, -80.2482],
+            [43.5469, -80.2496]
+          ]
+        },
+        {
+          "id": "hilltop-vista",
+          "kind": "polyline",
+          "label": "Macdonell–Basilica Vista",
+          "color": "#f59e0b",
+          "weight": 4,
+          "dashed": true,
+          "points": [
+            [43.5453, -80.2482],
+            [43.5469, -80.2515]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "label": "Speed River Anchor",
+          "center": { "lat": 43.5428, "lng": -80.2458 },
+          "zoom": 16,
+          "highlightPinIds": ["river"],
+          "highlightPathIds": ["wyndham-spine"],
+          "narrationText": "Start at the Speed River, where Galt's April 1827 survey oriented Guelph's main spine away from a plain frontier grid."
+        },
+        {
+          "id": "s2",
+          "label": "St. George's Square",
+          "center": { "lat": 43.5453, "lng": -80.2482 },
+          "zoom": 17,
+          "highlightPinIds": ["square", "market"],
+          "highlightPathIds": ["wyndham-spine"],
+          "narrationText": "Follow Wyndham Street up to St. George's Square, the central hub linking Market Square and radiating avenues."
+        },
+        {
+          "id": "s3",
+          "label": "Hilltop Sightline",
+          "center": { "lat": 43.5462, "lng": -80.2500 },
+          "zoom": 16,
+          "highlightPinIds": ["square", "basilica"],
+          "highlightPathIds": ["hilltop-vista"],
+          "narrationText": "Look northwest from the square toward the Basilica of Our Lady—a deliberate European-inspired hilltop vista."
+        }
+      ]
     },
     {
       "id": "ep-wyndham-street-map",
