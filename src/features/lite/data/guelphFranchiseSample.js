@@ -15,6 +15,21 @@ export const GUELPH_FRANCHISE_DEMO = {
   "title": "The Radial Gamble: Power, Limestone & Secrets of Downtown Guelph",
   "subtitle": "2 Flagship Episodes · Grounded Documentary Demo (en-CA)",
   "isDemo": true,
+  "overviewTrailer": {
+    "headline": "Why Gamble Everything on a European Fan in the Bush?",
+    "hookQuestion": "How did one unauthorized 1827 tree-felling spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
+    "teaserBeats": [
+      "Walk Wyndham Street's daring radial spine from the Speed River to St. George's Square.",
+      "Test your eye on the blind map before uncovering what London never approved.",
+      "Separate verified archives from local Prohibition smuggling rumours beneath the Albion."
+    ],
+    "keyTakeaways": [
+      "Trace John Galt's 1827 fan blueprint and the power struggle behind Wyndham Street.",
+      "Distinguish confirmed historical evidence from unverified local legends."
+    ],
+    "estimatedMinutes": 12,
+    "cliffhanger": "Step into April 23, 1827—the rain is falling, and the axe is already swinging."
+  },
   "dropboxUrl": null,
   "telemetryRecipients": [],
   "concepts": [
@@ -92,6 +107,7 @@ export const GUELPH_FRANCHISE_DEMO = {
             "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
             "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
           },
+          "narrationText": "On April twenty-third, 1827, rain-soaked axes bit into towering hardwood near the Speed River. Scottish novelist John Galt was carving an audacious European fan street plan out of the Ontario bush—without waiting for permission from his London bosses. Here is the paradox: why risk ruin building a Renaissance capital in the mud?",
           "audioUrl": ep2M1HookAudio
         },
         {
@@ -534,6 +550,7 @@ export const GUELPH_FRANCHISE_DEMO = {
         "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
         "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
       },
+      "narrationText": "On April twenty-third, 1827, rain-soaked axes bit into towering hardwood near the Speed River. Scottish novelist John Galt was carving an audacious European fan street plan out of the Ontario bush—without waiting for permission from his London bosses. Here is the paradox: why risk ruin building a Renaissance capital in the mud?",
       "audioUrl": ep2M1HookAudio,
       "byDifficulty": {
         "easy": [

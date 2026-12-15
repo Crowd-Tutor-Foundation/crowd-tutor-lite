@@ -112,6 +112,8 @@ export default function LiteApp() {
   const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
   const [scaffoldMsg, setScaffoldMsg] = useState({});
   const [affectTip, setAffectTip] = useState('');
+  const [gateWarning, setGateWarning] = useState('');
+  const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
 
@@ -430,8 +432,74 @@ export default function LiteApp() {
     window.speechSynthesis.speak(u);
   };
 
+  const isActivitySatisfied = (act) => {
+    if (!act) return false;
+    if (act.type === 'info' || act.type === 'video_concept_map' || act.type === 'map_label') {
+      return true;
+    }
+    if (act.type === 'quiz') {
+      return Boolean(act.correctOptionId && responses[act.id] === act.correctOptionId);
+    }
+    if (act.type === 'choice' || act.type === 'story_cloze' || act.type === 'micro_sprint') {
+      if (!responses[act.id]) return false;
+      if (act.correctOptionId) return responses[act.id] === act.correctOptionId;
+      return true;
+    }
+    if (act.type === 'scaffold_tree') {
+      return Boolean(scaffoldStates[act.id]?.completed);
+    }
+    if (act.type === 'rapid_match') {
+      const pairs = Array.isArray(act.pairs) ? act.pairs : [];
+      if (pairs.length === 0) return true;
+      const matched = matchState[act.id]?.matched || {};
+      return pairs.every((p) => Boolean(matched[p.id] || matched[p.left] || matched[p.cue]));
+    }
+    if (act.type === 'peer_commons') {
+      return String(responses[act.id] || '').trim().length >= 5;
+    }
+    return true;
+  };
+
+  const recordAdaptiveOutcome = (isCorrect, activity) => {
+    if (isCorrect) {
+      const nextStreak = correctStreak + 1;
+      const promoteAt =
+        difficulty === 'easy'
+          ? activity?.transitionRules?.promoteFromEasyToMedium || 2
+          : activity?.transitionRules?.promoteFromMediumToHard || 2;
+      if (difficulty !== 'hard' && nextStreak >= promoteAt) {
+        const nextDiff = difficulty === 'easy' ? 'medium' : 'hard';
+        setDifficulty(nextDiff);
+        setCorrectStreak(0);
+        setAffectTip(`Nice streak! Stepping you up to ${nextDiff} difficulty.`);
+        recordEvent('difficulty_auto_promoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
+      } else {
+        setCorrectStreak(nextStreak);
+      }
+    } else {
+      setCorrectStreak(0);
+      if (difficulty !== 'easy') {
+        const nextDiff = difficulty === 'hard' ? 'medium' : 'easy';
+        setDifficulty(nextDiff);
+        setAffectTip(`No worries — shifting to ${nextDiff} so we build solid footing first.`);
+        recordEvent('difficulty_auto_demoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
+      }
+    }
+  };
+
+  const canAdvance = isActivitySatisfied(currentActivity);
+
   const handleNext = () => {
     if (!currentActivity) return;
+    if (!isActivitySatisfied(currentActivity)) {
+      setGateWarning(
+        currentActivity.type === 'peer_commons'
+          ? 'Enter a brief response (at least 5 characters) before continuing.'
+          : 'Complete this activity with the correct answer before continuing.'
+      );
+      return;
+    }
+    setGateWarning('');
     recordEvent('step_completed', {
       activityId: currentActivity.id,
       conceptId: currentActivity.conceptId,
@@ -441,6 +509,24 @@ export default function LiteApp() {
       setStepIndex((i) => i + 1);
       setAffectTip('');
     } else {
+      const allActs = activePackage?.activities || [];
+      const firstIncompleteIdx = allActs.findIndex((a) => !isActivitySatisfied(a));
+      if (firstIncompleteIdx !== -1) {
+        setStepIndex(firstIncompleteIdx);
+        setGateWarning('Finish the remaining required question(s) before completing the mission.');
+        return;
+      }
+      const conceptIds = new Set((activePackage?.concepts || []).map((c) => c.id));
+      const completedConceptIds = new Set(allActs.filter((a) => isActivitySatisfied(a)).map((a) => a.conceptId));
+      const missingConcept = [...conceptIds].find(
+        (cid) => allActs.some((a) => a.conceptId === cid) && !completedConceptIds.has(cid)
+      );
+      if (missingConcept) {
+        const idx = allActs.findIndex((a) => a.conceptId === missingConcept && !isActivitySatisfied(a));
+        if (idx !== -1) setStepIndex(idx);
+        setGateWarning('Complete all concepts before finishing the mission.');
+        return;
+      }
       recordEvent('session_completed', { packageId: activePackage.packageId });
       setView('complete');
     }
@@ -754,30 +840,80 @@ export default function LiteApp() {
                   {t('nav.difficulty', locale)}
                 </p>
                 <div className="flex gap-1.5">
-                  {['easy', 'medium', 'hard'].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      aria-pressed={difficulty === d}
-                      onClick={() => {
-                        setDifficulty(d);
-                        recordEvent('difficulty_changed', { difficulty: d });
-                      }}
-                      className={`flex-1 rounded-lg py-1.5 text-[11px] font-bold capitalize transition ${
-                        difficulty === d
-                          ? 'bg-teal-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
+                  {['easy', 'medium', 'hard'].map((d) => {
+                    const track = currentActivity?.byDifficulty?.[d];
+                    const hasTrack = Boolean(
+                      currentActivity?.byDifficulty &&
+                        (Array.isArray(track) ? track.length > 0 : Boolean(track))
+                    );
+                    const isAvailable = hasTrack;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        disabled={!isAvailable}
+                        aria-disabled={!isAvailable}
+                        aria-pressed={isAvailable && difficulty === d}
+                        title={
+                          isAvailable
+                            ? `Switch to ${d} difficulty`
+                            : `${d} track not available for this activity`
+                        }
+                        onClick={() => {
+                          if (!isAvailable) return;
+                          setDifficulty(d);
+                          recordEvent('difficulty_changed', { difficulty: d });
+                        }}
+                        className={`flex-1 rounded-lg py-1.5 text-[11px] font-bold capitalize transition ${
+                          !isAvailable
+                            ? 'cursor-not-allowed border border-slate-100 bg-slate-50 text-slate-300'
+                            : difficulty === d
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    );
+                  })}
                 </div>
+                {!currentActivity?.byDifficulty && (
+                  <p className="text-[10px] text-slate-400">
+                    Single-tier activity (difficulty tracks apply to tiered quizzes).
+                  </p>
+                )}
               </div>
             </aside>
 
             {/* CENTER STAGE */}
             <section className="min-w-0 space-y-4">
+              {activePackage?.overviewTrailer && stepIndex === 0 && (
+                <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                    Mission Overview Trailer
+                    {activePackage.overviewTrailer.estimatedMinutes
+                      ? ` · ~${activePackage.overviewTrailer.estimatedMinutes} min`
+                      : ''}
+                  </p>
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    {activePackage.overviewTrailer.headline}
+                  </h2>
+                  {activePackage.overviewTrailer.hookQuestion && (
+                    <p className="text-sm italic text-slate-700">
+                      {activePackage.overviewTrailer.hookQuestion}
+                    </p>
+                  )}
+                  {Array.isArray(activePackage.overviewTrailer.teaserBeats) &&
+                    activePackage.overviewTrailer.teaserBeats.length > 0 && (
+                      <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-700">
+                        {activePackage.overviewTrailer.teaserBeats.map((beat, idx) => (
+                          <li key={idx}>{beat}</li>
+                        ))}
+                      </ul>
+                    )}
+                </div>
+              )}
+
               {/* Cold Open & Progress Bar */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
@@ -837,6 +973,9 @@ export default function LiteApp() {
                         controls
                         src={currentActivity.audioUrl}
                         aria-label="Episode voice narration"
+                        onPlay={() => setIsSpeaking(true)}
+                        onPause={() => setIsSpeaking(false)}
+                        onEnded={() => setIsSpeaking(false)}
                         className="h-8 max-w-[220px]"
                       />
                     ) : (
@@ -856,8 +995,37 @@ export default function LiteApp() {
                   </div>
                 </div>
 
+                {currentActivity.narrationText && (
+                  <div
+                    aria-live="polite"
+                    className={`mt-3 rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed transition-all duration-300 ${
+                      isSpeaking && currentActivity.audioUrl
+                        ? 'border-amber-400 bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 shadow-sm'
+                        : 'border-slate-200 bg-slate-50/70 text-slate-700'
+                    }`}
+                  >
+                    <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                      <span>Narrator Cold Open</span>
+                      {isSpeaking && currentActivity.audioUrl && (
+                        <span className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[9px] text-amber-950 animate-pulse">
+                          Reading aloud
+                        </span>
+                      )}
+                    </p>
+                    <p className={isSpeaking && currentActivity.audioUrl ? 'underline decoration-amber-400 decoration-2 underline-offset-4' : ''}>
+                      {currentActivity.narrationText}
+                    </p>
+                  </div>
+                )}
+
                 {currentActivity.prompt && (
-                  <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+                  <p
+                    className={`mt-3 rounded-xl px-2 py-1.5 text-sm leading-relaxed transition-all duration-300 sm:text-base ${
+                      isSpeaking && !currentActivity.audioUrl
+                        ? 'bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4'
+                        : 'text-slate-700'
+                    }`}
+                  >
                     {currentActivity.prompt}
                   </p>
                 )}
@@ -1129,6 +1297,7 @@ export default function LiteApp() {
                                   ? t('scaffold.popped', locale)
                                   : '';
                               setScaffoldMsg((p) => ({ ...p, [currentActivity.id]: { ok: res.isCorrect, text: [prefix, res.feedback].filter(Boolean).join(' ') } }));
+                              recordAdaptiveOutcome(res.isCorrect, currentActivity);
                               recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
                             }}
                             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 transition hover:border-teal-500 hover:bg-teal-50"
@@ -1190,14 +1359,22 @@ export default function LiteApp() {
                       <button
                         type="button"
                         disabled={!responses[currentActivity.id]}
-                        onClick={() => setQuizFeedback((p) => ({ ...p, [currentActivity.id]: responses[currentActivity.id] === currentActivity.correctOptionId ? 'ok' : 'err' }))}
+                        onClick={() => {
+                          const isOk = responses[currentActivity.id] === currentActivity.correctOptionId;
+                          setQuizFeedback((p) => ({ ...p, [currentActivity.id]: isOk ? 'ok' : 'err' }));
+                          recordAdaptiveOutcome(isOk, currentActivity);
+                        }}
                         className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
                       >
                         Check Answer
                       </button>
                     )}
                     {quizFeedback[currentActivity.id] && (
-                      <p className="text-xs text-slate-700">{quizFeedback[currentActivity.id] === 'ok' ? currentActivity.explanation : currentActivity.hint}</p>
+                      <p className={`rounded-lg border p-2.5 text-xs ${quizFeedback[currentActivity.id] === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
+                        {currentActivity.feedbackByOptionId?.[responses[currentActivity.id]] ||
+                          (quizFeedback[currentActivity.id] === 'ok' ? currentActivity.explanation : currentActivity.hint) ||
+                          (quizFeedback[currentActivity.id] === 'ok' ? 'Correct!' : 'Not quite — try another option.')}
+                      </p>
                     )}
                   </div>
                 )}
@@ -1212,12 +1389,50 @@ export default function LiteApp() {
                   </div>
                 )}
 
+                {/* Per-Activity Source Citations (Lecture Slide Excerpts & Web Sources) */}
+                {Array.isArray(currentActivity.sources) && currentActivity.sources.length > 0 && (
+                  <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                    <summary className="cursor-pointer font-semibold text-slate-800 select-none">
+                      Sources &amp; Lecture Excerpts ({currentActivity.sources.length})
+                    </summary>
+                    <ul className="mt-2 space-y-1.5 border-t border-slate-200 pt-2">
+                      {currentActivity.sources.map((src, i) => (
+                        <li key={i} className="leading-relaxed">
+                          {src.kind === 'slide' ? (
+                            <>
+                              <strong className="text-slate-900">Slide {src.slideNumber}:</strong>{' '}
+                              <span className="italic">&ldquo;{src.quote}&rdquo;</span>
+                            </>
+                          ) : (
+                            <a
+                              href={src.uri}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-medium text-teal-700 underline hover:text-teal-900"
+                            >
+                              {src.title || src.uri}
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
                 {/* Navigation */}
+                {gateWarning && (
+                  <p role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900">
+                    {gateWarning}
+                  </p>
+                )}
                 <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
                   <button
                     type="button"
                     disabled={stepIndex === 0}
-                    onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                    onClick={() => {
+                      setGateWarning('');
+                      setStepIndex((i) => Math.max(0, i - 1));
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Back
@@ -1225,7 +1440,11 @@ export default function LiteApp() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition ${
+                      canAdvance
+                        ? 'bg-teal-600 hover:bg-teal-700'
+                        : 'bg-slate-400 hover:bg-slate-500'
+                    }`}
                   >
                     {stepIndex + 1 === totalSteps ? 'Finish Mission' : 'Continue'}
                     <ArrowRight className="h-4 w-4" />
