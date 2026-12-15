@@ -95,8 +95,25 @@ function EpistemicBadge({ tag, locale }) {
 }
 
 export default function LiteApp() {
-  const [view, setView] = useState('entry'); // 'entry' | 'gate' | 'runner' | 'complete'
-  const [activePackage, setActivePackage] = useState(null);
+  const [view, setView] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
+      if (saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId && saved?.view && saved.view !== 'entry') {
+        return saved.view;
+      }
+      return 'entry';
+    } catch {
+      return 'entry';
+    }
+  }); // 'entry' | 'gate' | 'hero' | 'trailer' | 'details' | 'runner' | 'complete'
+  const [activePackage, setActivePackage] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
+      return saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId ? GUELPH_FRANCHISE_DEMO : null;
+    } catch {
+      return null;
+    }
+  });
   const [savedPackagePreview, setSavedPackagePreview] = useState(null);
   const [pendingGate, setPendingGate] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
@@ -104,10 +121,31 @@ export default function LiteApp() {
   const [isBusy, setIsBusy] = useState(false);
 
   // Runner state
-  const [stepIndex, setStepIndex] = useState(0);
-  const [difficulty, setDifficulty] = useState('medium');
+  const [stepIndex, setStepIndex] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
+      return Number.isInteger(saved?.stepIndex) ? saved.stepIndex : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [difficulty, setDifficulty] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
+      return saved?.difficulty || 'medium';
+    } catch {
+      return 'medium';
+    }
+  });
   const [bankItemIndex, setBankItemIndex] = useState(0);
-  const [responses, setResponses] = useState({});
+  const [responses, setResponses] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
+      return saved?.responses && typeof saved.responses === 'object' ? saved.responses : {};
+    } catch {
+      return {};
+    }
+  });
   const [quizFeedback, setQuizFeedback] = useState({});
   const [activeState, setActiveState] = useState({});
   const [ladderState, setLadderState] = useState({});
@@ -121,6 +159,25 @@ export default function LiteApp() {
   const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
+
+  // Persist current tab position & answers in sessionStorage (tab-local only, zero cookies/server)
+  useEffect(() => {
+    if (!activePackage || view === 'entry' || view === 'gate') return;
+    try {
+      globalThis.sessionStorage?.setItem(
+        'ct_lite_resume_v1',
+        JSON.stringify({
+          packageId: activePackage.packageId,
+          view,
+          stepIndex,
+          difficulty,
+          responses,
+        })
+      );
+    } catch {
+      // Ignore storage failures in restricted browsing modes
+    }
+  }, [activePackage, view, stepIndex, difficulty, responses]);
 
   // Export & TTS state
   const [exportStatus, setExportStatus] = useState('');
