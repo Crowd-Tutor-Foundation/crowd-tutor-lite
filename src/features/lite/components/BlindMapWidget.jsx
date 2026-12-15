@@ -3,9 +3,9 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 
-const BLIND_TILES = 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png';
-const LABEL_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO';
+const BLIND_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const LABEL_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+const ATTRIBUTION = 'Tiles &copy; Esri';
 
 /**
  * Zero-API-key interactive Blind Map challenge built with Leaflet + CARTO No-Labels tiles.

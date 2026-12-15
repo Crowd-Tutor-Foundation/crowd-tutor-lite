@@ -19,9 +19,9 @@ import {
 const AERIAL_TILES =
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const STREET_TILES =
-  'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 const BLIND_TILES =
-  'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png';
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 
 const TILE_CONFIGS = {
   aerial: {
@@ -32,12 +32,12 @@ const TILE_CONFIGS = {
   street: {
     url: STREET_TILES,
     label: 'Street',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    attribution: 'Tiles &copy; Esri World Street Map',
   },
   blind: {
     url: BLIND_TILES,
     label: 'No Labels',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    attribution: 'Tiles &copy; Esri Light Gray Canvas',
   },
 };
 

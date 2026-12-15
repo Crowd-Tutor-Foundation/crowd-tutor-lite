@@ -1872,15 +1872,15 @@ export const GUELPH_FRANCHISE_DEMO = {
       "title": "Aerial Tour & Trace: Wyndham Street's Radial Spine",
       "prompt": "Step through the narrated aerial tour to see how Wyndham Street links the Speed River to St. George's Square and the hilltop Basilica—then toggle Draw Route to trace the spine yourself.",
       "defaultLayer": "aerial",
-      "center": { "lat": 43.5453, "lng": -80.2482 },
-      "zoom": 16,
+      "center": { "lat": 43.5450, "lng": -80.2485 },
+      "zoom": 15,
       "allowDraw": true,
-      "drawPrompt": "Tap along Wyndham Street from the Speed River up through St. George's Square toward the Basilica.",
+      "drawPrompt": "Tap along Wyndham Street from St. George's Square down toward Market Square and the Speed River.",
       "pins": [
-        { "id": "river", "label": "Speed River / Priory Site", "lat": 43.5426, "lng": -80.2454, "note": "Near where John Galt began laying out Guelph in April 1827." },
-        { "id": "market", "label": "Market Square (City Hall)", "lat": 43.5446, "lng": -80.2498, "note": "Original crescent-shaped market site framing the civic edge." },
-        { "id": "square", "label": "St. George's Square", "lat": 43.5453, "lng": -80.2482, "note": "Focal hub where Wyndham meets Quebec and Douglas Streets." },
-        { "id": "basilica", "label": "Basilica of Our Lady", "lat": 43.5469, "lng": -80.2515, "note": "Hilltop landmark anchoring the axial vista up Macdonell Street." }
+        { "id": "river", "label": "John Galt Park (Speed River)", "lat": 43.547934, "lng": -80.245634, "note": "Historic Speed River park near the early 1827 landing and Priory site." },
+        { "id": "market", "label": "Market Square (City Hall)", "lat": 43.543218, "lng": -80.248736, "note": "Guelph City Hall at 1 Carden Street beside the historic Market Square." },
+        { "id": "square", "label": "St. George's Square", "lat": 43.545934, "lng": -80.249271, "note": "Focal hub where Wyndham meets Quebec and Douglas Streets." },
+        { "id": "basilica", "label": "Basilica of Our Lady", "lat": 43.543029, "lng": -80.251643, "note": "28 Norfolk Street — hilltop limestone spire anchoring the axial vista along Macdonell Street." }
       ],
       "paths": [
         {
@@ -1890,10 +1890,10 @@ export const GUELPH_FRANCHISE_DEMO = {
           "color": "#14b8a6",
           "weight": 5,
           "points": [
-            [43.5428, -80.2458],
-            [43.5443, -80.2471],
-            [43.5453, -80.2482],
-            [43.5469, -80.2496]
+            [43.542484, -80.242855],
+            [43.543218, -80.248736],
+            [43.545934, -80.249271],
+            [43.546682, -80.250222]
           ]
         },
         {
@@ -1904,38 +1904,38 @@ export const GUELPH_FRANCHISE_DEMO = {
           "weight": 4,
           "dashed": true,
           "points": [
-            [43.5453, -80.2482],
-            [43.5469, -80.2515]
+            [43.543218, -80.248736],
+            [43.543029, -80.251643]
           ]
         }
       ],
       "steps": [
         {
           "id": "s1",
-          "label": "Speed River Anchor",
-          "center": { "lat": 43.5428, "lng": -80.2458 },
+          "label": "John Galt Park (Speed River)",
+          "center": { "lat": 43.547934, "lng": -80.245634 },
           "zoom": 16,
           "highlightPinIds": ["river"],
           "highlightPathIds": ["wyndham-spine"],
-          "narrationText": "Start at the Speed River, where Galt's April 1827 survey oriented Guelph's main spine away from a plain frontier grid."
+          "narrationText": "Start near John Galt Park along the Speed River, where Guelph's 1827 survey oriented downtown's main spine away from a plain frontier grid."
         },
         {
           "id": "s2",
           "label": "St. George's Square",
-          "center": { "lat": 43.5453, "lng": -80.2482 },
+          "center": { "lat": 43.545934, "lng": -80.249271 },
           "zoom": 17,
           "highlightPinIds": ["square", "market"],
           "highlightPathIds": ["wyndham-spine"],
-          "narrationText": "Follow Wyndham Street up to St. George's Square, the central hub linking Market Square and radiating avenues."
+          "narrationText": "Follow Wyndham Street to St. George's Square, the central hub linking Market Square and radiating avenues."
         },
         {
           "id": "s3",
           "label": "Hilltop Sightline",
-          "center": { "lat": 43.5462, "lng": -80.2500 },
+          "center": { "lat": 43.543123, "lng": -80.250190 },
           "zoom": 16,
-          "highlightPinIds": ["square", "basilica"],
+          "highlightPinIds": ["market", "basilica"],
           "highlightPathIds": ["hilltop-vista"],
-          "narrationText": "Look northwest from the square toward the Basilica of Our Lady—a deliberate European-inspired hilltop vista."
+          "narrationText": "Look west from City Hall and Macdonell Street toward the Basilica of Our Lady at 28 Norfolk Street—a deliberate European-inspired hilltop vista."
         }
       ]
     },
@@ -1948,8 +1948,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "prompt": "Street labels are hidden. Find the focal hub where Wyndham meets Quebec & Douglas.",
       "mapPrompt": "Tap the pin marking St. George’s Square (Wyndham & Quebec):",
       "center": {
-        "lat": 43.5453,
-        "lng": -80.2492
+        "lat": 43.5446,
+        "lng": -80.2498
       },
       "zoom": 16,
       "targetPinId": "st-georges",
@@ -1957,30 +1957,30 @@ export const GUELPH_FRANCHISE_DEMO = {
         {
           "id": "st-georges",
           "label": "St. George’s Square",
-          "lat": 43.5453,
-          "lng": -80.2492,
+          "lat": 43.545934,
+          "lng": -80.249271,
           "note": "The hub of Galt’s 1827 radial fan where Wyndham meets Quebec & Douglas."
         },
         {
           "id": "city-hall",
           "label": "City Hall / Carden St",
-          "lat": 43.5448,
-          "lng": -80.2478,
-          "note": "Borders Market Square where the 1856 railway cut the square in two."
+          "lat": 43.543218,
+          "lng": -80.248736,
+          "note": "1 Carden Street — borders Market Square where the 1856 railway cut the square in two."
         },
         {
           "id": "albion",
           "label": "Albion Hotel (49 Norfolk St)",
-          "lat": 43.5458,
-          "lng": -80.2512,
+          "lat": 43.54391,
+          "lng": -80.250386,
           "note": "Historic 1863 hotel near Norfolk & Douglas — site of the 1856 water pipe."
         },
         {
           "id": "basilica",
           "label": "Basilica (Catholic Hill)",
-          "lat": 43.5444,
-          "lng": -80.2513,
-          "note": "Joseph Connolly’s limestone spire overlooking the radial core."
+          "lat": 43.543029,
+          "lng": -80.251643,
+          "note": "28 Norfolk Street — Joseph Connolly’s limestone spire overlooking the radial core."
         }
       ]
     },
