@@ -131,6 +131,7 @@ export default function LiteApp() {
   const [ageGatePackage, setAgeGatePackage] = useState(null);
   const fileInputRef = useRef(null);
   const audioRef = useRef(null);
+  const trailerAudioObjRef = useRef(null);
 
   const locale = activePackage?.locale || DEFAULT_LOCALE;
 
@@ -148,8 +149,65 @@ export default function LiteApp() {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
+    if (trailerAudioObjRef.current) {
+      trailerAudioObjRef.current.pause();
+      trailerAudioObjRef.current.currentTime = 0;
+      trailerAudioObjRef.current = null;
+    }
     setIsSpeaking(false);
     setSpeakingTarget(null);
+  };
+
+  // Start trailer audio SYNCHRONOUSLY inside the user's tap gesture so iOS/Chrome never block autoplay
+  const startMissionFromHero = () => {
+    stopSpeech();
+    setAutoRead(true);
+    setStepIndex(0);
+    const tr = activePackage?.overviewTrailer;
+    if (tr) {
+      setView('trailer');
+      if (tr.audioUrl) {
+        const audio = new Audio(tr.audioUrl);
+        trailerAudioObjRef.current = audio;
+        audio.onplay = () => {
+          setIsSpeaking(true);
+          setSpeakingTarget('trailer');
+        };
+        audio.onended = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+          trailerAudioObjRef.current = null;
+        };
+        audio.onerror = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+          trailerAudioObjRef.current = null;
+        };
+        audio.play().catch(() => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+        });
+      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const script = [tr.headline, tr.hookQuestion, ...(tr.teaserBeats || []), tr.cliffhanger]
+          .filter(Boolean)
+          .join('. ');
+        const u = new SpeechSynthesisUtterance(script);
+        u.rate = 0.98;
+        u.onend = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+        };
+        u.onerror = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+        };
+        setIsSpeaking(true);
+        setSpeakingTarget('trailer');
+        window.speechSynthesis.speak(u);
+      }
+    } else {
+      setView('runner');
+    }
   };
 
   useEffect(() => {
@@ -869,33 +927,7 @@ export default function LiteApp() {
                 <button
                   type="button"
                   aria-label="Play mission with narration and trailer"
-                  onClick={() => {
-                    stopSpeech();
-                    setAutoRead(true);
-                    setStepIndex(0);
-                    const tr = activePackage.overviewTrailer;
-                    if (tr) {
-                      setView('trailer');
-                      if (!tr.audioUrl && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                        const script = [
-                          tr.headline,
-                          tr.hookQuestion,
-                          ...(tr.teaserBeats || []),
-                          tr.cliffhanger,
-                        ]
-                          .filter(Boolean)
-                          .join('. ');
-                        const u = new SpeechSynthesisUtterance(script);
-                        u.rate = 0.98;
-                        u.onend = () => setIsSpeaking(false);
-                        u.onerror = () => setIsSpeaking(false);
-                        setIsSpeaking(true);
-                        window.speechSynthesis.speak(u);
-                      }
-                    } else {
-                      setView('runner');
-                    }
-                  }}
+                  onClick={startMissionFromHero}
                   className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-500 text-white shadow-lg shadow-teal-500/40 ring-4 ring-white/20 transition hover:scale-105 hover:bg-teal-400 focus:outline-none focus:ring-amber-300"
                 >
                   <Play className="ml-1 h-9 w-9 fill-current" />
@@ -912,33 +944,7 @@ export default function LiteApp() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    stopSpeech();
-                    setAutoRead(true);
-                    setStepIndex(0);
-                    const tr = activePackage.overviewTrailer;
-                    if (tr) {
-                      setView('trailer');
-                      if (!tr.audioUrl && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                        const script = [
-                          tr.headline,
-                          tr.hookQuestion,
-                          ...(tr.teaserBeats || []),
-                          tr.cliffhanger,
-                        ]
-                          .filter(Boolean)
-                          .join('. ');
-                        const u = new SpeechSynthesisUtterance(script);
-                        u.rate = 0.98;
-                        u.onend = () => setIsSpeaking(false);
-                        u.onerror = () => setIsSpeaking(false);
-                        setIsSpeaking(true);
-                        window.speechSynthesis.speak(u);
-                      }
-                    } else {
-                      setView('runner');
-                    }
-                  }}
+                  onClick={startMissionFromHero}
                   className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-500/30 transition hover:bg-teal-400"
                 >
                   <Play className="h-4 w-4 fill-current" />
@@ -971,17 +977,23 @@ export default function LiteApp() {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {activePackage.overviewTrailer.audioUrl ? (
-                  <audio
-                    ref={audioRef}
-                    controls
-                    autoPlay
-                    src={activePackage.overviewTrailer.audioUrl}
-                    aria-label="Mission overview trailer narration"
-                    onPlay={() => setIsSpeaking(true)}
-                    onPause={() => setIsSpeaking(false)}
-                    onEnded={() => setIsSpeaking(false)}
-                    className="h-9 w-full max-w-[260px]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSpeaking && speakingTarget === 'trailer') {
+                        stopSpeech();
+                      } else {
+                        startMissionFromHero();
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/30"
+                  >
+                    {isSpeaking && speakingTarget === 'trailer' ? (
+                      <><Square className="h-3 w-3 fill-current" /> Stop Narration</>
+                    ) : (
+                      <><Volume2 className="h-3.5 w-3.5" /> Play Narration</>
+                    )}
+                  </button>
                 ) : (
                   <button
                     type="button"
