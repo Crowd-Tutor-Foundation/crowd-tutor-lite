@@ -126,6 +126,7 @@ export default function LiteApp() {
   const [exportStatus, setExportStatus] = useState('');
   const [encryptedEnvelope, setEncryptedEnvelope] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speakingTarget, setSpeakingTarget] = useState(null); // 'cold_open' | 'question' | 'trailer' | null
   const [autoRead, setAutoRead] = useState(false);
   const [ageGatePackage, setAgeGatePackage] = useState(null);
   const fileInputRef = useRef(null);
@@ -148,6 +149,7 @@ export default function LiteApp() {
       audioRef.current.currentTime = 0;
     }
     setIsSpeaking(false);
+    setSpeakingTarget(null);
   };
 
   useEffect(() => {
@@ -437,28 +439,45 @@ export default function LiteApp() {
     } else if (activity.type === 'rapid_match') {
       parts.push('Match each item on the left with its best partner on the right.');
     } else if (activity.type === 'fact_legend') {
-      parts.push('Classify each claim as verified fact, disputed, or unverified legend.');
+      parts.push('For each statement, classify it as verified fact, disputed, or unverified legend.');
+      (activity.items || []).forEach((it, idx) => parts.push(`Statement ${idx + 1}: ${it.claim}`));
+    } else if (activity.type === 'timeline_scrubber') {
+      parts.push('Scrub through the timeline milestones to find the target event.');
+    } else if (activity.type === 'map_label') {
+      parts.push('Select the matching pin on the map.');
     } else if (activity.type === 'peer_commons') {
       parts.push('Short written response. Draft your explanation for a classmate.');
     }
     return parts.filter(Boolean).join('. ');
   };
 
+  const speakQuestionAndOptions = (activity) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    stopSpeech();
+    const text = buildNarrationText(activity);
+    if (!text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98;
+    u.onend = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+    };
+    u.onerror = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+    };
+    setIsSpeaking(true);
+    setSpeakingTarget('question');
+    window.speechSynthesis.speak(u);
+  };
+
   const handleToggleSpeech = (activity) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (isSpeaking) {
+    if (isSpeaking && speakingTarget === 'question') {
       stopSpeech();
       return;
     }
-    const text = buildNarrationText(activity);
-    if (!text) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.98;
-    u.onend = () => setIsSpeaking(false);
-    u.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(u);
+    speakQuestionAndOptions(activity);
   };
 
   const isActivitySatisfied = (act) => {
@@ -1288,18 +1307,44 @@ export default function LiteApp() {
                           controls
                           src={currentActivity.audioUrl}
                           aria-label="Narrator cold open audio"
-                          onPlay={() => setIsSpeaking(true)}
-                          onPause={() => setIsSpeaking(false)}
-                          onEnded={() => setIsSpeaking(false)}
+                          onPlay={() => {
+                            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                              window.speechSynthesis.cancel();
+                            }
+                            setIsSpeaking(true);
+                            setSpeakingTarget('cold_open');
+                          }}
+                          onPause={() => {
+                            if (speakingTarget === 'cold_open') {
+                              setIsSpeaking(false);
+                              setSpeakingTarget(null);
+                            }
+                          }}
+                          onEnded={() => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (autoRead) {
+                              speakQuestionAndOptions(currentActivity);
+                            }
+                          }}
                           className="h-8 max-w-full w-[210px]"
                         />
                         <button
                           type="button"
+                          aria-pressed={isSpeaking && speakingTarget === 'question'}
                           onClick={() => handleToggleSpeech(currentActivity)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                          title="Read the question and answer options aloud"
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                            isSpeaking && speakingTarget === 'question'
+                              ? 'border-amber-500 bg-amber-50 text-amber-950'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                          title="Read the active question and answer options aloud"
                         >
-                          <Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options
+                          {isSpeaking && speakingTarget === 'question' ? (
+                            <><Square className="h-3 w-3 fill-current" /> Stop Q &amp; Options</>
+                          ) : (
+                            <><Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options</>
+                          )}
                         </button>
                       </div>
                     ) : (
@@ -1323,20 +1368,20 @@ export default function LiteApp() {
                   <div
                     aria-live="polite"
                     className={`mt-3 rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed transition-all duration-300 ${
-                      isSpeaking && currentActivity.audioUrl
+                      isSpeaking && speakingTarget === 'cold_open'
                         ? 'border-amber-400 bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 shadow-sm'
                         : 'border-slate-200 bg-slate-50/70 text-slate-700'
                     }`}
                   >
                     <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
                       <span>Narrator Cold Open</span>
-                      {isSpeaking && currentActivity.audioUrl && (
+                      {isSpeaking && speakingTarget === 'cold_open' && (
                         <span className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[9px] text-amber-950 animate-pulse">
                           Reading aloud
                         </span>
                       )}
                     </p>
-                    <p className={isSpeaking && currentActivity.audioUrl ? 'underline decoration-amber-400 decoration-2 underline-offset-4' : ''}>
+                    <p className={isSpeaking && speakingTarget === 'cold_open' ? 'underline decoration-amber-400 decoration-2 underline-offset-4' : ''}>
                       {currentActivity.narrationText}
                     </p>
                   </div>
@@ -1350,7 +1395,7 @@ export default function LiteApp() {
                   ) && (
                     <p
                       className={`mt-3 rounded-xl px-2 py-1.5 text-sm leading-relaxed transition-all duration-300 sm:text-base ${
-                        isSpeaking && !currentActivity.audioUrl
+                        isSpeaking && speakingTarget === 'question'
                           ? 'bg-amber-50/90 text-slate-900 ring-2 ring-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4'
                           : 'text-slate-700'
                       }`}
@@ -1635,9 +1680,17 @@ export default function LiteApp() {
                         </span>
                         <span className="text-slate-500">Attempts: {st.attempts}</span>
                       </div>
-                      <p className="text-sm font-semibold text-slate-900">{cur.question.prompt}</p>
+                      <p
+                        className={`rounded-lg px-1.5 py-1 text-sm font-semibold text-slate-900 transition-all duration-300 ${
+                          isSpeaking && speakingTarget === 'question'
+                            ? 'bg-amber-100/80 ring-2 ring-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4'
+                            : ''
+                        }`}
+                      >
+                        {cur.question.prompt}
+                      </p>
                       <div className="space-y-2">
-                        {(cur.question.options || []).map((opt) => (
+                        {(cur.question.options || []).map((opt, idx) => (
                           <button
                             key={opt.id}
                             type="button"
@@ -1654,9 +1707,12 @@ export default function LiteApp() {
                               recordAdaptiveOutcome(res.isCorrect, currentActivity);
                               recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
                             }}
-                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 transition hover:border-teal-500 hover:bg-teal-50"
+                            className="flex w-full items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 transition hover:border-teal-500 hover:bg-teal-50"
                           >
-                            {opt.label}
+                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-bold uppercase text-slate-700">
+                              {String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
+                            </span>
+                            <span>{opt.label}</span>
                           </button>
                         ))}
                       </div>
@@ -1699,14 +1755,17 @@ export default function LiteApp() {
 
                 {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (
                   <div className="mt-4 space-y-2">
-                    {(currentActivity.options || []).map((opt) => (
+                    {(currentActivity.options || []).map((opt, idx) => (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => handleAnswerChange(currentActivity.id, opt.id)}
-                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm ${responses[currentActivity.id] === opt.id ? 'border-teal-600 bg-teal-50 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
+                        className={`flex w-full items-start gap-2.5 rounded-xl border px-4 py-3 text-left text-sm ${responses[currentActivity.id] === opt.id ? 'border-teal-600 bg-teal-50 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
                       >
-                        {opt.label}
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-bold uppercase text-slate-700">
+                          {String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
+                        </span>
+                        <span>{opt.label}</span>
                       </button>
                     ))}
                     {currentActivity.type === 'quiz' && (
