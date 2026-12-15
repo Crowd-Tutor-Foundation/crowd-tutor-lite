@@ -160,39 +160,19 @@ export default function LiteApp() {
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
   const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
-  const [headerHidden, setHeaderHidden] = useState(false);
   const swipeStartRef = useRef(null);
 
-  // Auto-hide mobile header after ~1.8s inside the active question runner
+  // Close mobile drawers cleanly on Escape or leaving runner view
   useEffect(() => {
     if (view !== 'runner') {
-      setHeaderHidden(false);
       setMobileDrawer(null);
       return undefined;
     }
-    const timer = setTimeout(() => {
-      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-        setHeaderHidden(true);
-      }
-    }, 1800);
-    let lastY = typeof window !== 'undefined' ? window.scrollY : 0;
-    const onScroll = () => {
-      if (window.innerWidth >= 1024) return;
-      const y = window.scrollY;
-      if (y > lastY + 8 && y > 40) setHeaderHidden(true);
-      else if (y < lastY - 8) setHeaderHidden(false);
-      lastY = y;
-    };
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setMobileDrawer(null);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [view]);
 
   // Persist current tab position & answers in sessionStorage (tab-local only, zero cookies/server)
@@ -921,8 +901,8 @@ export default function LiteApp() {
       )}
 
       <header
-        className={`sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur transition-transform duration-300 lg:translate-y-0 ${
-          view === 'runner' && headerHidden ? '-translate-y-full' : 'translate-y-0'
+        className={`sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur ${
+          view === 'runner' ? 'hidden lg:block' : ''
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
@@ -960,18 +940,6 @@ export default function LiteApp() {
         </div>
       </header>
 
-      {/* Tiny mobile pull-down tab when header auto-hides in runner */}
-      {view === 'runner' && headerHidden && (
-        <button
-          type="button"
-          onClick={() => setHeaderHidden(false)}
-          aria-label="Show top navigation bar"
-          className="fixed left-1/2 top-0 z-20 -translate-x-1/2 rounded-b-lg border border-t-0 border-slate-200 bg-white/90 px-4 py-0.5 text-[10px] font-semibold text-slate-600 shadow-sm backdrop-blur lg:hidden"
-        >
-          Show Header
-        </button>
-      )}
-
       {/* Mobile edge drawer backdrop & handle buttons */}
       {view === 'runner' && mobileDrawer && (
         <button
@@ -1002,7 +970,7 @@ export default function LiteApp() {
         </>
       )}
 
-      <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <main id="main-content" className={`mx-auto max-w-7xl px-4 sm:py-8 ${view === 'runner' ? 'py-3' : 'py-6'}`}>
         {errorMessage && (
           <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1370,8 +1338,23 @@ export default function LiteApp() {
                 mobileDrawer === 'left' ? 'translate-x-0' : '-translate-x-full'
               }`}
             >
-              <div className="flex items-center justify-between pb-1 lg:hidden">
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-700">Mission Menu</span>
+              <div className="flex items-center justify-between gap-2 pb-1 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeech();
+                    try {
+                      globalThis.sessionStorage?.removeItem('ct_lite_resume_v1');
+                    } catch {
+                      // ignore
+                    }
+                    setMobileDrawer(null);
+                    setView('entry');
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Home
+                </button>
                 <button
                   type="button"
                   onClick={() => setMobileDrawer(null)}
