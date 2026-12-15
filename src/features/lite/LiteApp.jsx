@@ -164,27 +164,56 @@ export default function LiteApp() {
   const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
   const swipeStartRef = useRef(null);
   const isPopNavRef = useRef(false);
+  const hasInitHistoryRef = useRef(false);
+  const navStateRef = useRef({ view, stepIndex, mobileDrawer, hasTrailer: false });
+  navStateRef.current = {
+    view,
+    stepIndex,
+    mobileDrawer,
+    hasTrailer: Boolean(activePackage?.overviewTrailer),
+  };
 
   // Sync in-app view/step with browser history so edge-swipe Back stays inside LiteApp
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onPopState = (e) => {
-      if (mobileDrawer) {
+      const cur = navStateRef.current;
+      // 1. If a mobile drawer is open, close it first and stay on the same step
+      if (cur.mobileDrawer) {
         setMobileDrawer(null);
-        window.history.pushState({ ctView: view, ctStep: stepIndex }, '');
+        window.history.pushState({ ctView: cur.view, ctStep: cur.stepIndex }, '');
         return;
       }
+
       const st = e.state;
+      // 2. Normal history pop onto one of our tagged states
       if (st && typeof st.ctView === 'string') {
         isPopNavRef.current = true;
         stopSpeech();
         setView(st.ctView);
         if (Number.isInteger(st.ctStep)) setStepIndex(st.ctStep);
+        return;
+      }
+
+      // 3. Fallback when popping past the initial untagged entry (e.g. after refresh):
+      //    keep navigation inside the app instead of bouncing out to the browser.
+      stopSpeech();
+      if (cur.view === 'runner' && cur.stepIndex > 0) {
+        const prevStep = cur.stepIndex - 1;
+        setStepIndex(prevStep);
+        window.history.pushState({ ctView: 'runner', ctStep: prevStep }, '');
+      } else if (cur.view === 'runner') {
+        const target = cur.hasTrailer ? 'trailer' : 'hero';
+        setView(target);
+        window.history.pushState({ ctView: target, ctStep: 0 }, '');
+      } else if (cur.view === 'trailer' || cur.view === 'details') {
+        setView('hero');
+        window.history.pushState({ ctView: 'hero', ctStep: 0 }, '');
       }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [mobileDrawer, view, stepIndex]);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -192,9 +221,17 @@ export default function LiteApp() {
       isPopNavRef.current = false;
       return;
     }
+    const nextState = { ctView: view, ctStep: stepIndex };
+    if (!hasInitHistoryRef.current) {
+      hasInitHistoryRef.current = true;
+      window.history.replaceState(nextState, '');
+      // Push one guard entry so the very first edge-swipe Back stays inside the app
+      window.history.pushState(nextState, '');
+      return;
+    }
     const cur = window.history.state;
     if (cur?.ctView === view && cur?.ctStep === stepIndex) return;
-    window.history.pushState({ ctView: view, ctStep: stepIndex }, '');
+    window.history.pushState(nextState, '');
   }, [view, stepIndex]);
 
   // Close mobile drawers cleanly on Escape or leaving runner view
