@@ -117,21 +117,37 @@ export const GUELPH_FRANCHISE_DEMO = {
           "conceptId": "ep-wyndham-street",
           "phase": "multisensory",
           "type": "video_concept_map",
-          "videoId": "2RopGW56mEY",
-          "title": "Walk the Radial Spine",
-          "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
+          "videoId": "SFsRCw83f9M",
+          "title": "Walk the Radial Spine (Verified Chapters)",
+          "prompt": "Jump through the verified chapters of Guelph's evolution from Indigenous Speed River homelands to John Galt's 1827 planned town, railway era, and street grid.",
           "timelinePrompts": [
             {
-              "label": "0:30",
-              "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
+              "label": "1:34",
+              "seconds": 94,
+              "concept": "Before Guelph (pre-1827)",
+              "prompt": "Indigenous homelands along the Speed River — traditional territory of the Mississaugas of the Credit First Nation."
             },
             {
-              "label": "1:30",
-              "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
+              "label": "2:21",
+              "seconds": 141,
+              "concept": "The Planned Town (1827–1855)",
+              "prompt": "John Galt's 1827 Canada Company founding layout and early downtown spine."
+            },
+            {
+              "label": "3:22",
+              "seconds": 202,
+              "concept": "Railway & Limestone (1856–1878)",
+              "prompt": "How the Grand Trunk Railway reshaped the waterfront and downtown."
+            },
+            {
+              "label": "7:26",
+              "seconds": 446,
+              "concept": "Guelph on the Move",
+              "prompt": "Animated evolution of wagon roads, railways, and streetcars across the city."
             }
           ],
-          "startSeconds": 0,
-          "endSeconds": 90
+          "startSeconds": 141,
+          "endSeconds": 202
         },
         {
           "id": "ep-wyndham-street-m3",
@@ -1810,21 +1826,37 @@ export const GUELPH_FRANCHISE_DEMO = {
       "conceptId": "ep-wyndham-street",
       "phase": "multisensory",
       "type": "video_concept_map",
-      "videoId": "2RopGW56mEY",
-      "title": "Walk the Radial Spine",
-      "prompt": "Trace Wyndham Street northeast from the Speed River through St. George's Square. Why defy North American grid conventions?",
+      "videoId": "SFsRCw83f9M",
+      "title": "Walk the Radial Spine (Verified Chapters)",
+      "prompt": "Jump through the verified chapters of Guelph's evolution from Indigenous Speed River homelands to John Galt's 1827 planned town, railway era, and street grid.",
       "timelinePrompts": [
         {
-          "label": "0:30",
-          "prompt": "Watch how Wyndham Street anchors the central axis between the riverfront Market Square site and St. George's Square."
+          "label": "1:34",
+          "seconds": 94,
+          "concept": "Before Guelph (pre-1827)",
+          "prompt": "Indigenous homelands along the Speed River — traditional territory of the Mississaugas of the Credit First Nation."
         },
         {
-          "label": "1:30",
-          "prompt": "Notice where five streets fan outward toward hillside church lots—more European plaza than frontier checkerboard."
+          "label": "2:21",
+          "seconds": 141,
+          "concept": "The Planned Town (1827–1855)",
+          "prompt": "John Galt's 1827 Canada Company founding layout and early downtown spine."
+        },
+        {
+          "label": "3:22",
+          "seconds": 202,
+          "concept": "Railway & Limestone (1856–1878)",
+          "prompt": "How the Grand Trunk Railway reshaped the waterfront and downtown."
+        },
+        {
+          "label": "7:26",
+          "seconds": 446,
+          "concept": "Guelph on the Move",
+          "prompt": "Animated evolution of wagon roads, railways, and streetcars across the city."
         }
       ],
-      "startSeconds": 0,
-      "endSeconds": 90
+      "startSeconds": 141,
+      "endSeconds": 202
     },
     {
       "id": "ep-wyndham-street-map",

@@ -150,6 +150,7 @@ export default function LiteApp() {
   const [activeState, setActiveState] = useState({});
   const [ladderState, setLadderState] = useState({});
   const [videoChecks, setVideoChecks] = useState({});
+  const [videoSeek, setVideoSeek] = useState({}); // { [actId]: seconds }
   const [matchState, setMatchState] = useState({}); // { [actId]: { selectedCue, matched: { [cue]: true }, wrongFlash, streak } }
   const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
   const [scaffoldMsg, setScaffoldMsg] = useState({});
@@ -1717,20 +1718,27 @@ export default function LiteApp() {
                   </div>
                 )}
 
-                {/* M1: VIDEO CONCEPT MAP */}
+                {/* M1: VIDEO CONCEPT MAP (Interactive Chapter-Seeking) */}
                 {currentActivity.type === 'video_concept_map' && (
                   <div className="mt-4 space-y-3">
                     {currentActivity.videoId && (() => {
+                      const seekOverride = videoSeek[currentActivity.id];
+                      const activeStart = typeof seekOverride === 'number' ? seekOverride : currentActivity.startSeconds;
                       const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
-                      if (typeof currentActivity.startSeconds === 'number') params.set('start', String(currentActivity.startSeconds));
-                      if (typeof currentActivity.endSeconds === 'number') params.set('end', String(currentActivity.endSeconds));
+                      if (typeof activeStart === 'number') params.set('start', String(activeStart));
+                      if (typeof seekOverride === 'number') {
+                        params.set('autoplay', '1');
+                      } else if (typeof currentActivity.endSeconds === 'number') {
+                        params.set('end', String(currentActivity.endSeconds));
+                      }
                       const embedUrl = `https://www.youtube-nocookie.com/embed/${currentActivity.videoId}?${params.toString()}`;
-                      const watchUrl = `https://www.youtube.com/watch?v=${currentActivity.videoId}${typeof currentActivity.startSeconds === 'number' ? `&t=${currentActivity.startSeconds}s` : ''}`;
+                      const watchUrl = `https://www.youtube.com/watch?v=${currentActivity.videoId}${typeof activeStart === 'number' ? `&t=${activeStart}s` : ''}`;
                       return (
                         <div className="space-y-1.5">
                           <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
                             <iframe
-                              title={currentActivity.title || 'Video Hook'}
+                              key={`${currentActivity.videoId}-${activeStart ?? 'start'}`}
+                              title={currentActivity.title || 'Video Concept Map'}
                               src={embedUrl}
                               referrerPolicy="strict-origin-when-cross-origin"
                               className="h-full w-full"
@@ -1740,9 +1748,11 @@ export default function LiteApp() {
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                             <span>
-                              {typeof currentActivity.startSeconds === 'number' && typeof currentActivity.endSeconds === 'number'
-                                ? `Cropped clip: ${Math.floor(currentActivity.startSeconds / 60)}:${String(currentActivity.startSeconds % 60).padStart(2, '0')}–${Math.floor(currentActivity.endSeconds / 60)}:${String(currentActivity.endSeconds % 60).padStart(2, '0')} · Enable CC if needed.`
-                                : 'Accessibility tip: Enable closed captions (CC) inside the video player if needed.'}
+                              {typeof seekOverride === 'number'
+                                ? `Jumped to ${Math.floor(seekOverride / 60)}:${String(seekOverride % 60).padStart(2, '0')} · Tap any chapter below to seek.`
+                                : typeof currentActivity.startSeconds === 'number' && typeof currentActivity.endSeconds === 'number'
+                                  ? `Featured chapter: ${Math.floor(currentActivity.startSeconds / 60)}:${String(currentActivity.startSeconds % 60).padStart(2, '0')}–${Math.floor(currentActivity.endSeconds / 60)}:${String(currentActivity.endSeconds % 60).padStart(2, '0')} · Tap a chapter below to jump.`
+                                  : 'Accessibility tip: Enable closed captions (CC) inside the video player if needed.'}
                             </span>
                             <a
                               href={watchUrl}
@@ -1761,22 +1771,37 @@ export default function LiteApp() {
                         {currentActivity.timelinePrompts.map((tp, idx) => {
                           const key = `${currentActivity.id}-${idx}`;
                           const done = Boolean(videoChecks[key]);
+                          const isCurrentSeek = typeof tp.seconds === 'number' && videoSeek[currentActivity.id] === tp.seconds;
                           return (
                             <button
                               key={key}
                               type="button"
                               onClick={() => {
-                                setVideoChecks((prev) => ({ ...prev, [key]: !prev[key] }));
-                                recordEvent('video_checkpoint', { activityId: currentActivity.id, label: tp.label });
+                                if (typeof tp.seconds === 'number') {
+                                  setVideoSeek((prev) => ({ ...prev, [currentActivity.id]: tp.seconds }));
+                                }
+                                setVideoChecks((prev) => ({ ...prev, [key]: true }));
+                                recordEvent('video_checkpoint', { activityId: currentActivity.id, label: tp.label, seconds: tp.seconds });
                               }}
-                              className={`flex items-start gap-2 rounded-xl border p-3 text-left text-xs transition ${
-                                done ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              className={`flex items-start gap-2.5 rounded-xl border p-3 text-left text-xs transition ${
+                                isCurrentSeek
+                                  ? 'border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-200'
+                                  : done
+                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                               }`}
                             >
                               <span className="shrink-0 rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
                                 {tp.label}
                               </span>
-                              <span>{tp.prompt}</span>
+                              <span className="space-y-0.5">
+                                {tp.concept && (
+                                  <span className="block font-bold text-slate-900">
+                                    {done ? '✓ ' : ''}{tp.concept}
+                                  </span>
+                                )}
+                                <span className="block text-[11px] leading-snug">{tp.prompt}</span>
+                              </span>
                             </button>
                           );
                         })}
