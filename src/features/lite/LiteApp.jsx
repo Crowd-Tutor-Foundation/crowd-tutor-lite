@@ -857,7 +857,7 @@ export default function LiteApp() {
                     const tr = activePackage.overviewTrailer;
                     if (tr) {
                       setView('trailer');
-                      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                      if (!tr.audioUrl && typeof window !== 'undefined' && 'speechSynthesis' in window) {
                         const script = [
                           tr.headline,
                           tr.hookQuestion,
@@ -900,7 +900,7 @@ export default function LiteApp() {
                     const tr = activePackage.overviewTrailer;
                     if (tr) {
                       setView('trailer');
-                      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                      if (!tr.audioUrl && typeof window !== 'undefined' && 'speechSynthesis' in window) {
                         const script = [
                           tr.headline,
                           tr.hookQuestion,
