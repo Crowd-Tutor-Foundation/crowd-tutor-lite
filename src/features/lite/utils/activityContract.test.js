@@ -12,6 +12,8 @@ const SUPPORTED_TYPES = new Set([
   'peer_commons',
   'video_concept_map',
   'map_label',
+  'fact_legend',
+  'timeline_scrubber',
 ]);
 
 describe('Activity schema contract (LiteApp compatibility)', () => {

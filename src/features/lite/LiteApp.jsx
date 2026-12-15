@@ -48,6 +48,8 @@ import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
 import BlindMapWidget from './components/BlindMapWidget.jsx';
 import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
+import FactLegendWidget from './components/FactLegendWidget.jsx';
+import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -113,6 +115,7 @@ export default function LiteApp() {
   const [matchState, setMatchState] = useState({}); // { [actId]: { selectedCue, matched: { [cue]: true }, wrongFlash, streak } }
   const [scaffoldStates, setScaffoldStates] = useState({}); // { [actId]: scaffoldState }
   const [scaffoldMsg, setScaffoldMsg] = useState({});
+  const [widgetStatus, setWidgetStatus] = useState({}); // { [actId]: boolean }
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
   const [correctStreak, setCorrectStreak] = useState(0);
@@ -458,6 +461,9 @@ export default function LiteApp() {
     }
     if (act.type === 'peer_commons') {
       return String(responses[act.id] || '').trim().length >= 5;
+    }
+    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber') {
+      return Boolean(widgetStatus[act.id]);
     }
     return true;
   };
@@ -1359,6 +1365,31 @@ export default function LiteApp() {
                       onSelectPin={({ pinId, isCorrect }) =>
                         recordEvent('map_label_pick', { activityId: currentActivity.id, pinId, isCorrect })
                       }
+                    />
+                  </div>
+                )}
+
+                {currentActivity.type === 'fact_legend' && (
+                  <div className="mt-4">
+                    <FactLegendWidget
+                      items={currentActivity.items || []}
+                      onUpdateStatus={({ allCorrect }) => {
+                        setWidgetStatus((p) => ({ ...p, [currentActivity.id]: allCorrect }));
+                        recordEvent('fact_legend_pick', { activityId: currentActivity.id, allCorrect });
+                      }}
+                    />
+                  </div>
+                )}
+
+                {currentActivity.type === 'timeline_scrubber' && (
+                  <div className="mt-4">
+                    <TimelineScrubberWidget
+                      events={currentActivity.events || []}
+                      targetEventId={currentActivity.targetEventId || null}
+                      onSelectEvent={({ eventId, isTarget }) => {
+                        if (isTarget) setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                        recordEvent('timeline_scrub', { activityId: currentActivity.id, eventId, isTarget });
+                      }}
                     />
                   </div>
                 )}
