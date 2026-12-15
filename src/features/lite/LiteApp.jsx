@@ -349,6 +349,35 @@ export default function LiteApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Auto-play trailer MP3 if landing directly on the trailer view (e.g., after refresh)
+  useEffect(() => {
+    if (view !== 'trailer') return;
+    const url = activePackage?.overviewTrailer?.audioUrl;
+    if (!url || trailerAudioObjRef.current) return;
+    const audio = new Audio(url);
+    trailerAudioObjRef.current = audio;
+    audio.onplay = () => {
+      setIsSpeaking(true);
+      setSpeakingTarget('trailer');
+    };
+    audio.onended = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+      trailerAudioObjRef.current = null;
+    };
+    audio.onerror = () => {
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+      trailerAudioObjRef.current = null;
+    };
+    audio.play().catch(() => {
+      // Browser blocked unmuted autoplay without a tap — Play Narration button remains available
+      setIsSpeaking(false);
+      setSpeakingTarget(null);
+      trailerAudioObjRef.current = null;
+    });
+  }, [view, activePackage?.overviewTrailer?.audioUrl]);
+
   const fetchAndLaunchPackage = async (packageUrl) => {
     setIsBusy(true);
     setErrorMessage('');
