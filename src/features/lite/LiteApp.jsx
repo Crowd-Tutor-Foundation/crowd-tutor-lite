@@ -687,7 +687,7 @@ export default function LiteApp() {
       return true;
     }
     if (act.type === 'scaffold_tree') {
-      return Boolean(scaffoldStates[act.id]?.completed);
+      return Boolean(scaffoldStates[act.id]?.mastered || scaffoldStates[act.id]?.completed);
     }
     if (act.type === 'rapid_match') {
       const pairs = Array.isArray(act.pairs) ? act.pairs : [];
@@ -1911,9 +1911,23 @@ export default function LiteApp() {
                     return (
                       <div className="mt-4 space-y-3">
                         <ScaffoldMiniMap stack={st.stack} mastered />
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
-                          <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-600" />
-                          {t('scaffold.mastered', locale)} ({st.attempts} attempts, max depth {st.maxDepthReached})
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="space-y-1.5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950"
+                        >
+                          <p className="text-sm font-bold">
+                            <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-emerald-600" />
+                            {t('scaffold.mastered', locale)} ({st.attempts} attempts, max depth {st.maxDepthReached})
+                          </p>
+                          {msg?.text && (
+                            <p className="text-xs font-medium leading-relaxed text-emerald-900">
+                              {msg.text}
+                            </p>
+                          )}
+                          <p className="text-[11px] font-semibold text-emerald-800">
+                            Tap <strong>Continue →</strong> below to move to the next step.
+                          </p>
                         </div>
                       </div>
                     );
@@ -1960,6 +1974,7 @@ export default function LiteApp() {
                                 const fullText = [prefix, res.feedback].filter(Boolean).join(' ');
                                 setScaffoldMsg((p) => ({ ...p, [currentActivity.id]: { ok: res.isCorrect, text: fullText } }));
                                 recordAdaptiveOutcome(res.isCorrect, currentActivity);
+                                if (res.state?.mastered) setGateWarning('');
                                 recordEvent('scaffold_answer', { activityId: currentActivity.id, outcome: res.outcome, depth: cur.depth });
                                 if (autoRead && typeof window !== 'undefined' && 'speechSynthesis' in window) {
                                   window.speechSynthesis.cancel();
