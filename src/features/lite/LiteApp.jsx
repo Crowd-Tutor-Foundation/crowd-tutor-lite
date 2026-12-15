@@ -608,13 +608,24 @@ export default function LiteApp() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
         >
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-900">
                 Rated {ageGatePackage.rating}
               </span>
               <h2 id="age-gate-title" className="text-lg font-bold text-slate-900">
                 Content Advisory
               </h2>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                  ageGatePackage.pkg.contentAdvisorySource === 'author_edited'
+                    ? 'bg-slate-200 text-slate-800'
+                    : 'bg-indigo-100 text-indigo-800'
+                }`}
+              >
+                {ageGatePackage.pkg.contentAdvisorySource === 'author_edited'
+                  ? 'Author-edited'
+                  : 'AI-generated'}
+              </span>
             </div>
             <p className="text-sm text-slate-700">
               <strong>{ageGatePackage.pkg.title}</strong> includes historical or mature themes:
@@ -783,7 +794,8 @@ export default function LiteApp() {
             <div className="relative flex min-h-[380px] flex-col justify-between bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950 p-7 sm:p-12">
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
                 <span className="rounded-full bg-amber-400/20 px-3 py-1 text-amber-300 border border-amber-400/30">
-                  {activePackage.contentRating || 'G'}
+                  {activePackage.contentRating || 'G'} ·{' '}
+                  {activePackage.contentAdvisorySource === 'author_edited' ? 'Author-edited' : 'AI-generated'}
                 </span>
                 {activePackage.overviewTrailer?.estimatedMinutes && (
                   <span className="rounded-full bg-white/10 px-3 py-1 text-slate-200">
@@ -998,9 +1010,22 @@ export default function LiteApp() {
             </div>
 
             {Array.isArray(activePackage.contentWarnings) && activePackage.contentWarnings.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                <strong>Content Advisory ({activePackage.contentRating || 'PG'}):</strong>{' '}
-                {activePackage.contentWarnings.join(' · ')}
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex flex-wrap items-center gap-2">
+                <span>
+                  <strong>Content Advisory ({activePackage.contentRating || 'PG'}):</strong>{' '}
+                  {activePackage.contentWarnings.join(' · ')}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    activePackage.contentAdvisorySource === 'author_edited'
+                      ? 'bg-slate-200 text-slate-800'
+                      : 'bg-indigo-100 text-indigo-800'
+                  }`}
+                >
+                  {activePackage.contentAdvisorySource === 'author_edited'
+                    ? 'Author-edited'
+                    : 'AI-generated'}
+                </span>
               </div>
             )}
 
