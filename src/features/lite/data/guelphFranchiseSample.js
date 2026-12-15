@@ -157,28 +157,33 @@ export const GUELPH_FRANCHISE_DEMO = {
           "conceptId": "ep-wyndham-street",
           "phase": "meaningful",
           "type": "story_cloze",
-          "title": "Stump Myth vs. Drawn Plan",
-          "etymology": "Disputed folklore says Charles Prior pressed his hand onto Galt's maple stump to trace Guelph's streets. Urban historian Gilbert Stelter argues Galt planned a European-inspired radial fan, later obscured when the Canada Company altered The Priory square.",
-          "sentence": "Before drawing Guelph's five-street fan and hilltop vistas, John Galt studied European city centres and the 1825 radial layout of ___.",
+          "title": "Why Angle a Wilderness Street?",
+          "etymology": "Carving John Galt's European-inspired plan out of stump-choked limestone ridges fell to Land Surveyor John McDonald. As his heavy iron chains clinked taut against rough cedar bark, distant London financiers demanded fast, uniform square lots they could sell sight unseen. Dr. William \"Tiger\" Dunlop, Warden of the Woods and Forests, also pushed back, arguing settlers needed practical supply roads before grand civic flourishes. Think of Galt's radial layout like the sweeping foyer of a civic theatre rather than a checkerboard of storage stalls.",
+          "sentence": "Why did John Galt insist on anchoring Wyndham Street as an angled radial spine rather than accepting the simple frontier grid favoured by London financiers and Dr. William \"Tiger\" Dunlop?",
           "options": [
             {
               "id": "a",
-              "label": "Buffalo and the Holland Land Company"
+              "label": "He wanted the town to open like a welcoming civic centre, using angled sightlines from the Speed River to draw people naturally up into St. George's Square."
             },
             {
               "id": "b",
-              "label": "York's strict military grid"
+              "label": "Limestone bedrock near the Speed River made ninety-degree corners impossible for John McDonald's iron survey chains to measure accurately."
             },
             {
               "id": "c",
-              "label": "Charles Prior's outstretched glove"
+              "label": "A tilted diagonal corridor offered incoming supply wagons the gentlest grade for hauling freshly cut timber away from the damp river flats."
+            },
+            {
+              "id": "d",
+              "label": "Wedge-shaped radial lots around St. George's Square could be priced and auctioned faster to British investors than uniform rectangular plots."
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Confirmed. Stelter and Guelph heritage studies trace Galt's deliberate design to European plazas and his 1825 observation of Joseph Ellicott's radial plan for Buffalo.",
-            "b": "Incorrect. Galt rejected monotonous North American checkerboards like York in favour of dramatic civic vistas.",
-            "c": "That repeats the disputed 1877 anecdote recorded by C. Acton Burrows rather than Galt's actual urban-design influences."
+            "a": "Spot on. Like a grand theatre foyer, Galt's radial gamble traded quick grid profits for a deliberate civic focal point linking the river to the central square.",
+            "b": "Not quite. Rough bush and slopes challenged McDonald's crew, but a standard grid was still possible—the angled plan was Galt's intentional European-inspired choice.",
+            "c": "Good frontier thinking, yet Dunlop actually pushed back against Galt's steep uphill vista because practical supply routes were not Galt's main priority.",
+            "d": "Actually, the opposite created the friction: London financiers wanted predictable, uniform square lots precisely so they could sell frontier land quickly."
           }
         },
         {
@@ -301,12 +306,13 @@ export const GUELPH_FRANCHISE_DEMO = {
           "conceptId": "ep-wyndham-street",
           "phase": "peer",
           "type": "peer_commons",
-          "title": "Why Myths Outlive Blueprints",
-          "prompt": "Why do towns remember a dramatic handprint on a tree stump more vividly than an unauthorized European street plan—and what does Galt's firing in 1829 reveal about who controls colonial space?",
+          "title": "The Square's Verdict: Grid Profit vs. Radial Civic Centre",
+          "narrationText": "Standing in the bustling five-point hub of St. George's Square in downtown Guelph, you can trace the cool cedar-scented mist drifting off the Speed River below and follow the broad, tilted corridor of warm buff limestone storefronts along Wyndham Street up toward the brisk, windswept crest of Catholic Hill. Back on April 23, 1827, John Galt risked his career to carve this unapproved, European-inspired radial fan out of dense bush while spending funds from the Canada Company—a British land firm whose distant London directors expected fast, cheap, uniform grid lots for quick profit. While Land Surveyor John McDonald wrestled heavy iron chains over stump-choked limestone ridges to hold Galt's uphill sightline, Dr. William \"Tiger\" Dunlop pressed for practical frontier supply roads over theatrical civic vistas.",
+          "prompt": "A classmate posts: \"John Galt's angled Wyndham Street plan was just expensive showmanship—Dr. William 'Tiger' Dunlop and the London directors were right that a flat grid would have served early Guelph better.\" Write a concise 3 to 4 sentence reply that builds on their point and lifts the discussion to a higher synthesis: how did Galt's radial gamble balance—or clash with—frontier survival, surveying reality, and lasting civic life?",
           "rubric": [
-            "Distinguish the confirmed April 23, 1827 founding from the disputed Charles Prior handprint legend (Gilbert Stelter / C. Acton Burrows).",
-            "Explain how Wyndham Street's spine and St. George's Square reflected Buffalo and European radial ideals rather than frontier grids.",
-            "Connect the post-1829 Canada Company sell-offs and 1856 railway disruption to how Guelph's original civic logic was obscured."
+            "Builds on the classmate's critique by crediting why the Canada Company's London directors wanted uniform, fast-selling grid lots and why Dr. William \"Tiger\" Dunlop prioritized practical supply roads.",
+            "Grounds the geometry in terrain by linking John McDonald's uphill chainwork to the physical river-to-hilltop sightline connecting the Speed River, St. George's Square, Wyndham Street, and Catholic Hill.",
+            "Creates a rise-above synthesis that moves past picking a winner, explaining how Galt's unauthorized radial hub reshaped both daily movement and Guelph's enduring civic centre."
           ]
         }
       ]
@@ -1989,28 +1995,33 @@ export const GUELPH_FRANCHISE_DEMO = {
       "conceptId": "ep-wyndham-street",
       "phase": "meaningful",
       "type": "story_cloze",
-      "title": "Stump Myth vs. Drawn Plan",
-      "etymology": "Disputed folklore says Charles Prior pressed his hand onto Galt's maple stump to trace Guelph's streets. Urban historian Gilbert Stelter argues Galt planned a European-inspired radial fan, later obscured when the Canada Company altered The Priory square.",
-      "sentence": "Before drawing Guelph's five-street fan and hilltop vistas, John Galt studied European city centres and the 1825 radial layout of ___.",
+      "title": "Why Angle a Wilderness Street?",
+      "etymology": "Carving John Galt's European-inspired plan out of stump-choked limestone ridges fell to Land Surveyor John McDonald. As his heavy iron chains clinked taut against rough cedar bark, distant London financiers demanded fast, uniform square lots they could sell sight unseen. Dr. William \"Tiger\" Dunlop, Warden of the Woods and Forests, also pushed back, arguing settlers needed practical supply roads before grand civic flourishes. Think of Galt's radial layout like the sweeping foyer of a civic theatre rather than a checkerboard of storage stalls.",
+      "sentence": "Why did John Galt insist on anchoring Wyndham Street as an angled radial spine rather than accepting the simple frontier grid favoured by London financiers and Dr. William \"Tiger\" Dunlop?",
       "options": [
         {
           "id": "a",
-          "label": "Buffalo and the Holland Land Company"
+          "label": "He wanted the town to open like a welcoming civic centre, using angled sightlines from the Speed River to draw people naturally up into St. George's Square."
         },
         {
           "id": "b",
-          "label": "York's strict military grid"
+          "label": "Limestone bedrock near the Speed River made ninety-degree corners impossible for John McDonald's iron survey chains to measure accurately."
         },
         {
           "id": "c",
-          "label": "Charles Prior's outstretched glove"
+          "label": "A tilted diagonal corridor offered incoming supply wagons the gentlest grade for hauling freshly cut timber away from the damp river flats."
+        },
+        {
+          "id": "d",
+          "label": "Wedge-shaped radial lots around St. George's Square could be priced and auctioned faster to British investors than uniform rectangular plots."
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Confirmed. Stelter and Guelph heritage studies trace Galt's deliberate design to European plazas and his 1825 observation of Joseph Ellicott's radial plan for Buffalo.",
-        "b": "Incorrect. Galt rejected monotonous North American checkerboards like York in favour of dramatic civic vistas.",
-        "c": "That repeats the disputed 1877 anecdote recorded by C. Acton Burrows rather than Galt's actual urban-design influences."
+        "a": "Spot on. Like a grand theatre foyer, Galt's radial gamble traded quick grid profits for a deliberate civic focal point linking the river to the central square.",
+        "b": "Not quite. Rough bush and slopes challenged McDonald's crew, but a standard grid was still possible—the angled plan was Galt's intentional European-inspired choice.",
+        "c": "Good frontier thinking, yet Dunlop actually pushed back against Galt's steep uphill vista because practical supply routes were not Galt's main priority.",
+        "d": "Actually, the opposite created the friction: London financiers wanted predictable, uniform square lots precisely so they could sell frontier land quickly."
       }
     },
     {
@@ -2133,12 +2144,13 @@ export const GUELPH_FRANCHISE_DEMO = {
       "conceptId": "ep-wyndham-street",
       "phase": "peer",
       "type": "peer_commons",
-      "title": "Why Myths Outlive Blueprints",
-      "prompt": "Why do towns remember a dramatic handprint on a tree stump more vividly than an unauthorized European street plan—and what does Galt's firing in 1829 reveal about who controls colonial space?",
+      "title": "The Square's Verdict: Grid Profit vs. Radial Civic Centre",
+      "narrationText": "Standing in the bustling five-point hub of St. George's Square in downtown Guelph, you can trace the cool cedar-scented mist drifting off the Speed River below and follow the broad, tilted corridor of warm buff limestone storefronts along Wyndham Street up toward the brisk, windswept crest of Catholic Hill. Back on April 23, 1827, John Galt risked his career to carve this unapproved, European-inspired radial fan out of dense bush while spending funds from the Canada Company—a British land firm whose distant London directors expected fast, cheap, uniform grid lots for quick profit. While Land Surveyor John McDonald wrestled heavy iron chains over stump-choked limestone ridges to hold Galt's uphill sightline, Dr. William \"Tiger\" Dunlop pressed for practical frontier supply roads over theatrical civic vistas.",
+      "prompt": "A classmate posts: \"John Galt's angled Wyndham Street plan was just expensive showmanship—Dr. William 'Tiger' Dunlop and the London directors were right that a flat grid would have served early Guelph better.\" Write a concise 3 to 4 sentence reply that builds on their point and lifts the discussion to a higher synthesis: how did Galt's radial gamble balance—or clash with—frontier survival, surveying reality, and lasting civic life?",
       "rubric": [
-        "Distinguish the confirmed April 23, 1827 founding from the disputed Charles Prior handprint legend (Gilbert Stelter / C. Acton Burrows).",
-        "Explain how Wyndham Street's spine and St. George's Square reflected Buffalo and European radial ideals rather than frontier grids.",
-        "Connect the post-1829 Canada Company sell-offs and 1856 railway disruption to how Guelph's original civic logic was obscured."
+        "Builds on the classmate's critique by crediting why the Canada Company's London directors wanted uniform, fast-selling grid lots and why Dr. William \"Tiger\" Dunlop prioritized practical supply roads.",
+        "Grounds the geometry in terrain by linking John McDonald's uphill chainwork to the physical river-to-hilltop sightline connecting the Speed River, St. George's Square, Wyndham Street, and Catholic Hill.",
+        "Creates a rise-above synthesis that moves past picking a winner, explaining how Galt's unauthorized radial hub reshaped both daily movement and Guelph's enduring civic centre."
       ]
     },
     {
