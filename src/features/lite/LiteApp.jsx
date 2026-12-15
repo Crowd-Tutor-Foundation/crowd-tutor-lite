@@ -791,7 +791,16 @@ export default function LiteApp() {
         {/* DISNEY+ STYLE HERO LAUNCH SCREEN */}
         {view === 'hero' && activePackage && (
           <section className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 text-white shadow-2xl">
-            <div className="relative flex min-h-[380px] flex-col justify-between bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950 p-7 sm:p-12">
+            <div
+              className="relative flex min-h-[380px] flex-col justify-between bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950 bg-cover bg-center p-7 sm:p-12"
+              style={
+                activePackage.coverImageUrl
+                  ? {
+                      backgroundImage: `linear-gradient(135deg, rgba(15,23,42,0.88), rgba(19,78,74,0.78)), url("${activePackage.coverImageUrl}")`,
+                    }
+                  : undefined
+              }
+            >
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
                 <span className="rounded-full bg-amber-400/20 px-3 py-1 text-amber-300 border border-amber-400/30">
                   {activePackage.contentRating || 'G'} ·{' '}
