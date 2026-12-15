@@ -1542,71 +1542,39 @@ export default function LiteApp() {
                     >
                       Auto-Read: {autoRead ? 'ON' : 'OFF'}
                     </button>
-                    {currentActivity.audioUrl ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <audio
-                          ref={audioRef}
-                          controls
-                          src={currentActivity.audioUrl}
-                          aria-label="Narrator cold open audio"
-                          onPlay={() => {
-                            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                              window.speechSynthesis.cancel();
-                            }
-                            setIsSpeaking(true);
-                            setSpeakingTarget('cold_open');
-                          }}
-                          onPause={() => {
-                            if (speakingTarget === 'cold_open') {
-                              setIsSpeaking(false);
-                              setSpeakingTarget(null);
-                            }
-                          }}
-                          onEnded={() => {
+                    {currentActivity.audioUrl && bankItemIndex === 0 && (
+                      <audio
+                        ref={audioRef}
+                        controls
+                        src={currentActivity.audioUrl}
+                        aria-label="Narrator cold open audio"
+                        onPlay={() => {
+                          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                          }
+                          setIsSpeaking(true);
+                          setSpeakingTarget('cold_open');
+                        }}
+                        onPause={() => {
+                          if (speakingTarget === 'cold_open') {
                             setIsSpeaking(false);
                             setSpeakingTarget(null);
-                            if (autoRead) {
-                              speakQuestionAndOptions(currentActivity);
-                            }
-                          }}
-                          className="h-8 max-w-full w-[210px]"
-                        />
-                        <button
-                          type="button"
-                          aria-pressed={isSpeaking && speakingTarget === 'question'}
-                          onClick={() => handleToggleSpeech(currentActivity)}
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                            isSpeaking && speakingTarget === 'question'
-                              ? 'border-amber-500 bg-amber-50 text-amber-950'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                          title="Read the active question and answer options aloud"
-                        >
-                          {isSpeaking && speakingTarget === 'question' ? (
-                            <><Square className="h-3 w-3 fill-current" /> Stop Q &amp; Options</>
-                          ) : (
-                            <><Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options</>
-                          )}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-pressed={isSpeaking}
-                        onClick={() => handleToggleSpeech(currentActivity)}
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                          isSpeaking
-                            ? 'border-teal-600 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {isSpeaking ? <><Square className="h-3 w-3 fill-current" /> {t('tts.stop', locale)}</> : <><Volume2 className="h-3.5 w-3.5" /> {t('tts.listen', locale)}</>}
-                      </button>
+                          }
+                        }}
+                        onEnded={() => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          if (autoRead) {
+                            speakQuestionAndOptions(currentActivity);
+                          }
+                        }}
+                        className="h-8 max-w-full w-[210px]"
+                      />
                     )}
                   </div>
                 </div>
 
-                {currentActivity.narrationText && (
+                {currentActivity.narrationText && bankItemIndex === 0 && (
                   <div
                     aria-live="polite"
                     className={`mt-3 rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed transition-all duration-300 ${
@@ -1645,6 +1613,27 @@ export default function LiteApp() {
                       {currentActivity.prompt}
                     </p>
                   )}
+
+                {/* Question-Level Audio Control (right beside the active question!) */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={isSpeaking && speakingTarget === 'question'}
+                    onClick={() => handleToggleSpeech(currentActivity)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      isSpeaking && speakingTarget === 'question'
+                        ? 'border-amber-500 bg-amber-50 text-amber-950'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                    title="Read the active question and answer options aloud"
+                  >
+                    {isSpeaking && speakingTarget === 'question' ? (
+                      <><Square className="h-3 w-3 fill-current" /> Stop Q &amp; Options</>
+                    ) : (
+                      <><Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options</>
+                    )}
+                  </button>
+                </div>
 
                 {/* Issue #16: Multi-Item Difficulty Bank Switcher (Q1 / Q2 / Q3) */}
                 {difficultyBank && difficultyBank.length > 1 && (
