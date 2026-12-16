@@ -865,6 +865,7 @@ export default function LiteApp() {
       return Boolean(act.correctOptionId && responses[act.id] === act.correctOptionId);
     }
     if (act.type === 'choice' || act.type === 'story_cloze' || act.type === 'micro_sprint') {
+      if (scaffoldStates[act.id]?.mastered || scaffoldStates[act.id]?.completed) return true;
       if (!responses[act.id]) return false;
       if (act.correctOptionId) return responses[act.id] === act.correctOptionId;
       return true;

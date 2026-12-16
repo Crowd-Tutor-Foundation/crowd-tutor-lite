@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   RotateCcw,
+  Info,
 } from 'lucide-react';
 import { playSoundFx } from '../utils/soundFx.js';
 
@@ -50,6 +51,7 @@ export default function VideoConceptMapperWidget({
   const [results, setResults] = useState({}); // { [dyadId]: { ok: boolean, side: 'left'|'right', feedback: string } }
   const [queuedIds, setQueuedIds] = useState([]);
   const [reviewingQueue, setReviewingQueue] = useState(false);
+  const [inspectedDyadId, setInspectedDyadId] = useState(null);
 
   const hasDyads = Array.isArray(dyads) && dyads.length > 0;
   const stateRef = useRef({ activeIdx, results, reviewingQueue, dyads, hasDyads });
@@ -145,9 +147,8 @@ export default function VideoConceptMapperWidget({
       setQueuedIds((prev) => prev.filter((id) => id !== activeDyad.id));
       if (nextCompletedCount === dyads.length) {
         onComplete?.({ completedCount: nextCompletedCount, total: dyads.length });
-      } else if (!reviewingQueue && activeIdx + 1 < dyads.length) {
-        setTimeout(() => setActiveIdx((i) => Math.min(i + 1, dyads.length - 1)), 650);
       }
+      // Keep feedback visible until the learner explicitly clicks "Next Link →"
     } else {
       playSoundFx('retry');
     }
@@ -286,13 +287,22 @@ export default function VideoConceptMapperWidget({
             <div
               role="status"
               aria-live="polite"
-              className={`rounded-lg border p-2.5 text-xs ${
+              className={`rounded-lg border p-2.5 text-xs space-y-2 ${
                 lastResult.ok
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
                   : 'border-amber-300 bg-amber-50 text-amber-950'
               }`}
             >
-              {lastResult.ok ? '✓ ' : ''}{lastResult.feedback}
+              <p className="leading-relaxed">{lastResult.ok ? '✓ ' : ''}{lastResult.feedback}</p>
+              {lastResult.ok && !reviewingQueue && activeIdx + 1 < dyads.length && (
+                <button
+                  type="button"
+                  onClick={() => setActiveIdx((i) => Math.min(i + 1, dyads.length - 1))}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800"
+                >
+                  Next Link <ArrowRight className="h-3 w-3" />
+                </button>
+              )}
             </div>
           )}
 
@@ -335,29 +345,58 @@ export default function VideoConceptMapperWidget({
         </div>
       )}
 
-      {/* Live Growing Concept Map Strip */}
+      {/* Live Growing Concept Map Strip (with persistent Info toggle per link) */}
       {completedDyads.length > 0 && (
         <div className="rounded-xl border border-emerald-200 bg-white p-3 space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-            Your Concept Map ({completedDyads.length} / {dyads.length})
+            Your Concept Map ({completedDyads.length} / {dyads.length}) · Tap any link for details
           </p>
           <div className="flex flex-wrap gap-1.5">
             {completedDyads.map((d) => {
               const target = d.correctSide === 'left' ? d.left : d.right;
+              const isOpen = inspectedDyadId === d.id;
               return (
                 <button
                   key={d.id}
                   type="button"
-                  onClick={() => jumpToTimestamp(d.startSeconds, formatTime(d.startSeconds), d.center)}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-100"
+                  aria-expanded={isOpen}
+                  onClick={() => setInspectedDyadId(isOpen ? null : d.id)}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                    isOpen
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-950 hover:bg-emerald-100'
+                  }`}
                 >
                   <span>{d.center}</span>
-                  <span className="text-emerald-600">—{d.relationLabel || '→'}→</span>
+                  <span className={isOpen ? 'text-emerald-100' : 'text-emerald-600'}>
+                    —{d.relationLabel || '→'}→
+                  </span>
                   <span>{target}</span>
+                  <Info className="ml-0.5 h-3 w-3 shrink-0 opacity-80" />
                 </button>
               );
             })}
           </div>
+          {inspectedDyadId && (() => {
+            const d = completedDyads.find((x) => x.id === inspectedDyadId);
+            if (!d) return null;
+            return (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-950 space-y-1.5">
+                <p className="leading-relaxed">
+                  <strong>{d.center}:</strong> {d.feedback || results[d.id]?.feedback}
+                </p>
+                {typeof d.startSeconds === 'number' && (
+                  <button
+                    type="button"
+                    onClick={() => jumpToTimestamp(d.startSeconds, formatTime(d.startSeconds), d.center)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 hover:underline"
+                  >
+                    <Play className="h-3 w-3" /> Jump to {formatTime(d.startSeconds)} in video
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
