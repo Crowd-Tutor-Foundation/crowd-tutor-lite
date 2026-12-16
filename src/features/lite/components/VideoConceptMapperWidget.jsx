@@ -32,7 +32,9 @@ function formatTime(sec) {
  */
 export default function VideoConceptMapperWidget({
   videoId,
-  title = 'Video Concept Map',
+  audioUrl = null,
+  monologueScript = '',
+  title = 'Media Concept Map',
   dyads = [],
   timelinePrompts = [],
   conceptEdges = [],
@@ -41,6 +43,7 @@ export default function VideoConceptMapperWidget({
   initialStartSeconds = null,
 }) {
   const iframeRef = useRef(null);
+  const audioElRef = useRef(null);
   const dragStartXRef = useRef(null);
 
   const [seekTarget, setSeekTarget] = useState(
@@ -59,34 +62,37 @@ export default function VideoConceptMapperWidget({
     stateRef.current = { activeIdx, results, reviewingQueue, dyads, hasDyads };
   }, [activeIdx, results, reviewingQueue, dyads, hasDyads]);
 
+  // Shared soft grace-window checker for BOTH YouTube postMessage and <audio> timeupdate
+  const handleMediaTime = (ct) => {
+    if (typeof ct !== 'number' || !Number.isFinite(ct)) return;
+    const st = stateRef.current;
+    if (!st.hasDyads || st.reviewingQueue) return;
+    const cur = st.dyads[st.activeIdx];
+    if (!cur) return;
+    const alreadyDone = Boolean(st.results[cur.id]?.ok);
+    if (typeof cur.endSeconds === 'number' && !alreadyDone && ct > cur.endSeconds + GRACE_SECONDS) {
+      setQueuedIds((prev) => (prev.includes(cur.id) ? prev : [...prev, cur.id]));
+      if (st.activeIdx + 1 < st.dyads.length) {
+        setActiveIdx((i) => Math.min(i + 1, st.dyads.length - 1));
+      }
+    }
+  };
+
   // Listen to YouTube iframe postMessage time updates (`infoDelivery.currentTime`)
-  // and quietly queue unanswered dyads once their window + grace period passes.
   useEffect(() => {
-    if (!videoId || typeof window === 'undefined') return undefined;
+    if (!videoId || audioUrl || typeof window === 'undefined') return undefined;
     const onMsg = (event) => {
       if (!event.origin || !event.origin.includes('youtube')) return;
       try {
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        const ct = data?.info?.currentTime;
-        if (typeof ct !== 'number' || !Number.isFinite(ct)) return;
-        const st = stateRef.current;
-        if (!st.hasDyads || st.reviewingQueue) return;
-        const cur = st.dyads[st.activeIdx];
-        if (!cur) return;
-        const alreadyDone = Boolean(st.results[cur.id]?.ok);
-        if (typeof cur.endSeconds === 'number' && !alreadyDone && ct > cur.endSeconds + GRACE_SECONDS) {
-          setQueuedIds((prev) => (prev.includes(cur.id) ? prev : [...prev, cur.id]));
-          if (st.activeIdx + 1 < st.dyads.length) {
-            setActiveIdx((i) => Math.min(i + 1, st.dyads.length - 1));
-          }
-        }
+        handleMediaTime(data?.info?.currentTime);
       } catch {
         // ignore non-JSON messages
       }
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [videoId]);
+  }, [videoId, audioUrl]);
 
   // Ask YouTube iframe to send periodic listening updates once loaded
   const handleIframeLoad = () => {
@@ -99,20 +105,25 @@ export default function VideoConceptMapperWidget({
     }
   };
 
-  if (!videoId) return null;
+  if (!videoId && !audioUrl) return null;
 
   const params = new URLSearchParams({ rel: '0', modestbranding: '1', enablejsapi: '1' });
   if (typeof seekTarget === 'number') {
     params.set('start', String(seekTarget));
     params.set('autoplay', '1');
   }
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
-  const watchUrl = `https://www.youtube.com/watch?v=${videoId}${
-    typeof seekTarget === 'number' ? `&t=${seekTarget}s` : ''
-  }`;
+  const embedUrl = videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}` : '';
+  const watchUrl = videoId
+    ? `https://www.youtube.com/watch?v=${videoId}${typeof seekTarget === 'number' ? `&t=${seekTarget}s` : ''}`
+    : '';
 
   const jumpToTimestamp = (seconds, label, concept) => {
-    if (typeof seconds === 'number') setSeekTarget(seconds);
+    if (audioUrl && audioElRef.current && typeof seconds === 'number') {
+      audioElRef.current.currentTime = seconds;
+      audioElRef.current.play().catch(() => {});
+    } else if (typeof seconds === 'number') {
+      setSeekTarget(seconds);
+    }
     onSeek?.({ label: label || formatTime(seconds), seconds, concept });
   };
 
@@ -176,35 +187,56 @@ export default function VideoConceptMapperWidget({
 
   return (
     <div className="space-y-3">
-      {/* Continuous YouTube Player (no artificial end cutoff) */}
+      {/* Media Player: MP3 Audio Timeline OR Continuous YouTube Video */}
       <div className="space-y-1.5">
-        <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
-          <iframe
-            ref={iframeRef}
-            key={`${videoId}-${seekTarget ?? 'full'}`}
-            title={title}
-            src={embedUrl}
-            onLoad={handleIframeLoad}
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        </div>
+        {audioUrl ? (
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <audio
+              ref={audioElRef}
+              controls
+              src={audioUrl}
+              onTimeUpdate={(e) => handleMediaTime(e.currentTarget.currentTime)}
+              className="w-full"
+            />
+            {monologueScript && (
+              <p className="max-h-28 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2.5 text-xs leading-relaxed text-slate-700">
+                {monologueScript}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+            <iframe
+              ref={iframeRef}
+              key={`${videoId}-${seekTarget ?? 'full'}`}
+              title={title}
+              src={embedUrl}
+              onLoad={handleIframeLoad}
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
           <span>
             {hasDyads
               ? `Active Mapper · ${completedDyads.length} / ${dyads.length} links built${currentQueueList.length > 0 ? ` · ${currentQueueList.length} queued` : ''}`
-              : 'Full documentary unlocked · Click any node below to jump.'}
+              : audioUrl
+                ? 'Audio timeline active · Scrub freely or jump to any link.'
+                : 'Full documentary unlocked · Click any node below to jump.'}
           </span>
-          <a
-            href={watchUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
-          >
-            Open on YouTube <ExternalLink className="h-3 w-3" />
-          </a>
+          {watchUrl && (
+            <a
+              href={watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+            >
+              Open on YouTube <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
         </div>
       </div>
 

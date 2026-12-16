@@ -2331,7 +2331,9 @@ export default function LiteApp() {
                   <div className="mt-4">
                     <VideoConceptMapperWidget
                       videoId={currentActivity.videoId}
-                      title={currentActivity.title || 'Video Concept Map'}
+                      audioUrl={currentActivity.audioUrl || null}
+                      monologueScript={currentActivity.monologueScript || ''}
+                      title={currentActivity.title || 'Media Concept Map'}
                       dyads={currentActivity.dyads || []}
                       timelinePrompts={currentActivity.timelinePrompts || []}
                       conceptEdges={currentActivity.conceptEdges || []}
