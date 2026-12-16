@@ -36,12 +36,257 @@ export const GUELPH_FRANCHISE_DEMO = {
   "telemetryRecipients": [],
   "concepts": [
     {
+      "id": "ent-john-galt",
+      "nodeKind": "micro",
+      "entityType": "person",
+      "title": "John Galt",
+      "summary": "Scottish novelist and Canada Company superintendent who founded Guelph in 1827 with bold, artistic ambition.",
+      "activities": [
+        {
+          "id": "ent-john-galt-m1",
+          "conceptId": "ent-john-galt",
+          "phase": "meaningful",
+          "type": "info",
+          "title": "Meet John Galt",
+          "prompt": "Before stepping into muddy Upper Canada bush in 1827, John Galt was already a celebrated Scottish novelist with a storyteller's eye for drama. Acting as superintendent for a British land firm, he pictured a grand, European-style town rising out of the forest rather than a rough timber camp.",
+          "callouts": [
+            "Scottish novelist and town founder",
+            "Founded Guelph on April 23, 1827"
+          ]
+        },
+        {
+          "id": "ent-john-galt-a1",
+          "conceptId": "ent-john-galt",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Quick Check: John Galt",
+          "prompt": "What unusual background did John Galt bring to founding Guelph?",
+          "options": [
+            {
+              "id": "a",
+              "label": "He was a celebrated novelist who envisioned a grand, scenic town."
+            },
+            {
+              "id": "b",
+              "label": "He was a lifelong military engineer trained in frontier forts."
+            },
+            {
+              "id": "c",
+              "label": "He was a local fur trader born along the Speed River."
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Spot on! Galt's literary imagination shaped how he pictured Guelph before a single street was cleared.",
+            "b": "Not quite—Galt was a writer and company administrator, not a military fort engineer.",
+            "c": "Actually, Galt came from Scotland to oversee British settlement in Upper Canada."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ent-canada-company",
+      "nodeKind": "micro",
+      "entityType": "org",
+      "title": "The Canada Company",
+      "summary": "A British-backed land development firm that bought vast tracts of Upper Canada to sell to settlers.",
+      "activities": [
+        {
+          "id": "ent-canada-company-m1",
+          "conceptId": "ent-canada-company",
+          "phase": "meaningful",
+          "type": "info",
+          "title": "Meet the Canada Company",
+          "prompt": "Imagine a private British real estate venture buying over a million acres of forest in Upper Canada to turn wilderness into profitable towns and farms. The Canada Company hired agents like John Galt to survey roads, clear lots, and attract new settlers—while its London directors watched the budget closely.",
+          "callouts": [
+            "British-backed land development firm",
+            "Expected practical, profitable settlement plans"
+          ]
+        },
+        {
+          "id": "ent-canada-company-a1",
+          "conceptId": "ent-canada-company",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Quick Check: The Canada Company",
+          "prompt": "Why did the Canada Company send John Galt to Upper Canada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "To establish a royal naval shipyard on Lake Ontario."
+            },
+            {
+              "id": "b",
+              "label": "To survey land, build towns, and attract settlers for the company."
+            },
+            {
+              "id": "c",
+              "label": "To map Indigenous trade routes without building settlements."
+            }
+          ],
+          "correctOptionId": "b",
+          "feedbackByOptionId": {
+            "a": "No—the Canada Company was a land settlement business focused inland, not a naval operation.",
+            "b": "Exactly! The company needed thriving towns and farms to turn a profit on its Upper Canada land.",
+            "c": "Not quite—its whole mission was clearing lots and bringing in settlers."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ent-speed-river",
+      "nodeKind": "micro",
+      "entityType": "place",
+      "title": "The Speed River",
+      "summary": "The winding river that gave early Guelph water power, natural drainage, and a scenic edge for its street plan.",
+      "activities": [
+        {
+          "id": "ent-speed-river-m1",
+          "conceptId": "ent-speed-river",
+          "phase": "meaningful",
+          "type": "info",
+          "title": "Meet the Speed River",
+          "prompt": "Long before stone buildings stood in Guelph, the Speed River carved a clear path through thick cedar and hardwood forest. For early builders, that flowing current meant water to power sawmills and gristmills, plus a natural landmark to anchor a brand-new town.",
+          "callouts": [
+            "Anchored Guelph's 1827 founding site",
+            "Provided essential water power for early mills"
+          ]
+        },
+        {
+          "id": "ent-speed-river-a1",
+          "conceptId": "ent-speed-river",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Quick Check: The Speed River",
+          "prompt": "Why was the Speed River so important to Guelph's founding site?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It offered water power for mills and a natural anchor for the town."
+            },
+            {
+              "id": "b",
+              "label": "It froze year-round, making winter sledding easier."
+            },
+            {
+              "id": "c",
+              "label": "It was deep enough for transatlantic ocean ships."
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Right! Flowing water powered the mills that turned logs into lumber and grain into flour.",
+            "b": "Not at all—flowing water for mills and transport was the real draw.",
+            "c": "The Speed is a modest inland river, far too small for ocean vessels."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ent-st-georges-square",
+      "nodeKind": "micro",
+      "entityType": "place",
+      "title": "St. George's Square",
+      "summary": "The central civic hub of downtown Guelph where major streets converge like spokes on a wheel.",
+      "activities": [
+        {
+          "id": "ent-st-georges-square-m1",
+          "conceptId": "ent-st-georges-square",
+          "phase": "meaningful",
+          "type": "info",
+          "title": "Meet St. George's Square",
+          "prompt": "Stand in St. George's Square today and you can still feel the heart of John Galt's original vision: streets angle inward toward a lively open gathering space instead of passing in rigid, identical boxes. Designed as Guelph's civic stage, it linked the riverbanks to the town's public buildings and shops.",
+          "callouts": [
+            "Central focal point of downtown Guelph",
+            "Meeting place where radial streets converge"
+          ]
+        },
+        {
+          "id": "ent-st-georges-square-a1",
+          "conceptId": "ent-st-georges-square",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Quick Check: St. George's Square",
+          "prompt": "What role does St. George's Square play in Guelph's layout?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It sits at the far edge of town as an industrial railway yard."
+            },
+            {
+              "id": "b",
+              "label": "It serves as the central hub where Guelph's angled streets meet."
+            },
+            {
+              "id": "c",
+              "label": "It is a quiet side alley built decades after the town was gridded."
+            }
+          ],
+          "correctOptionId": "b",
+          "feedbackByOptionId": {
+            "a": "Not quite—it sits right at the historic heart of downtown Guelph.",
+            "b": "You got it! Everything in the downtown fan radiates outward from St. George's Square.",
+            "c": "Actually, it was planned from the very beginning as the town's centrepiece."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ent-radial-street-plan",
+      "nodeKind": "micro",
+      "entityType": "principle",
+      "title": "Radial Street Plan vs. Frontier Grid",
+      "summary": "An urban layout that fans streets outward from a central focal point rather than using a uniform checkerboard grid.",
+      "activities": [
+        {
+          "id": "ent-radial-street-plan-m1",
+          "conceptId": "ent-radial-street-plan",
+          "phase": "meaningful",
+          "type": "info",
+          "title": "Meet the Radial Street Plan",
+          "prompt": "Most pioneer towns in North America used a simple checkerboard grid because straight, square blocks were fast to survey and easy to sell. A radial plan takes the opposite approach, fanning avenues out from a central plaza like sunlight or a handheld fan to create dramatic views and a grand European feel.",
+          "callouts": [
+            "Checkerboard grids prioritized speed and uniform lots",
+            "Radial fans prioritized sightlines and a central gathering hub"
+          ]
+        },
+        {
+          "id": "ent-radial-street-plan-a1",
+          "conceptId": "ent-radial-street-plan",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Quick Check: Radial vs. Grid",
+          "prompt": "Why did frontier companies usually prefer a checkerboard grid over a radial fan?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Uniform square lots were simpler and cheaper to survey and sell."
+            },
+            {
+              "id": "b",
+              "label": "Checkerboard grids prevented horses from turning corners."
+            },
+            {
+              "id": "c",
+              "label": "Radial streets could only be built on mountaintops."
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Exactly! Practical, uniform grids saved surveying time and made every lot an easy rectangle to price.",
+            "b": "Not quite—horses handled angled corners fine; the real reason was cost and surveying simplicity.",
+            "c": "Radial plans work on flat or gently sloping ground too—they just take extra surveying care."
+          }
+        }
+      ]
+    },
+    {
       "id": "ep-wyndham-street",
+      "prerequisites": ["ent-john-galt","ent-canada-company","ent-speed-river","ent-st-georges-square","ent-radial-street-plan"],
       "title": "Wyndham Street: The Novelist's Unauthorized Fan Blueprint",
       "season": 1,
       "tier": 1,
-      "legendOrMysteryTag": "disputed",
-      "prerequisites": []
+      "legendOrMysteryTag": "disputed"
     },
     {
       "id": "ep-prohibition-tunnels-albion",
@@ -550,6 +795,206 @@ export const GUELPH_FRANCHISE_DEMO = {
     }
   ],
   "activities": [
+    {
+      "id": "ent-john-galt-m1",
+      "conceptId": "ent-john-galt",
+      "phase": "meaningful",
+      "type": "info",
+      "title": "Meet John Galt",
+      "prompt": "Before stepping into muddy Upper Canada bush in 1827, John Galt was already a celebrated Scottish novelist with a storyteller's eye for drama. Acting as superintendent for a British land firm, he pictured a grand, European-style town rising out of the forest rather than a rough timber camp.",
+      "callouts": [
+        "Scottish novelist and town founder",
+        "Founded Guelph on April 23, 1827"
+      ]
+    },
+    {
+      "id": "ent-john-galt-a1",
+      "conceptId": "ent-john-galt",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Quick Check: John Galt",
+      "prompt": "What unusual background did John Galt bring to founding Guelph?",
+      "options": [
+        {
+          "id": "a",
+          "label": "He was a celebrated novelist who envisioned a grand, scenic town."
+        },
+        {
+          "id": "b",
+          "label": "He was a lifelong military engineer trained in frontier forts."
+        },
+        {
+          "id": "c",
+          "label": "He was a local fur trader born along the Speed River."
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Spot on! Galt's literary imagination shaped how he pictured Guelph before a single street was cleared.",
+        "b": "Not quite—Galt was a writer and company administrator, not a military fort engineer.",
+        "c": "Actually, Galt came from Scotland to oversee British settlement in Upper Canada."
+      }
+    },
+    {
+      "id": "ent-canada-company-m1",
+      "conceptId": "ent-canada-company",
+      "phase": "meaningful",
+      "type": "info",
+      "title": "Meet the Canada Company",
+      "prompt": "Imagine a private British real estate venture buying over a million acres of forest in Upper Canada to turn wilderness into profitable towns and farms. The Canada Company hired agents like John Galt to survey roads, clear lots, and attract new settlers—while its London directors watched the budget closely.",
+      "callouts": [
+        "British-backed land development firm",
+        "Expected practical, profitable settlement plans"
+      ]
+    },
+    {
+      "id": "ent-canada-company-a1",
+      "conceptId": "ent-canada-company",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Quick Check: The Canada Company",
+      "prompt": "Why did the Canada Company send John Galt to Upper Canada?",
+      "options": [
+        {
+          "id": "a",
+          "label": "To establish a royal naval shipyard on Lake Ontario."
+        },
+        {
+          "id": "b",
+          "label": "To survey land, build towns, and attract settlers for the company."
+        },
+        {
+          "id": "c",
+          "label": "To map Indigenous trade routes without building settlements."
+        }
+      ],
+      "correctOptionId": "b",
+      "feedbackByOptionId": {
+        "a": "No—the Canada Company was a land settlement business focused inland, not a naval operation.",
+        "b": "Exactly! The company needed thriving towns and farms to turn a profit on its Upper Canada land.",
+        "c": "Not quite—its whole mission was clearing lots and bringing in settlers."
+      }
+    },
+    {
+      "id": "ent-speed-river-m1",
+      "conceptId": "ent-speed-river",
+      "phase": "meaningful",
+      "type": "info",
+      "title": "Meet the Speed River",
+      "prompt": "Long before stone buildings stood in Guelph, the Speed River carved a clear path through thick cedar and hardwood forest. For early builders, that flowing current meant water to power sawmills and gristmills, plus a natural landmark to anchor a brand-new town.",
+      "callouts": [
+        "Anchored Guelph's 1827 founding site",
+        "Provided essential water power for early mills"
+      ]
+    },
+    {
+      "id": "ent-speed-river-a1",
+      "conceptId": "ent-speed-river",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Quick Check: The Speed River",
+      "prompt": "Why was the Speed River so important to Guelph's founding site?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It offered water power for mills and a natural anchor for the town."
+        },
+        {
+          "id": "b",
+          "label": "It froze year-round, making winter sledding easier."
+        },
+        {
+          "id": "c",
+          "label": "It was deep enough for transatlantic ocean ships."
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Right! Flowing water powered the mills that turned logs into lumber and grain into flour.",
+        "b": "Not at all—flowing water for mills and transport was the real draw.",
+        "c": "The Speed is a modest inland river, far too small for ocean vessels."
+      }
+    },
+    {
+      "id": "ent-st-georges-square-m1",
+      "conceptId": "ent-st-georges-square",
+      "phase": "meaningful",
+      "type": "info",
+      "title": "Meet St. George's Square",
+      "prompt": "Stand in St. George's Square today and you can still feel the heart of John Galt's original vision: streets angle inward toward a lively open gathering space instead of passing in rigid, identical boxes. Designed as Guelph's civic stage, it linked the riverbanks to the town's public buildings and shops.",
+      "callouts": [
+        "Central focal point of downtown Guelph",
+        "Meeting place where radial streets converge"
+      ]
+    },
+    {
+      "id": "ent-st-georges-square-a1",
+      "conceptId": "ent-st-georges-square",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Quick Check: St. George's Square",
+      "prompt": "What role does St. George's Square play in Guelph's layout?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It sits at the far edge of town as an industrial railway yard."
+        },
+        {
+          "id": "b",
+          "label": "It serves as the central hub where Guelph's angled streets meet."
+        },
+        {
+          "id": "c",
+          "label": "It is a quiet side alley built decades after the town was gridded."
+        }
+      ],
+      "correctOptionId": "b",
+      "feedbackByOptionId": {
+        "a": "Not quite—it sits right at the historic heart of downtown Guelph.",
+        "b": "You got it! Everything in the downtown fan radiates outward from St. George's Square.",
+        "c": "Actually, it was planned from the very beginning as the town's centrepiece."
+      }
+    },
+    {
+      "id": "ent-radial-street-plan-m1",
+      "conceptId": "ent-radial-street-plan",
+      "phase": "meaningful",
+      "type": "info",
+      "title": "Meet the Radial Street Plan",
+      "prompt": "Most pioneer towns in North America used a simple checkerboard grid because straight, square blocks were fast to survey and easy to sell. A radial plan takes the opposite approach, fanning avenues out from a central plaza like sunlight or a handheld fan to create dramatic views and a grand European feel.",
+      "callouts": [
+        "Checkerboard grids prioritized speed and uniform lots",
+        "Radial fans prioritized sightlines and a central gathering hub"
+      ]
+    },
+    {
+      "id": "ent-radial-street-plan-a1",
+      "conceptId": "ent-radial-street-plan",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Quick Check: Radial vs. Grid",
+      "prompt": "Why did frontier companies usually prefer a checkerboard grid over a radial fan?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Uniform square lots were simpler and cheaper to survey and sell."
+        },
+        {
+          "id": "b",
+          "label": "Checkerboard grids prevented horses from turning corners."
+        },
+        {
+          "id": "c",
+          "label": "Radial streets could only be built on mountaintops."
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Exactly! Practical, uniform grids saved surveying time and made every lot an easy rectangle to price.",
+        "b": "Not quite—horses handled angled corners fine; the real reason was cost and surveying simplicity.",
+        "c": "Radial plans work on flat or gently sloping ground too—they just take extra surveying care."
+      }
+    },
     {
       "id": "ep-wyndham-street-m2",
       "conceptId": "ep-wyndham-street",
