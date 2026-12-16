@@ -57,6 +57,22 @@ import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx'
 import MissionMapSheet from './components/MissionMapSheet.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
 import { buildProgressGraph, upgradeDifficulty } from './utils/progressGraph.js';
+import { playSoundFx, isSfxMuted, setSfxMuted } from './utils/soundFx.js';
+
+const MODE_ACCENTS = {
+  meaningful: { bar: 'bg-amber-500', badge: 'bg-amber-50 text-amber-900 border-amber-200' },
+  motivational: { bar: 'bg-rose-500', badge: 'bg-rose-50 text-rose-900 border-rose-200' },
+  multisensory: { bar: 'bg-sky-500', badge: 'bg-sky-50 text-sky-900 border-sky-200' },
+  active: { bar: 'bg-teal-600', badge: 'bg-teal-50 text-teal-900 border-teal-200' },
+  applied: { bar: 'bg-violet-500', badge: 'bg-violet-50 text-violet-900 border-violet-200' },
+  peer: { bar: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+};
+
+const DIFF_BADGE = {
+  easy: { glyph: '●', label: 'Easy', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  medium: { glyph: '◆', label: 'Medium', cls: 'bg-teal-50 text-teal-800 border-teal-200' },
+  hard: { glyph: '★', label: 'Hard', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
+};
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -162,6 +178,10 @@ export default function LiteApp() {
   const [pendingScaffold, setPendingScaffold] = useState({}); // { [actId]: { pickedOptionId, result } }
   const [widgetStatus, setWidgetStatus] = useState({}); // { [actId]: boolean }
   const [completedDifficulties, setCompletedDifficulties] = useState({}); // { [actId]: 'easy' | 'medium' | 'hard' }
+  const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
+  const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
+  const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
+  const toastTimerRef = useRef(null);
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
   const [correctStreak, setCorrectStreak] = useState(0);
@@ -811,8 +831,23 @@ export default function LiteApp() {
     return true;
   };
 
+  const triggerAdaptiveShift = ({ text, tone = 'info', cue = 'unlock', targetDock = null }) => {
+    setAdaptiveToast({ text, tone });
+    if (targetDock) setPulsingDock(targetDock);
+    playSoundFx(cue);
+    if (autoRead && text) {
+      speakPlainText(text);
+    }
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setAdaptiveToast(null);
+      setPulsingDock(null);
+    }, 3500);
+  };
+
   const recordAdaptiveOutcome = (isCorrect, activity) => {
     if (isCorrect) {
+      playSoundFx('correct');
       const nextStreak = correctStreak + 1;
       const promoteAt =
         difficulty === 'easy'
@@ -820,19 +855,26 @@ export default function LiteApp() {
           : activity?.transitionRules?.promoteFromMediumToHard || 2;
       if (difficulty !== 'hard' && nextStreak >= promoteAt) {
         const nextDiff = difficulty === 'easy' ? 'medium' : 'hard';
+        const shape = nextDiff === 'hard' ? '★' : '◆';
         setDifficulty(nextDiff);
         setCorrectStreak(0);
-        setAffectTip(`Nice streak! Stepping you up to ${nextDiff} difficulty.`);
+        const msg = `${shape} Moved up to ${nextDiff} ${nextDiff === 'hard' ? 'capstone' : 'core challenge'}!`;
+        setAffectTip(msg);
+        triggerAdaptiveShift({ text: msg, tone: 'up', cue: 'shift_up', targetDock: 'difficulty' });
         recordEvent('difficulty_auto_promoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       } else {
         setCorrectStreak(nextStreak);
       }
     } else {
+      playSoundFx('retry');
       setCorrectStreak(0);
       if (difficulty !== 'easy') {
         const nextDiff = difficulty === 'hard' ? 'medium' : 'easy';
+        const shape = nextDiff === 'easy' ? '●' : '◆';
         setDifficulty(nextDiff);
-        setAffectTip(`No worries — shifting to ${nextDiff} so we build solid footing first.`);
+        const msg = `${shape} Shifted to ${nextDiff} warm-up — building solid footing first.`;
+        setAffectTip(msg);
+        triggerAdaptiveShift({ text: msg, tone: 'down', cue: 'shift_down', targetDock: 'difficulty' });
         recordEvent('difficulty_auto_demoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       }
     }
@@ -1138,6 +1180,8 @@ export default function LiteApp() {
                 aria-pressed={active}
                 onClick={() => setMobileDrawer(active ? null : item.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition ${
+                  pulsingDock === item.id ? 'ring-2 ring-amber-400 animate-pulse ' : ''
+                }${
                   item.highlight
                     ? active
                       ? 'bg-teal-700 text-white shadow-sm'
@@ -1826,41 +1870,83 @@ export default function LiteApp() {
 
             {/* CENTER STAGE (shown FIRST on mobile so question stays in frame!) */}
             <section className="order-1 min-w-0 space-y-4 lg:order-2">
-              {/* Progress Bar (deduplicated: trailer lives in view==='trailer', coldOpen hidden when narrationText exists) */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopSpeech();
-                        setMobileDrawer(null);
-                        setView(activePackage ? 'hero' : 'entry');
-                      }}
-                      aria-label="Go to Home"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
-                    >
-                      <Home className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Home</span>
-                    </button>
-                    <span className="truncate font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+              {/* Progress Bar + Color-Coded Mode Accent + Shape Difficulty Pill */}
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div className={`h-1.5 w-full ${(MODE_ACCENTS[currentActivity.phase] || MODE_ACCENTS.active).bar}`} />
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          stopSpeech();
+                          setMobileDrawer(null);
+                          setView(activePackage ? 'hero' : 'entry');
+                        }}
+                        aria-label="Go to Home"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        <Home className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">Home</span>
+                      </button>
+                      <span className="truncate font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={!sfxMutedState}
+                        aria-label={sfxMutedState ? 'Unmute sound effects' : 'Mute sound effects'}
+                        title={sfxMutedState ? 'Sound FX: Off' : 'Sound FX: On'}
+                        onClick={() => {
+                          const next = !sfxMutedState;
+                          setSfxMutedState(next);
+                          setSfxMuted(next);
+                          if (!next) playSoundFx('unlock');
+                        }}
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition ${
+                          sfxMutedState
+                            ? 'border-slate-200 bg-slate-50 text-slate-400'
+                            : 'border-teal-200 bg-teal-50 text-teal-800'
+                        }`}
+                      >
+                        {sfxMutedState ? 'SFX Off' : 'SFX On'}
+                      </button>
+                      <span>Step {stepIndex + 1} / {totalSteps}</span>
+                    </div>
                   </div>
-                  <span className="shrink-0">Step {stepIndex + 1} / {totalSteps}</span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-label="Lesson progress"
-                  aria-valuenow={progressPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100"
-                >
-                  <div className="h-full rounded-full bg-teal-600 transition-all duration-300" style={{ width: `${progressPct}%` }} />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-800">
-                    {t(`phase.${currentActivity.phase}`, locale)}
-                  </span>
+                  <div
+                    role="progressbar"
+                    aria-label="Lesson progress"
+                    aria-valuenow={progressPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                  >
+                    <div className="h-full rounded-full bg-teal-600 transition-all duration-300" style={{ width: `${progressPct}%` }} />
+                  </div>
+                  {adaptiveToast && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className={`mt-2.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                        adaptiveToast.tone === 'up'
+                          ? 'border-amber-300 bg-amber-50 text-amber-950'
+                          : adaptiveToast.tone === 'down'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                            : 'border-teal-200 bg-teal-50 text-teal-900'
+                      }`}
+                    >
+                      {adaptiveToast.text}
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${(MODE_ACCENTS[currentActivity.phase] || MODE_ACCENTS.active).badge}`}>
+                      {t(`phase.${currentActivity.phase}`, locale)}
+                    </span>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${(DIFF_BADGE[difficulty] || DIFF_BADGE.medium).cls}`}>
+                      <span aria-hidden="true">{(DIFF_BADGE[difficulty] || DIFF_BADGE.medium).glyph}</span>
+                      {(DIFF_BADGE[difficulty] || DIFF_BADGE.medium).label}
+                    </span>
                   {sleepResume && (
                     <button
                       type="button"
@@ -1889,6 +1975,7 @@ export default function LiteApp() {
                       &ldquo;{currentEpisode.coldOpen}&rdquo;
                     </p>
                   )}
+                </div>
               </div>
 
               {/* Active Card */}
