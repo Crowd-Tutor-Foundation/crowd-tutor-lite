@@ -2102,6 +2102,7 @@ export default function LiteApp() {
                   />
                 </div>
                 {!currentActivity.narrationText &&
+                  !currentActivity.etymology &&
                   currentEpisode?.coldOpen &&
                   stepIndex === activePackage.activities.findIndex((a) => a.conceptId === currentEpisode.id) && (
                     <p className="mt-3 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm italic leading-relaxed text-amber-100">
