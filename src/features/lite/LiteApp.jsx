@@ -178,6 +178,15 @@ export default function LiteApp() {
   const [pendingScaffold, setPendingScaffold] = useState({}); // { [actId]: { pickedOptionId, result } }
   const [widgetStatus, setWidgetStatus] = useState({}); // { [actId]: boolean }
   const [completedDifficulties, setCompletedDifficulties] = useState({}); // { [actId]: 'easy' | 'medium' | 'hard' }
+  const [masteredConceptIds, setMasteredConceptIds] = useState(() => {
+    try {
+      const raw = globalThis.localStorage?.getItem('ct_lite_mastered_v1');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [prereqReturnConceptId, setPrereqReturnConceptId] = useState(null);
   const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
   const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
   const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
@@ -657,6 +666,31 @@ export default function LiteApp() {
   const handleAnswerChange = (id, val) => setResponses((prev) => ({ ...prev, [id]: val }));
 
   const jumpToConcept = (conceptId) => {
+    const concepts = activePackage?.concepts || [];
+    const target = concepts.find((c) => c.id === conceptId);
+    const prereqs = Array.isArray(target?.prerequisites) ? target.prerequisites : [];
+    const unmet = prereqs.find((pid) => {
+      const exists = concepts.some((c) => c.id === pid);
+      return exists && !masteredConceptIds.includes(pid);
+    });
+
+    if (unmet && unmet !== conceptId) {
+      const unmetObj = concepts.find((c) => c.id === unmet);
+      const unmetIdx = activePackage?.activities?.findIndex((a) => a.conceptId === unmet);
+      if (unmetIdx >= 0) {
+        setPrereqReturnConceptId(conceptId);
+        setStepIndex(unmetIdx);
+        triggerAdaptiveShift({
+          text: `Quick prerequisite first: ${unmetObj?.title || unmet} — then we'll jump right back!`,
+          tone: 'info',
+          cue: 'unlock',
+          targetDock: 'map',
+        });
+        recordEvent('prereq_redirect', { targetConceptId: conceptId, prereqId: unmet });
+        return;
+      }
+    }
+
     const idx = activePackage?.activities?.findIndex((a) => a.conceptId === conceptId);
     if (idx >= 0) {
       setStepIndex(idx);
@@ -898,6 +932,35 @@ export default function LiteApp() {
       conceptId: currentActivity.conceptId,
       phase: currentActivity.phase,
     });
+
+    // Persist mastered concept IDs locally so prerequisite `micro` nodes carry across missions
+    const curConceptActs = (activePackage?.activities || []).filter((a) => a.conceptId === currentActivity.conceptId);
+    const curConceptDone = curConceptActs.length > 0 && curConceptActs.every((a) => a.id === currentActivity.id || isActivitySatisfied(a));
+    if (curConceptDone && currentActivity.conceptId && !masteredConceptIds.includes(currentActivity.conceptId)) {
+      const nextMastered = [...masteredConceptIds, currentActivity.conceptId];
+      setMasteredConceptIds(nextMastered);
+      try {
+        globalThis.localStorage?.setItem('ct_lite_mastered_v1', JSON.stringify(nextMastered));
+      } catch {
+        // ignore storage errors
+      }
+      if (prereqReturnConceptId) {
+        const retIdx = (activePackage?.activities || []).findIndex((a) => a.conceptId === prereqReturnConceptId);
+        const retTitle = (activePackage?.concepts || []).find((c) => c.id === prereqReturnConceptId)?.title || 'your lesson';
+        setPrereqReturnConceptId(null);
+        if (retIdx >= 0) {
+          setStepIndex(retIdx);
+          triggerAdaptiveShift({
+            text: `Prerequisite complete! Returning you to ${retTitle}.`,
+            tone: 'up',
+            cue: 'unlock',
+            targetDock: 'map',
+          });
+          return;
+        }
+      }
+    }
+
     if (stepIndex + 1 < totalSteps) {
       setStepIndex((i) => i + 1);
       setAffectTip('');
@@ -1146,26 +1209,16 @@ export default function LiteApp() {
           className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
         />
       )}
-      {/* Mobile right-edge sources tab only (Concepts/Mode/Difficulty/Emotions live in bottom dock!) */}
-      {view === 'runner' && !mobileDrawer && (
-        <button
-          type="button"
-          onClick={() => setMobileDrawer('right')}
-          aria-label="Open sources panel"
-          className="fixed right-0 top-1/2 z-30 -translate-y-1/2 rounded-l-xl border border-r-0 border-amber-200 bg-white/95 px-1.5 py-3 text-amber-800 shadow-md backdrop-blur lg:hidden"
-        >
-          <BookOpen className="h-4 w-4" />
-        </button>
-      )}
+      {/* Mobile right-edge sources tab removed — Sources & Glossary now live in Guide! */}
 
-      {/* Mobile fixed 5-button bottom navigation dock (Concepts | Mode | Map | Difficulty | Emotions) */}
+      {/* Mobile fixed 5-button bottom navigation dock (Guide | Mode | Map | Difficulty | Emotions) */}
       {view === 'runner' && activePackage && currentActivity && (
         <nav
           aria-label="Quick mission controls"
           className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
         >
           {[
-            { id: 'concepts', label: 'Concepts', icon: Layers },
+            { id: 'guide', label: 'Guide', icon: BookOpen },
             { id: 'mode', label: 'Mode', icon: List },
             { id: 'map', label: 'Map', icon: Compass, highlight: true },
             { id: 'difficulty', label: 'Difficulty', icon: Zap },
@@ -1222,7 +1275,7 @@ export default function LiteApp() {
       {view === 'runner' &&
         activePackage &&
         currentActivity &&
-        ['concepts', 'mode', 'difficulty', 'emotions'].includes(mobileDrawer) && (
+        ['guide', 'mode', 'difficulty', 'emotions'].includes(mobileDrawer) && (
           <div
             role="dialog"
             aria-modal="true"
@@ -1231,7 +1284,7 @@ export default function LiteApp() {
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                {mobileDrawer === 'concepts' && t('nav.episodes', locale)}
+                {mobileDrawer === 'guide' && 'Glossary & Sources'}
                 {mobileDrawer === 'mode' && t('nav.mode', locale)}
                 {mobileDrawer === 'difficulty' && t('nav.difficulty', locale)}
                 {mobileDrawer === 'emotions' && t('affect.title', locale)}
@@ -1245,28 +1298,55 @@ export default function LiteApp() {
               </button>
             </div>
 
-            {mobileDrawer === 'concepts' && (
-              <div className="space-y-1.5">
-                {(activePackage.concepts || []).map((c) => {
-                  const isActive = c.id === currentActivity.conceptId;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        jumpToConcept(c.id);
-                        setMobileDrawer(null);
-                      }}
-                      className={`w-full rounded-xl border px-3 py-2.5 text-left text-xs transition ${
-                        isActive
-                          ? 'border-teal-600 bg-teal-50 font-semibold text-teal-950'
-                          : 'border-slate-100 bg-slate-50 text-slate-700'
-                      }`}
-                    >
-                      {c.title}
-                    </button>
-                  );
-                })}
+            {mobileDrawer === 'guide' && (
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Unlocked Concepts &amp; Glossary
+                  </p>
+                  {(activePackage.concepts || [])
+                    .filter((c) => {
+                      const isCurrent = c.id === currentActivity.conceptId;
+                      const isMastered = masteredConceptIds.includes(c.id);
+                      const prereqsOk = !(c.prerequisites || []).some(
+                        (pid) => (activePackage.concepts || []).some((x) => x.id === pid) && !masteredConceptIds.includes(pid)
+                      );
+                      return isCurrent || isMastered || prereqsOk;
+                    })
+                    .map((c) => (
+                      <div key={c.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-900">{c.title}</span>
+                          {c.nodeKind === 'micro' && (
+                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[9px] font-bold uppercase text-teal-800">
+                              Intro
+                            </span>
+                          )}
+                        </div>
+                        {c.summary && <p className="text-[11px] leading-relaxed text-slate-600">{c.summary}</p>}
+                      </div>
+                    ))}
+                </div>
+
+                {(currentEpisode?.sources || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Sources &amp; Citations
+                    </p>
+                    {(currentEpisode.sources || []).map((s, i) => (
+                      <a
+                        key={i}
+                        href={s.uri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-1.5 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] text-slate-700 hover:bg-slate-100"
+                      >
+                        <span className="truncate">{s.title}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 text-slate-400" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
