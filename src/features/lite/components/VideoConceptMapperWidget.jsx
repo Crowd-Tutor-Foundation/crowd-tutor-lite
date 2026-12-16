@@ -1,53 +1,177 @@
-import { useState } from 'react';
-import { ExternalLink, GitBranch, Play, CheckCircle2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ExternalLink,
+  GitBranch,
+  Play,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  RotateCcw,
+} from 'lucide-react';
+import { playSoundFx } from '../utils/soundFx.js';
+
+const GRACE_SECONDS = 5;
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 /**
- * VideoConceptMapperWidget — Interactive Video Concept Map for Crowd Tutor Lite.
- * Zero Firebase / Three.js dependencies.
+ * Active Video Concept Mapper (`video_concept_map`) for Crowd Tutor Lite.
  *
- * Replaces the artificial "featured chapter lock" with:
- *   - Full continuous video playback (no forced `end=` cutoff)
- *   - Visual linked concept-node map (timeline spine -> connected nodes)
- *   - Clicking any concept node seeks the YouTube player straight to its verified timestamp
- *   - Shows exact creator-verified chapter / transcript relationship
+ * Replaces passive jump buttons with continuous active learning:
+ *   - Syncs to YouTube playback via `enablejsapi=1` `postMessage` (`infoDelivery.currentTime`).
+ *   - Always presents ONE active relational dyad beneath the video:
+ *       [ Left Option ]  <-- drag/swipe/tap [ Center Concept + Relation ] -->  [ Right Option ]
+ *   - Soft grace window (`endSeconds + 5s`): missed dyads quietly join an end-of-video
+ *     Review Queue without pausing playback or penalizing the learner.
+ *   - Correctly answered dyads snap into a live growing Concept Map strip below!
  */
 export default function VideoConceptMapperWidget({
   videoId,
   title = 'Video Concept Map',
+  dyads = [],
   timelinePrompts = [],
   conceptEdges = [],
   onSeek,
+  onComplete,
   initialStartSeconds = null,
 }) {
-  const [activeSeconds, setActiveSeconds] = useState(
+  const iframeRef = useRef(null);
+  const dragStartXRef = useRef(null);
+
+  const [seekTarget, setSeekTarget] = useState(
     typeof initialStartSeconds === 'number' ? initialStartSeconds : null
   );
-  const [visitedIndices, setVisitedIndices] = useState({});
-  const [selectedIdx, setSelectedIdx] = useState(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [results, setResults] = useState({}); // { [dyadId]: { ok: boolean, side: 'left'|'right', feedback: string } }
+  const [queuedIds, setQueuedIds] = useState([]);
+  const [reviewingQueue, setReviewingQueue] = useState(false);
+
+  const hasDyads = Array.isArray(dyads) && dyads.length > 0;
+  const stateRef = useRef({ activeIdx, results, reviewingQueue, dyads, hasDyads });
+  useEffect(() => {
+    stateRef.current = { activeIdx, results, reviewingQueue, dyads, hasDyads };
+  }, [activeIdx, results, reviewingQueue, dyads, hasDyads]);
+
+  // Listen to YouTube iframe postMessage time updates (`infoDelivery.currentTime`)
+  // and quietly queue unanswered dyads once their window + grace period passes.
+  useEffect(() => {
+    if (!videoId || typeof window === 'undefined') return undefined;
+    const onMsg = (event) => {
+      if (!event.origin || !event.origin.includes('youtube')) return;
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        const ct = data?.info?.currentTime;
+        if (typeof ct !== 'number' || !Number.isFinite(ct)) return;
+        const st = stateRef.current;
+        if (!st.hasDyads || st.reviewingQueue) return;
+        const cur = st.dyads[st.activeIdx];
+        if (!cur) return;
+        const alreadyDone = Boolean(st.results[cur.id]?.ok);
+        if (typeof cur.endSeconds === 'number' && !alreadyDone && ct > cur.endSeconds + GRACE_SECONDS) {
+          setQueuedIds((prev) => (prev.includes(cur.id) ? prev : [...prev, cur.id]));
+          if (st.activeIdx + 1 < st.dyads.length) {
+            setActiveIdx((i) => Math.min(i + 1, st.dyads.length - 1));
+          }
+        }
+      } catch {
+        // ignore non-JSON messages
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [videoId]);
+
+  // Ask YouTube iframe to send periodic listening updates once loaded
+  const handleIframeLoad = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+    } catch {
+      // ignore cross-origin restrictions
+    }
+  };
 
   if (!videoId) return null;
 
-  const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
-  if (typeof activeSeconds === 'number') {
-    params.set('start', String(activeSeconds));
+  const params = new URLSearchParams({ rel: '0', modestbranding: '1', enablejsapi: '1' });
+  if (typeof seekTarget === 'number') {
+    params.set('start', String(seekTarget));
     params.set('autoplay', '1');
   }
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
   const watchUrl = `https://www.youtube.com/watch?v=${videoId}${
-    typeof activeSeconds === 'number' ? `&t=${activeSeconds}s` : ''
+    typeof seekTarget === 'number' ? `&t=${seekTarget}s` : ''
   }`;
 
-  const handleSelectNode = (tp, idx) => {
-    setSelectedIdx(idx);
-    setVisitedIndices((prev) => ({ ...prev, [idx]: true }));
-    if (typeof tp.seconds === 'number') {
-      setActiveSeconds(tp.seconds);
-    }
-    onSeek?.({ index: idx, label: tp.label, seconds: tp.seconds, concept: tp.concept });
+  const jumpToTimestamp = (seconds, label, concept) => {
+    if (typeof seconds === 'number') setSeekTarget(seconds);
+    onSeek?.({ label: label || formatTime(seconds), seconds, concept });
   };
 
-  const selectedNode = selectedIdx !== null ? timelinePrompts[selectedIdx] : null;
-  const visitedCount = Object.keys(visitedIndices).length;
+  // Determine which dyad is currently on stage
+  const currentQueueList = queuedIds
+    .map((id) => dyads.find((d) => d.id === id))
+    .filter((d) => d && !results[d.id]?.ok);
+
+  const activeDyad = hasDyads
+    ? reviewingQueue
+      ? currentQueueList[0] || null
+      : dyads[activeIdx] || null
+    : null;
+
+  const completedDyads = hasDyads ? dyads.filter((d) => results[d.id]?.ok) : [];
+  const allCompleted = hasDyads && completedDyads.length === dyads.length;
+
+  const submitSide = (side) => {
+    if (!activeDyad) return;
+    const isOk = side === activeDyad.correctSide;
+    const fb =
+      activeDyad.feedback ||
+      (isOk
+        ? `Locked in: ${activeDyad.center} ${activeDyad.relationLabel || 'connects to'} ${side === 'left' ? activeDyad.left : activeDyad.right}.`
+        : 'Not quite — try the other connection!');
+    setResults((prev) => ({ ...prev, [activeDyad.id]: { ok: isOk, side, feedback: fb } }));
+    setDragOffset(0);
+
+    if (isOk) {
+      const nextCompletedCount = completedDyads.length + (results[activeDyad.id]?.ok ? 0 : 1);
+      playSoundFx(nextCompletedCount === dyads.length ? 'shift_up' : 'correct');
+      setQueuedIds((prev) => prev.filter((id) => id !== activeDyad.id));
+      if (nextCompletedCount === dyads.length) {
+        onComplete?.({ completedCount: nextCompletedCount, total: dyads.length });
+      } else if (!reviewingQueue && activeIdx + 1 < dyads.length) {
+        setTimeout(() => setActiveIdx((i) => Math.min(i + 1, dyads.length - 1)), 650);
+      }
+    } else {
+      playSoundFx('retry');
+    }
+  };
+
+  const handlePointerDown = (e) => {
+    dragStartXRef.current = e.clientX;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const handlePointerMove = (e) => {
+    if (dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    setDragOffset(Math.max(-96, Math.min(96, dx)));
+  };
+  const handlePointerUp = () => {
+    if (dragStartXRef.current === null) return;
+    const dx = dragOffset;
+    dragStartXRef.current = null;
+    setDragOffset(0);
+    if (dx <= -44) submitSide('left');
+    else if (dx >= 44) submitSide('right');
+  };
+
+  const lastResult = activeDyad ? results[activeDyad.id] : null;
 
   return (
     <div className="space-y-3">
@@ -55,9 +179,11 @@ export default function VideoConceptMapperWidget({
       <div className="space-y-1.5">
         <div className="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
           <iframe
-            key={`${videoId}-${activeSeconds ?? 'full'}`}
+            ref={iframeRef}
+            key={`${videoId}-${seekTarget ?? 'full'}`}
             title={title}
             src={embedUrl}
+            onLoad={handleIframeLoad}
             referrerPolicy="strict-origin-when-cross-origin"
             className="h-full w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -66,9 +192,9 @@ export default function VideoConceptMapperWidget({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
           <span>
-            {typeof activeSeconds === 'number'
-              ? `Playing from ${Math.floor(activeSeconds / 60)}:${String(activeSeconds % 60).padStart(2, '0')} · Watch freely or jump to any node below.`
-              : 'Full documentary unlocked · Click any concept node on the map to jump directly to it.'}
+            {hasDyads
+              ? `Active Mapper · ${completedDyads.length} / ${dyads.length} links built${currentQueueList.length > 0 ? ` · ${currentQueueList.length} queued` : ''}`
+              : 'Full documentary unlocked · Click any node below to jump.'}
           </span>
           <a
             href={watchUrl}
@@ -81,77 +207,178 @@ export default function VideoConceptMapperWidget({
         </div>
       </div>
 
-      {/* Visual Concept-Map Spine */}
-      {timelinePrompts.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-              <GitBranch className="h-3.5 w-3.5 text-teal-700" />
-              Interactive Video Concept Map
+      {/* ACTIVE DYAD SWIPE CARD */}
+      {hasDyads && !allCompleted && activeDyad && (
+        <div
+          className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 space-y-2.5"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') submitSide('left');
+            else if (e.key === 'ArrowRight') submitSide('right');
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wide text-sky-900">
+              {reviewingQueue ? (
+                <>
+                  <RotateCcw className="h-3 w-3" /> Review Queue ({currentQueueList.length} left)
+                </>
+              ) : (
+                <>
+                  <GitBranch className="h-3.5 w-3.5" /> Link {activeIdx + 1} / {dyads.length}
+                </>
+              )}
             </span>
-            <span className="text-[11px] font-semibold text-teal-800">
-              {visitedCount} / {timelinePrompts.length} explored
-            </span>
+            {typeof activeDyad.startSeconds === 'number' && (
+              <button
+                type="button"
+                onClick={() => jumpToTimestamp(activeDyad.startSeconds, formatTime(activeDyad.startSeconds), activeDyad.center)}
+                className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-bold text-white hover:bg-slate-800"
+              >
+                <Play className="h-2.5 w-2.5" />
+                {formatTime(activeDyad.startSeconds)}
+                {typeof activeDyad.endSeconds === 'number' ? `–${formatTime(activeDyad.endSeconds)}` : ''}
+              </button>
+            )}
           </div>
 
-          <div className="overflow-x-auto pb-1">
-            <div className="flex items-stretch gap-2 min-w-max">
-              {timelinePrompts.map((tp, idx) => {
-                const isSelected = selectedIdx === idx;
-                const isVisited = Boolean(visitedIndices[idx]);
-                const edge = conceptEdges.find((e) => e.fromIndex === idx);
-                return (
-                  <div key={`${tp.label}-${idx}`} className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectNode(tp, idx)}
-                      className={`group flex w-44 flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition ${
-                        isSelected
-                          ? 'border-teal-600 bg-teal-50 ring-2 ring-teal-200'
-                          : isVisited
-                            ? 'border-emerald-300 bg-emerald-50/70'
-                            : 'border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40'
-                      }`}
-                    >
-                      <div className="flex w-full items-center justify-between gap-1">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          <Play className="h-2.5 w-2.5" />
-                          {tp.label}
-                        </span>
-                        {isVisited && (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        )}
-                      </div>
-                      <span className="text-xs font-bold leading-snug text-slate-900">
-                        {tp.concept || tp.label}
-                      </span>
-                      <span className="line-clamp-2 text-[10px] leading-snug text-slate-600">
-                        {tp.prompt}
-                      </span>
-                    </button>
+          <p className="text-center text-xs font-medium text-slate-700">
+            Drag or swipe the center card toward the best match:
+          </p>
 
-                    {idx < timelinePrompts.length - 1 && (
-                      <div className="flex flex-col items-center justify-center px-0.5 text-slate-400">
-                        <span className="text-[9px] font-semibold uppercase tracking-tight text-slate-500 whitespace-nowrap">
-                          {edge?.label || 'leads to'}
-                        </span>
-                        <span className="text-base leading-none">→</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* Left <- [ Draggable Center Chip ] -> Right */}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <button
+              type="button"
+              onClick={() => submitSide('left')}
+              className="flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-center text-[11px] font-semibold leading-snug text-slate-800 shadow-sm transition hover:border-teal-500 hover:bg-teal-50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-teal-700" />
+              <span>{activeDyad.left}</span>
+            </button>
 
-          {selectedNode && (
-            <div className="rounded-lg border border-teal-200 bg-white p-2.5 text-xs text-slate-800">
-              <span className="font-bold text-teal-800">
-                {selectedNode.concept || selectedNode.label} ({selectedNode.label}):{' '}
+            <div
+              role="presentation"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              style={{ transform: `translateX(${dragOffset}px)`, touchAction: 'none' }}
+              className="flex max-w-[140px] cursor-grab select-none flex-col items-center justify-center rounded-xl border-2 border-teal-600 bg-teal-700 px-2.5 py-2 text-center text-white shadow-md active:cursor-grabbing"
+            >
+              <span className="text-[11px] font-bold leading-tight">{activeDyad.center}</span>
+              <span className="mt-1 rounded-full bg-teal-900/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-teal-100">
+                {activeDyad.relationLabel || 'relates to'}
               </span>
-              {selectedNode.prompt}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => submitSide('right')}
+              className="flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-center text-[11px] font-semibold leading-snug text-slate-800 shadow-sm transition hover:border-teal-500 hover:bg-teal-50"
+            >
+              <ArrowRight className="h-3.5 w-3.5 text-teal-700" />
+              <span>{activeDyad.right}</span>
+            </button>
+          </div>
+
+          {lastResult && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`rounded-lg border p-2.5 text-xs ${
+                lastResult.ok
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                  : 'border-amber-300 bg-amber-50 text-amber-950'
+              }`}
+            >
+              {lastResult.ok ? '✓ ' : ''}{lastResult.feedback}
             </div>
           )}
+
+          {/* Queue & manual advance controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+            {currentQueueList.length > 0 && !reviewingQueue ? (
+              <button
+                type="button"
+                onClick={() => setReviewingQueue(true)}
+                className="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline"
+              >
+                <Clock className="h-3 w-3" /> Review {currentQueueList.length} queued
+              </button>
+            ) : (
+              <span />
+            )}
+            {!reviewingQueue && activeIdx + 1 < dyads.length && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!results[activeDyad.id]?.ok) {
+                    setQueuedIds((prev) => (prev.includes(activeDyad.id) ? prev : [...prev, activeDyad.id]));
+                  }
+                  setActiveIdx((i) => i + 1);
+                }}
+                className="font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+              >
+                Skip to next →
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Completion Banner */}
+      {hasDyads && allCompleted && (
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-semibold text-emerald-950">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span>Concept map complete! All {dyads.length} video links assembled below.</span>
+        </div>
+      )}
+
+      {/* Live Growing Concept Map Strip */}
+      {completedDyads.length > 0 && (
+        <div className="rounded-xl border border-emerald-200 bg-white p-3 space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+            Your Concept Map ({completedDyads.length} / {dyads.length})
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {completedDyads.map((d) => {
+              const target = d.correctSide === 'left' ? d.left : d.right;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => jumpToTimestamp(d.startSeconds, formatTime(d.startSeconds), d.center)}
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-100"
+                >
+                  <span>{d.center}</span>
+                  <span className="text-emerald-600">—{d.relationLabel || '→'}→</span>
+                  <span>{target}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Optional compact chapter chips below when no dyads exist (legacy fallback) */}
+      {!hasDyads && timelinePrompts.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {timelinePrompts.map((tp, idx) => {
+            const edge = conceptEdges.find((e) => e.fromIndex === idx);
+            return (
+              <button
+                key={`${tp.label}-${idx}`}
+                type="button"
+                onClick={() => jumpToTimestamp(tp.seconds, tp.label, tp.concept)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-teal-400 hover:bg-teal-50"
+              >
+                <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[9px] text-white">{tp.label}</span>
+                <span>{tp.concept || tp.label}</span>
+                {edge?.label && <span className="text-[10px] text-slate-400">→ {edge.label}</span>}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

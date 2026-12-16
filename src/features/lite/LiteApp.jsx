@@ -2325,11 +2325,16 @@ export default function LiteApp() {
                     <VideoConceptMapperWidget
                       videoId={currentActivity.videoId}
                       title={currentActivity.title || 'Video Concept Map'}
+                      dyads={currentActivity.dyads || []}
                       timelinePrompts={currentActivity.timelinePrompts || []}
                       conceptEdges={currentActivity.conceptEdges || []}
                       onSeek={({ label, seconds, concept }) =>
                         recordEvent('video_checkpoint', { activityId: currentActivity.id, label, seconds, concept })
                       }
+                      onComplete={({ completedCount, total }) => {
+                        setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                        recordEvent('video_concept_map_complete', { activityId: currentActivity.id, completedCount, total });
+                      }}
                     />
                   </div>
                 )}

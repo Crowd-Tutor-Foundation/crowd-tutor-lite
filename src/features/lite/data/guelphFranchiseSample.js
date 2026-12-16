@@ -1868,6 +1868,52 @@ export const GUELPH_FRANCHISE_DEMO = {
         { "fromIndex": 0, "toIndex": 1, "label": "sets site for" },
         { "fromIndex": 1, "toIndex": 2, "label": "reshaped by" },
         { "fromIndex": 2, "toIndex": 3, "label": "expands into" }
+      ],
+      "dyads": [
+        {
+          "id": "wyndham-d1",
+          "startSeconds": 94,
+          "endSeconds": 141,
+          "center": "Speed River Homelands",
+          "left": "Empty wilderness",
+          "right": "Mississaugas of the Credit territory",
+          "correctSide": "right",
+          "relationLabel": "traditional land of",
+          "feedback": "Long before 1827, the Speed River valley was Indigenous homeland and traditional territory of the Mississaugas of the Credit First Nation."
+        },
+        {
+          "id": "wyndham-d2",
+          "startSeconds": 141,
+          "endSeconds": 202,
+          "center": "John Galt's 1827 Plan",
+          "left": "European radial fan",
+          "right": "Plain frontier grid",
+          "correctSide": "left",
+          "relationLabel": "modelled on",
+          "feedback": "Galt intentionally oriented downtown's spine along an angled European-inspired fan rather than a plain checkerboard grid."
+        },
+        {
+          "id": "wyndham-d3",
+          "startSeconds": 202,
+          "endSeconds": 446,
+          "center": "1856 Railway Arrival",
+          "left": "Preserved original square",
+          "right": "Reshaped Market & downtown",
+          "correctSide": "right",
+          "relationLabel": "impact",
+          "feedback": "The Grand Trunk Railway cut through the civic core and transformed how goods, people, and streets flowed downtown."
+        },
+        {
+          "id": "wyndham-d4",
+          "startSeconds": 446,
+          "endSeconds": 520,
+          "center": "Wagon Roads & Streetcars",
+          "left": "Expanded Guelph's reach",
+          "right": "Shrank the town footprint",
+          "correctSide": "left",
+          "relationLabel": "effect",
+          "feedback": "Each transit wave pushed Guelph outward beyond its founding river-to-hilltop core."
+        }
       ]
     },
     {
