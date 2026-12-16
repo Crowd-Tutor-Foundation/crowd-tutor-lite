@@ -36,105 +36,39 @@ export const GUELPH_FRANCHISE_DEMO = {
   "telemetryRecipients": [],
   "concepts": [
     {
-      "id": "ent-john-galt",
-      "nodeKind": "micro",
-      "entityType": "person",
-      "title": "John Galt: The Novelist With an Axe",
-      "summary": "A restless Scottish writer hired to manage wilderness land sales, Galt treated town-planning like theatre rather than mere bookkeeping.",
-      "activities": [
-        {
-          "id": "ent-john-galt-m1",
-          "conceptId": "ent-john-galt",
-          "phase": "meaningful",
-          "type": "choice",
-          "title": "London's Ledger vs. the Bush",
-          "narrationText": "London directors expect John Galt to keep his head down, tally acres, and stay out of grand architectural schemes. Instead, he stands ankle-deep in April slush beside a newly felled maple, sketching sweeping avenues that nobody in England approved. His clerks warn that London will balk at the cost and delay of breaking from standard colonial surveying.",
-          "prompt": "Predict Galt's move when facing skeptical London accountants:",
-          "options": [
-            {
-              "id": "a",
-              "label": "Carve a dramatic, European-style focal town anyway and dare London to unbuild it"
-            },
-            {
-              "id": "b",
-              "label": "Pause clearing until a revised budget and blueprint arrive by ship from England"
-            },
-            {
-              "id": "c",
-              "label": "Quietly abandon the site and buy pre-surveyed farmland near York"
-            }
-          ],
-          "correctOptionId": "a",
-          "feedbackByOptionId": {
-            "a": "Spot on. Galt acted first and explained later, staking out an unauthorized European-inspired town plan before London could stop him—a gamble that eventually cost him his job.",
-            "b": "Not Galt's style. Waiting months for Atlantic mail went against his theatrical impatience; he broke ground immediately and forced London to react to facts on the ground.",
-            "c": "Incorrect. Galt wanted a signature creation of his own in the wilderness, not a quiet real-estate flip on someone else's existing survey."
-          }
-        },
-        {
-          "id": "ent-john-galt-a1",
-          "conceptId": "ent-john-galt",
-          "phase": "active",
-          "type": "quiz",
-          "title": "Read the Pattern",
-          "prompt": "Knowing Galt's flair for grand gestures over dry permission, what kind of street layout is he most likely to impose on his new settlement?",
-          "options": [
-            {
-              "id": "a",
-              "label": "A theatrical, radiating centrepiece designed to impress visitors"
-            },
-            {
-              "id": "b",
-              "label": "An identical, anonymous checkerboard of narrow alleys"
-            },
-            {
-              "id": "c",
-              "label": "A hidden footpath network with no central square"
-            }
-          ],
-          "correctOptionId": "a",
-          "feedbackByOptionId": {
-            "a": "Exactly. Galt wanted a memorable stage for civic life, setting up the bold radial layout you are about to explore.",
-            "b": "That was the safe, standard frontier approach—precisely what a restless novelist like Galt refused to settle for.",
-            "c": "Galt wanted settlers and investors to see a grand future capital, not a concealed woodland camp."
-          }
-        }
-      ]
-    },
-    {
       "id": "ent-canada-company",
       "nodeKind": "micro",
       "entityType": "org",
-      "title": "The Canada Company: Profit From the Pines",
-      "summary": "Backed by British investors, the Canada Company needed to turn vast Upper Canadian Crown lands into paying settler farms fast.",
+      "title": "The Canada Company",
+      "summary": "A British-backed land firm racing to turn Upper Canadian forest into fast, predictable settler profits.",
       "activities": [
         {
           "id": "ent-canada-company-m1",
           "conceptId": "ent-canada-company",
           "phase": "meaningful",
           "type": "choice",
-          "title": "Shareholders Want Acreage, Not Art",
-          "narrationText": "In a London boardroom, Canada Company investors pore over maps of raw Upper Canadian forest they have never seen. Every month spent clearing stumps without selling lots drains their capital and spooks British shareholders. When word arrives that their field superintendent is spending extra time on civic plazas and angled vistas, the board's patience wears thin.",
-          "prompt": "What will the Canada Company's directors push their superintendent to prioritize?",
+          "title": "London Ledgers in the Bush",
+          "narrationText": "In 1826, a group of wealthy London investors formed a private land company to buy millions of acres of dense forest in Upper Canada, today's Ontario. Their directors back in Britain wanted quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. When the ledger sheets arrived in the muddy frontier camps, though, the company's own field manager stared at a blank map and tossed the plain surveyor's ruler aside.",
+          "prompt": "Predict what the London directors cared about most when approving a new town plan:",
           "options": [
             {
               "id": "a",
-              "label": "Rapid, cheap, standardized lots that turn forest into quick cash"
+              "label": "Fast, cheap, uniform lots that sold cleanly to settlers on paper"
             },
             {
               "id": "b",
-              "label": "Slow, artisan stone monuments modelled after Rome and Bath"
+              "label": "Hand-crafted European plazas designed to win architecture prizes"
             },
             {
               "id": "c",
-              "label": "Preserving the entire tract as an unlogged royal hunting reserve"
+              "label": "Leaving the riverbank untouched as a permanent wildlife reserve"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Right. As a chartered land company, its lifeblood was steady returns for British shareholders—meaning fast surveys, predictable rectangles, and low overhead.",
-            "b": "Grand stonework sounded inspiring in a novel, but to London directors it meant sunk costs and delayed dividends.",
-            "c": "Unsold forest earned zero return; the company existed specifically to clear, divide, and sell the land."
+            "a": "Spot on. The British-backed Canada Company answered to shareholders who wanted orderly, low-cost land sales—setting up an inevitable clash with a field manager who craved grand design.",
+            "b": "Not quite. The London board viewed Upper Canada through ledger books, prioritizing predictable, low-cost lot sales over expensive European showpieces.",
+            "c": "Not at all. The Canada Company bought that land specifically to clear, survey, and sell it to incoming settlers as briskly as possible."
           }
         },
         {
@@ -143,92 +77,158 @@ export const GUELPH_FRANCHISE_DEMO = {
           "phase": "active",
           "type": "quiz",
           "title": "Read the Pattern",
-          "prompt": "Why does Galt's angled street plan create immediate friction with his own employers at the Canada Company?",
+          "prompt": "If the Canada Company measured success in predictable lot sales, what tension would erupt when its superintendent built an angled European street fan?",
           "options": [
             {
               "id": "a",
-              "label": "Angled, wedge-shaped lots are slower to survey and harder to price than uniform rectangles"
+              "label": "Oddly shaped lots and grand unapproved layouts threatened the board's tidy bookkeeping"
             },
             {
               "id": "b",
-              "label": "The company strictly forbade building any settlements near rivers"
+              "label": "London would immediately abandon Upper Canada and sell the land back to France"
             },
             {
               "id": "c",
-              "label": "British investors wanted the town hidden from incoming settlers"
+              "label": "Settlers would refuse to buy land anywhere near a town square"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Yes! That clash between corporate ledger efficiency and Galt's artistic blueprint sits right at the heart of Guelph's founding.",
-            "b": "Rivers meant mill power and transport, which land companies loved; it was the costly radial geometry that alarmed the board.",
-            "c": "The company desperately needed settlers to find and buy lots—they just wanted the layout fast and cheap."
+            "a": "Exactly. An unauthorized radial design meant irregular wedges of land and extra surveying effort, clashing directly with the London office's obsession with uniform profits.",
+            "b": "No—France had ceded the territory decades earlier, and the Canada Company had millions of acres on its books.",
+            "c": "Actually, a lively central square made a town far more attractive to settlers; the real friction was between frontier flair and London bureaucracy."
           }
         }
       ]
     },
     {
-      "id": "ent-speed-river-bend",
+      "id": "ent-speed-river-guelph",
       "nodeKind": "micro",
       "entityType": "place",
-      "title": "The Speed River Bend: Mud, Maple, and High Ground",
-      "summary": "Where the Speed River curves below a rising terrace of land, terrain dictated how water, mills, and roadways could meet.",
+      "title": "The Speed River Crossing",
+      "summary": "A wooded bend on the Speed River in Upper Canada where rising ground invited a commanding town hub.",
       "activities": [
         {
-          "id": "ent-speed-river-bend-m1",
-          "conceptId": "ent-speed-river-bend",
+          "id": "ent-speed-river-guelph-m1",
+          "conceptId": "ent-speed-river-guelph",
           "phase": "meaningful",
           "type": "choice",
-          "title": "April 23, 1827 on the Bank",
-          "narrationText": "Cold spring runoff rushes through the bend of the Speed River as mist clings to dense hardwood bush. Just up from the muddy riverbank, the ground rises onto a dry, commanding terrace overlooking the water below. Standing on that ridge, any surveyor can see both the river's mill-power below and a clear sightline inland.",
-          "prompt": "Where should a town-builder anchor the settlement's main commercial heart?",
+          "title": "April Stakes in the Cedar Bush",
+          "narrationText": "On April 23, 1827, a small survey crew hacked through thick maple and cedar forest to reach a stony bend along the Speed River in Upper Canada. Most frontier crews ignored the curve of the water and stamped straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watched their leader drive a stake into a gentle rise overlooking the river, as if pinning down the hub of a giant wheel.",
+          "prompt": "Predict what they were marking on that rise above the river:",
           "options": [
             {
               "id": "a",
-              "label": "Link the river crossing below directly up to a prominent square on the high ground"
+              "label": "A central public square angled to connect with the river crossing below"
             },
             {
               "id": "b",
-              "label": "Build the main market square directly inside the spring floodplain"
+              "label": "A hidden timber smuggling dock meant to dodge British customs"
             },
             {
               "id": "c",
-              "label": "Turn every street away from the river so settlers ignore the water"
+              "label": "A temporary army camp designed to be torn down before winter"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Exactly. Linking the Speed River crossing straight uphill into an elevated central square captured both mill access and dry, commanding ground.",
-            "b": "Spring runoff would swamp shops and cellars every April; high, dry ground above the bank was far smarter.",
-            "c": "Early frontier towns depended on rivers for waterpower and transport—turning away from the Speed River wasted the site's greatest asset."
+            "a": "Yes. On April 23, 1827, that spot became the anchor of Guelph—centred on St. George's Square overlooking the Speed River rather than ignoring the landscape.",
+            "b": "Not here. This was an official Canada Company founding site on April 23, 1827, anchored by a planned town centre overlooking the Speed River.",
+            "c": "No—they were laying the permanent foundation of Guelph, starting with St. George's Square on the high ground above the Speed River."
           }
         },
         {
-          "id": "ent-speed-river-bend-a1",
-          "conceptId": "ent-speed-river-bend",
+          "id": "ent-speed-river-guelph-a1",
+          "conceptId": "ent-speed-river-guelph",
           "phase": "active",
           "type": "quiz",
           "title": "Read the Pattern",
-          "prompt": "How does this sloped river-to-ridge geography set the stage for Wyndham Street?",
+          "prompt": "Why does placing St. George's Square on rising ground above the Speed River shape the streets built beside it?",
           "options": [
             {
               "id": "a",
-              "label": "It invites a dramatic uphill spine connecting the river crossing straight into the central square"
+              "label": "Angled avenues like Wyndham Street can link the river crossing straight into the civic heart"
             },
             {
               "id": "b",
-              "label": "It forces every road to run on flat, featureless swamp grids"
+              "label": "It forces every street to avoid the water completely for miles"
             },
             {
               "id": "c",
-              "label": "It prevents any bridge or road from approaching the water"
+              "label": "It makes the town impossible to survey without building canals first"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Spot on. As you will see in the episode, Wyndham Street acts as that exact spine linking the Speed River through St. George's Square.",
-            "b": "The rising terrace gave the site natural drama and elevation rather than flat swamp.",
-            "c": "The gentle curve and bank actually invited crossings and mills right below the town's main square."
+            "a": "Right. Anchoring the square above the bend let Wyndham Street act as a dramatic spine linking the Speed River directly into St. George's Square.",
+            "b": "On the contrary, the layout intentionally drew traffic and sightlines from the Speed River straight up to the square.",
+            "c": "No canals were needed—just angled street corridors connecting the river crossing to the central rise."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ent-john-galt",
+      "nodeKind": "micro",
+      "entityType": "person",
+      "title": "The Novelist on the Frontier",
+      "summary": "A story-obsessed Scottish writer who treated town founding as dramatic stagecraft rather than dry bookkeeping.",
+      "activities": [
+        {
+          "id": "ent-john-galt-m1",
+          "conceptId": "ent-john-galt",
+          "phase": "meaningful",
+          "type": "choice",
+          "title": "Stagecraft in the Mud",
+          "narrationText": "In the spring of 1827, a restless Scottish novelist stood ankle-deep in Upper Canadian mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expected a dutiful bureaucrat who would copy standard square-grid town maps and keep expenses down. Instead, the writer paced the felled maple trees like a theatre director, sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
+          "prompt": "Predict what this superintendent did before asking his London bosses for permission:",
+          "options": [
+            {
+              "id": "a",
+              "label": "He cut the angled avenues straight into the forest and named streets after powerful British patrons"
+            },
+            {
+              "id": "b",
+              "label": "He mailed three grid drafts back to London and waited six months for approval"
+            },
+            {
+              "id": "c",
+              "label": "He abandoned the settlement to write another novel in Montreal"
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "That restless novelist was John Galt. Treating Guelph like his living stage, Galt carved his unauthorized fan layout into the bush and named Wyndham Street after George Francis Wyndham, 4th Earl of Egremont, to flatter influential patrons back in Britain.",
+            "b": "That restless novelist was John Galt, and waiting quietly was never his style. He went straight ahead—cutting his radial plan into the forest and naming Wyndham Street after the 4th Earl of Egremont before London could veto it.",
+            "c": "That restless novelist was John Galt, and instead of walking away, he turned the Upper Canadian wilderness into a grand design—laying out St. George's Square and naming Wyndham Street after the 4th Earl of Egremont."
+          }
+        },
+        {
+          "id": "ent-john-galt-a1",
+          "conceptId": "ent-john-galt",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Read the Pattern",
+          "prompt": "Knowing John Galt thought like a storyteller courting British elites, why did he name a flagship avenue Wyndham Street?",
+          "options": [
+            {
+              "id": "a",
+              "label": "To honour George Francis Wyndham, 4th Earl of Egremont, lending aristocratic prestige to his new town"
+            },
+            {
+              "id": "b",
+              "label": "Because \"Wyndham\" was the local surveyor's term for a straight checkerboard road"
+            },
+            {
+              "id": "c",
+              "label": "To obey a strict alphabetical street-naming rule written in London"
+            }
+          ],
+          "correctOptionId": "a",
+          "feedbackByOptionId": {
+            "a": "Spot on. Naming Wyndham Street after the 4th Earl of Egremont—just as Lower Wyndham was originally Huskisson Street until 1956—tied Galt's frontier showpiece to powerful British names.",
+            "b": "Not at all—Wyndham Street was part of an angled radial fan, and its name honoured George Francis Wyndham, 4th Earl of Egremont.",
+            "c": "No alphabetical rule existed; Galt chose prominent British aristocratic and political names to elevate his creation."
           }
         }
       ]
@@ -237,36 +237,36 @@ export const GUELPH_FRANCHISE_DEMO = {
       "id": "ent-radial-fan-plan",
       "nodeKind": "micro",
       "entityType": "principle",
-      "title": "Radial Fan vs. Frontier Grid",
-      "summary": "Unlike a repetitive frontier checkerboard, a radial fan funnels streets toward a commanding civic hub—at the cost of awkward wedge-shaped lots.",
+      "title": "The Radial Fan Blueprint",
+      "summary": "A European street pattern radiating from one dramatic hub instead of repeating a plain frontier grid.",
       "activities": [
         {
           "id": "ent-radial-fan-plan-m1",
           "conceptId": "ent-radial-fan-plan",
           "phase": "meaningful",
           "type": "choice",
-          "title": "The Trap of the Endless Checkerboard",
-          "narrationText": "Across Upper Canada, surveyors routinely stamped identical rectangular grids onto the bush without looking up from their chains. In town after town, travellers wandered through flat, interchangeable crossings with no natural heart, no landmark view, and no sense of arrival. Yet when a planner tilts streets into a fan radiating from one square, every diagonal slice leaves strange, triangular corners that infuriate practical builders.",
-          "prompt": "Why would a town-builder still gamble on a radial fan over a plain grid?",
+          "title": "Throwing Out the Checkerboard",
+          "narrationText": "Across 1820s North America, new frontier towns almost always grew on a simple checkerboard grid of identical square blocks. Surveyors loved grids because any clerk could slice up lots quickly without worrying about hills, rivers, or grand views. In 1827, though, one brand-new town plan in Upper Canada threw out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
+          "prompt": "Predict the biggest practical headache created by swapping a checkerboard grid for a radial fan:",
           "options": [
             {
               "id": "a",
-              "label": "To funnel commerce, sightlines, and civic prestige straight into one unmistakable centre"
+              "label": "Oddly angled wedge lots and tricky corners that complicate standard surveying and lot sales"
             },
             {
               "id": "b",
-              "label": "Because triangular building lots are easier and cheaper to frame than squares"
+              "label": "Every avenue becomes a dead end with no path down to the river"
             },
             {
               "id": "c",
-              "label": "To confuse invading armies by making streets lead nowhere"
+              "label": "Shops cannot be built facing onto the central square"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Precisely. A radial fan sacrifices tidy, identical rectangles to create drama, orientation, and a magnetic civic centre.",
-            "b": "The opposite is true—builders dislike odd-angled corners because standard rectangular buildings fit them awkwardly.",
-            "c": "Radial fans actually lead straight to the heart of town rather than dead-ending; their purpose is civic visibility, not hiding."
+            "a": "Exactly. A European-inspired radial fan centred on St. George's Square created sweeping sightlines down Wyndham Street to the Speed River, but left surveyors juggling irregular wedge lots instead of neat rectangles.",
+            "b": "Actually, the fan's spokes were built specifically to channel movement between the central square and the Speed River.",
+            "c": "In fact, St. George's Square became the bustling commercial heart, though buildings had to adapt to unusual angled corners."
           }
         },
         {
@@ -275,26 +275,26 @@ export const GUELPH_FRANCHISE_DEMO = {
           "phase": "active",
           "type": "quiz",
           "title": "Read the Pattern",
-          "prompt": "When you walk up Wyndham Street toward St. George's Square, what signature effect of the radial fan principle should you notice?",
+          "prompt": "When you walk up Wyndham Street toward St. George's Square, what core design idea from 1827 are you experiencing?",
           "options": [
             {
               "id": "a",
-              "label": "Streets angle outward like spokes from a single central hub, drawing every sightline to the square"
+              "label": "A European-inspired radial sightline pulling movement from the Speed River straight into the town's central hub"
             },
             {
               "id": "b",
-              "label": "Every block forms an identical 90-degree square with no central focal point"
+              "label": "A standard British checkerboard grid meant to hide the river behind identical blocks"
             },
             {
               "id": "c",
-              "label": "No two streets ever meet at the town square"
+              "label": "A 1956 highway project that invented diagonal streets for modern cars"
             }
           ],
           "correctOptionId": "a",
           "feedbackByOptionId": {
-            "a": "Exactly. Keep that spoke-and-hub geometry in mind as we uncover why Galt named this signature axis Wyndham Street.",
-            "b": "That describes the plain frontier grid Galt deliberately rejected.",
-            "c": "In a radial fan, the entire point is that major avenues converge directly upon the central square."
+            "a": "Yes! You are walking straight along Galt's 1827 radial fan—built to link the Speed River to St. George's Square with unmistakable European drama.",
+            "b": "The opposite is true: Galt rejected the plain frontier grid specifically so the river and central square would meet in a sweeping visual fan.",
+            "c": "In 1956, Huskisson Street was simply renamed Lower Wyndham; the angled fan itself dates all the way back to April 23, 1827."
           }
         }
       ]
@@ -302,9 +302,9 @@ export const GUELPH_FRANCHISE_DEMO = {
     {
       "id": "ep-wyndham-street",
       "prerequisites": [
-        "ent-john-galt",
         "ent-canada-company",
-        "ent-speed-river-bend",
+        "ent-speed-river-guelph",
+        "ent-john-galt",
         "ent-radial-fan-plan"
       ],
       "title": "Wyndham Street: The Novelist's Unauthorized Fan Blueprint",
@@ -1374,89 +1374,32 @@ export const GUELPH_FRANCHISE_DEMO = {
   ],
   "activities": [
     {
-      "id": "ent-john-galt-m1",
-      "conceptId": "ent-john-galt",
-      "phase": "meaningful",
-      "type": "choice",
-      "title": "London's Ledger vs. the Bush",
-      "narrationText": "London directors expect John Galt to keep his head down, tally acres, and stay out of grand architectural schemes. Instead, he stands ankle-deep in April slush beside a newly felled maple, sketching sweeping avenues that nobody in England approved. His clerks warn that London will balk at the cost and delay of breaking from standard colonial surveying.",
-      "prompt": "Predict Galt's move when facing skeptical London accountants:",
-      "options": [
-        {
-          "id": "a",
-          "label": "Carve a dramatic, European-style focal town anyway and dare London to unbuild it"
-        },
-        {
-          "id": "b",
-          "label": "Pause clearing until a revised budget and blueprint arrive by ship from England"
-        },
-        {
-          "id": "c",
-          "label": "Quietly abandon the site and buy pre-surveyed farmland near York"
-        }
-      ],
-      "correctOptionId": "a",
-      "feedbackByOptionId": {
-        "a": "Spot on. Galt acted first and explained later, staking out an unauthorized European-inspired town plan before London could stop him—a gamble that eventually cost him his job.",
-        "b": "Not Galt's style. Waiting months for Atlantic mail went against his theatrical impatience; he broke ground immediately and forced London to react to facts on the ground.",
-        "c": "Incorrect. Galt wanted a signature creation of his own in the wilderness, not a quiet real-estate flip on someone else's existing survey."
-      }
-    },
-    {
-      "id": "ent-john-galt-a1",
-      "conceptId": "ent-john-galt",
-      "phase": "active",
-      "type": "quiz",
-      "title": "Read the Pattern",
-      "prompt": "Knowing Galt's flair for grand gestures over dry permission, what kind of street layout is he most likely to impose on his new settlement?",
-      "options": [
-        {
-          "id": "a",
-          "label": "A theatrical, radiating centrepiece designed to impress visitors"
-        },
-        {
-          "id": "b",
-          "label": "An identical, anonymous checkerboard of narrow alleys"
-        },
-        {
-          "id": "c",
-          "label": "A hidden footpath network with no central square"
-        }
-      ],
-      "correctOptionId": "a",
-      "feedbackByOptionId": {
-        "a": "Exactly. Galt wanted a memorable stage for civic life, setting up the bold radial layout you are about to explore.",
-        "b": "That was the safe, standard frontier approach—precisely what a restless novelist like Galt refused to settle for.",
-        "c": "Galt wanted settlers and investors to see a grand future capital, not a concealed woodland camp."
-      }
-    },
-    {
       "id": "ent-canada-company-m1",
       "conceptId": "ent-canada-company",
       "phase": "meaningful",
       "type": "choice",
-      "title": "Shareholders Want Acreage, Not Art",
-      "narrationText": "In a London boardroom, Canada Company investors pore over maps of raw Upper Canadian forest they have never seen. Every month spent clearing stumps without selling lots drains their capital and spooks British shareholders. When word arrives that their field superintendent is spending extra time on civic plazas and angled vistas, the board's patience wears thin.",
-      "prompt": "What will the Canada Company's directors push their superintendent to prioritize?",
+      "title": "London Ledgers in the Bush",
+      "narrationText": "In 1826, a group of wealthy London investors formed a private land company to buy millions of acres of dense forest in Upper Canada, today's Ontario. Their directors back in Britain wanted quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. When the ledger sheets arrived in the muddy frontier camps, though, the company's own field manager stared at a blank map and tossed the plain surveyor's ruler aside.",
+      "prompt": "Predict what the London directors cared about most when approving a new town plan:",
       "options": [
         {
           "id": "a",
-          "label": "Rapid, cheap, standardized lots that turn forest into quick cash"
+          "label": "Fast, cheap, uniform lots that sold cleanly to settlers on paper"
         },
         {
           "id": "b",
-          "label": "Slow, artisan stone monuments modelled after Rome and Bath"
+          "label": "Hand-crafted European plazas designed to win architecture prizes"
         },
         {
           "id": "c",
-          "label": "Preserving the entire tract as an unlogged royal hunting reserve"
+          "label": "Leaving the riverbank untouched as a permanent wildlife reserve"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Right. As a chartered land company, its lifeblood was steady returns for British shareholders—meaning fast surveys, predictable rectangles, and low overhead.",
-        "b": "Grand stonework sounded inspiring in a novel, but to London directors it meant sunk costs and delayed dividends.",
-        "c": "Unsold forest earned zero return; the company existed specifically to clear, divide, and sell the land."
+        "a": "Spot on. The British-backed Canada Company answered to shareholders who wanted orderly, low-cost land sales—setting up an inevitable clash with a field manager who craved grand design.",
+        "b": "Not quite. The London board viewed Upper Canada through ledger books, prioritizing predictable, low-cost lot sales over expensive European showpieces.",
+        "c": "Not at all. The Canada Company bought that land specifically to clear, survey, and sell it to incoming settlers as briskly as possible."
       }
     },
     {
@@ -1465,83 +1408,140 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "Why does Galt's angled street plan create immediate friction with his own employers at the Canada Company?",
+      "prompt": "If the Canada Company measured success in predictable lot sales, what tension would erupt when its superintendent built an angled European street fan?",
       "options": [
         {
           "id": "a",
-          "label": "Angled, wedge-shaped lots are slower to survey and harder to price than uniform rectangles"
+          "label": "Oddly shaped lots and grand unapproved layouts threatened the board's tidy bookkeeping"
         },
         {
           "id": "b",
-          "label": "The company strictly forbade building any settlements near rivers"
+          "label": "London would immediately abandon Upper Canada and sell the land back to France"
         },
         {
           "id": "c",
-          "label": "British investors wanted the town hidden from incoming settlers"
+          "label": "Settlers would refuse to buy land anywhere near a town square"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Yes! That clash between corporate ledger efficiency and Galt's artistic blueprint sits right at the heart of Guelph's founding.",
-        "b": "Rivers meant mill power and transport, which land companies loved; it was the costly radial geometry that alarmed the board.",
-        "c": "The company desperately needed settlers to find and buy lots—they just wanted the layout fast and cheap."
+        "a": "Exactly. An unauthorized radial design meant irregular wedges of land and extra surveying effort, clashing directly with the London office's obsession with uniform profits.",
+        "b": "No—France had ceded the territory decades earlier, and the Canada Company had millions of acres on its books.",
+        "c": "Actually, a lively central square made a town far more attractive to settlers; the real friction was between frontier flair and London bureaucracy."
       }
     },
     {
-      "id": "ent-speed-river-bend-m1",
-      "conceptId": "ent-speed-river-bend",
+      "id": "ent-speed-river-guelph-m1",
+      "conceptId": "ent-speed-river-guelph",
       "phase": "meaningful",
       "type": "choice",
-      "title": "April 23, 1827 on the Bank",
-      "narrationText": "Cold spring runoff rushes through the bend of the Speed River as mist clings to dense hardwood bush. Just up from the muddy riverbank, the ground rises onto a dry, commanding terrace overlooking the water below. Standing on that ridge, any surveyor can see both the river's mill-power below and a clear sightline inland.",
-      "prompt": "Where should a town-builder anchor the settlement's main commercial heart?",
+      "title": "April Stakes in the Cedar Bush",
+      "narrationText": "On April 23, 1827, a small survey crew hacked through thick maple and cedar forest to reach a stony bend along the Speed River in Upper Canada. Most frontier crews ignored the curve of the water and stamped straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watched their leader drive a stake into a gentle rise overlooking the river, as if pinning down the hub of a giant wheel.",
+      "prompt": "Predict what they were marking on that rise above the river:",
       "options": [
         {
           "id": "a",
-          "label": "Link the river crossing below directly up to a prominent square on the high ground"
+          "label": "A central public square angled to connect with the river crossing below"
         },
         {
           "id": "b",
-          "label": "Build the main market square directly inside the spring floodplain"
+          "label": "A hidden timber smuggling dock meant to dodge British customs"
         },
         {
           "id": "c",
-          "label": "Turn every street away from the river so settlers ignore the water"
+          "label": "A temporary army camp designed to be torn down before winter"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Exactly. Linking the Speed River crossing straight uphill into an elevated central square captured both mill access and dry, commanding ground.",
-        "b": "Spring runoff would swamp shops and cellars every April; high, dry ground above the bank was far smarter.",
-        "c": "Early frontier towns depended on rivers for waterpower and transport—turning away from the Speed River wasted the site's greatest asset."
+        "a": "Yes. On April 23, 1827, that spot became the anchor of Guelph—centred on St. George's Square overlooking the Speed River rather than ignoring the landscape.",
+        "b": "Not here. This was an official Canada Company founding site on April 23, 1827, anchored by a planned town centre overlooking the Speed River.",
+        "c": "No—they were laying the permanent foundation of Guelph, starting with St. George's Square on the high ground above the Speed River."
       }
     },
     {
-      "id": "ent-speed-river-bend-a1",
-      "conceptId": "ent-speed-river-bend",
+      "id": "ent-speed-river-guelph-a1",
+      "conceptId": "ent-speed-river-guelph",
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "How does this sloped river-to-ridge geography set the stage for Wyndham Street?",
+      "prompt": "Why does placing St. George's Square on rising ground above the Speed River shape the streets built beside it?",
       "options": [
         {
           "id": "a",
-          "label": "It invites a dramatic uphill spine connecting the river crossing straight into the central square"
+          "label": "Angled avenues like Wyndham Street can link the river crossing straight into the civic heart"
         },
         {
           "id": "b",
-          "label": "It forces every road to run on flat, featureless swamp grids"
+          "label": "It forces every street to avoid the water completely for miles"
         },
         {
           "id": "c",
-          "label": "It prevents any bridge or road from approaching the water"
+          "label": "It makes the town impossible to survey without building canals first"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Spot on. As you will see in the episode, Wyndham Street acts as that exact spine linking the Speed River through St. George's Square.",
-        "b": "The rising terrace gave the site natural drama and elevation rather than flat swamp.",
-        "c": "The gentle curve and bank actually invited crossings and mills right below the town's main square."
+        "a": "Right. Anchoring the square above the bend let Wyndham Street act as a dramatic spine linking the Speed River directly into St. George's Square.",
+        "b": "On the contrary, the layout intentionally drew traffic and sightlines from the Speed River straight up to the square.",
+        "c": "No canals were needed—just angled street corridors connecting the river crossing to the central rise."
+      }
+    },
+    {
+      "id": "ent-john-galt-m1",
+      "conceptId": "ent-john-galt",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Stagecraft in the Mud",
+      "narrationText": "In the spring of 1827, a restless Scottish novelist stood ankle-deep in Upper Canadian mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expected a dutiful bureaucrat who would copy standard square-grid town maps and keep expenses down. Instead, the writer paced the felled maple trees like a theatre director, sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
+      "prompt": "Predict what this superintendent did before asking his London bosses for permission:",
+      "options": [
+        {
+          "id": "a",
+          "label": "He cut the angled avenues straight into the forest and named streets after powerful British patrons"
+        },
+        {
+          "id": "b",
+          "label": "He mailed three grid drafts back to London and waited six months for approval"
+        },
+        {
+          "id": "c",
+          "label": "He abandoned the settlement to write another novel in Montreal"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "That restless novelist was John Galt. Treating Guelph like his living stage, Galt carved his unauthorized fan layout into the bush and named Wyndham Street after George Francis Wyndham, 4th Earl of Egremont, to flatter influential patrons back in Britain.",
+        "b": "That restless novelist was John Galt, and waiting quietly was never his style. He went straight ahead—cutting his radial plan into the forest and naming Wyndham Street after the 4th Earl of Egremont before London could veto it.",
+        "c": "That restless novelist was John Galt, and instead of walking away, he turned the Upper Canadian wilderness into a grand design—laying out St. George's Square and naming Wyndham Street after the 4th Earl of Egremont."
+      }
+    },
+    {
+      "id": "ent-john-galt-a1",
+      "conceptId": "ent-john-galt",
+      "phase": "active",
+      "type": "quiz",
+      "title": "Read the Pattern",
+      "prompt": "Knowing John Galt thought like a storyteller courting British elites, why did he name a flagship avenue Wyndham Street?",
+      "options": [
+        {
+          "id": "a",
+          "label": "To honour George Francis Wyndham, 4th Earl of Egremont, lending aristocratic prestige to his new town"
+        },
+        {
+          "id": "b",
+          "label": "Because \"Wyndham\" was the local surveyor's term for a straight checkerboard road"
+        },
+        {
+          "id": "c",
+          "label": "To obey a strict alphabetical street-naming rule written in London"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Spot on. Naming Wyndham Street after the 4th Earl of Egremont—just as Lower Wyndham was originally Huskisson Street until 1956—tied Galt's frontier showpiece to powerful British names.",
+        "b": "Not at all—Wyndham Street was part of an angled radial fan, and its name honoured George Francis Wyndham, 4th Earl of Egremont.",
+        "c": "No alphabetical rule existed; Galt chose prominent British aristocratic and political names to elevate his creation."
       }
     },
     {
@@ -1549,28 +1549,28 @@ export const GUELPH_FRANCHISE_DEMO = {
       "conceptId": "ent-radial-fan-plan",
       "phase": "meaningful",
       "type": "choice",
-      "title": "The Trap of the Endless Checkerboard",
-      "narrationText": "Across Upper Canada, surveyors routinely stamped identical rectangular grids onto the bush without looking up from their chains. In town after town, travellers wandered through flat, interchangeable crossings with no natural heart, no landmark view, and no sense of arrival. Yet when a planner tilts streets into a fan radiating from one square, every diagonal slice leaves strange, triangular corners that infuriate practical builders.",
-      "prompt": "Why would a town-builder still gamble on a radial fan over a plain grid?",
+      "title": "Throwing Out the Checkerboard",
+      "narrationText": "Across 1820s North America, new frontier towns almost always grew on a simple checkerboard grid of identical square blocks. Surveyors loved grids because any clerk could slice up lots quickly without worrying about hills, rivers, or grand views. In 1827, though, one brand-new town plan in Upper Canada threw out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
+      "prompt": "Predict the biggest practical headache created by swapping a checkerboard grid for a radial fan:",
       "options": [
         {
           "id": "a",
-          "label": "To funnel commerce, sightlines, and civic prestige straight into one unmistakable centre"
+          "label": "Oddly angled wedge lots and tricky corners that complicate standard surveying and lot sales"
         },
         {
           "id": "b",
-          "label": "Because triangular building lots are easier and cheaper to frame than squares"
+          "label": "Every avenue becomes a dead end with no path down to the river"
         },
         {
           "id": "c",
-          "label": "To confuse invading armies by making streets lead nowhere"
+          "label": "Shops cannot be built facing onto the central square"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Precisely. A radial fan sacrifices tidy, identical rectangles to create drama, orientation, and a magnetic civic centre.",
-        "b": "The opposite is true—builders dislike odd-angled corners because standard rectangular buildings fit them awkwardly.",
-        "c": "Radial fans actually lead straight to the heart of town rather than dead-ending; their purpose is civic visibility, not hiding."
+        "a": "Exactly. A European-inspired radial fan centred on St. George's Square created sweeping sightlines down Wyndham Street to the Speed River, but left surveyors juggling irregular wedge lots instead of neat rectangles.",
+        "b": "Actually, the fan's spokes were built specifically to channel movement between the central square and the Speed River.",
+        "c": "In fact, St. George's Square became the bustling commercial heart, though buildings had to adapt to unusual angled corners."
       }
     },
     {
@@ -1579,26 +1579,26 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "When you walk up Wyndham Street toward St. George's Square, what signature effect of the radial fan principle should you notice?",
+      "prompt": "When you walk up Wyndham Street toward St. George's Square, what core design idea from 1827 are you experiencing?",
       "options": [
         {
           "id": "a",
-          "label": "Streets angle outward like spokes from a single central hub, drawing every sightline to the square"
+          "label": "A European-inspired radial sightline pulling movement from the Speed River straight into the town's central hub"
         },
         {
           "id": "b",
-          "label": "Every block forms an identical 90-degree square with no central focal point"
+          "label": "A standard British checkerboard grid meant to hide the river behind identical blocks"
         },
         {
           "id": "c",
-          "label": "No two streets ever meet at the town square"
+          "label": "A 1956 highway project that invented diagonal streets for modern cars"
         }
       ],
       "correctOptionId": "a",
       "feedbackByOptionId": {
-        "a": "Exactly. Keep that spoke-and-hub geometry in mind as we uncover why Galt named this signature axis Wyndham Street.",
-        "b": "That describes the plain frontier grid Galt deliberately rejected.",
-        "c": "In a radial fan, the entire point is that major avenues converge directly upon the central square."
+        "a": "Yes! You are walking straight along Galt's 1827 radial fan—built to link the Speed River to St. George's Square with unmistakable European drama.",
+        "b": "The opposite is true: Galt rejected the plain frontier grid specifically so the river and central square would meet in a sweeping visual fan.",
+        "c": "In 1956, Huskisson Street was simply renamed Lower Wyndham; the angled fan itself dates all the way back to April 23, 1827."
       }
     },
     {
