@@ -28,6 +28,7 @@ import {
   List,
   Home,
   Compass,
+  X,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
