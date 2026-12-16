@@ -855,8 +855,32 @@ export default function LiteApp() {
 
   const isActivitySatisfied = (act) => {
     if (!act) return false;
-    if (act.type === 'info' || act.type === 'video_concept_map' || act.type === 'map_label') {
+    // Check base activity AND any nested `byDifficulty` bank items (whose runtime IDs differ from `act.id`!)
+    if (act.byDifficulty && typeof act.byDifficulty === 'object') {
+      const bankItems = ['easy', 'medium', 'hard'].flatMap((d) => {
+        const slot = act.byDifficulty[d];
+        return Array.isArray(slot) ? slot : (slot && typeof slot === 'object' ? [slot] : []);
+      });
+      if (
+        bankItems.some((item) => {
+          const itemId = item?.id;
+          if (!itemId) return false;
+          if (scaffoldStates[itemId]?.mastered || scaffoldStates[itemId]?.completed) return true;
+          if (responses[itemId] && (!item.correctOptionId || responses[itemId] === item.correctOptionId)) {
+            return true;
+          }
+          return false;
+        })
+      ) {
+        return true;
+      }
+    }
+    if (act.type === 'info' || act.type === 'map_label') {
       return true;
+    }
+    if (act.type === 'video_concept_map') {
+      const hasDyads = Array.isArray(act.dyads) && act.dyads.length > 0;
+      return hasDyads ? Boolean(widgetStatus[act.id]) : true;
     }
     if (act.type === 'geo_map') {
       return act.targetPinId ? Boolean(widgetStatus[act.id]) : true;
