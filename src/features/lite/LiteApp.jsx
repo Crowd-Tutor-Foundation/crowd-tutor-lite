@@ -1966,7 +1966,16 @@ export default function LiteApp() {
                       <Play className="h-3 w-3" /> Resume Audio
                     </button>
                   )}
-                  <EpistemicBadge tag={currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag} locale={locale} />
+                  <EpistemicBadge
+                    tag={
+                      currentActivity.legendOrMysteryTag !== undefined
+                        ? currentActivity.legendOrMysteryTag
+                        : currentActivity.type === 'geo_map' || currentActivity.type === 'map_label'
+                          ? null
+                          : (currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag)
+                    }
+                    locale={locale}
+                  />
                 </div>
                 {!currentActivity.narrationText &&
                   currentEpisode?.coldOpen &&
@@ -2310,10 +2319,33 @@ export default function LiteApp() {
                                 onClick={() => {
                                   const target = pairs.find((p) => p.cue === ms.selectedCue);
                                   if (target && target.answer === ans) {
-                                    updateMs({ matched: { ...ms.matched, [target.cue]: true }, selectedCue: null, streak: ms.streak + 1, wrong: '' });
-                                    recordEvent('rapid_match_hit', { activityId: currentActivity.id, streak: ms.streak + 1 });
+                                    const nextMatched = { ...ms.matched, [target.cue]: true };
+                                    const nextDone = Object.keys(nextMatched).length;
+                                    const allDone = nextDone === pairs.length;
+                                    const fbText = allDone
+                                      ? (currentActivity.completionSummary || `All ${pairs.length} pairs matched! Great work connecting each clue.`)
+                                      : (target.feedback || `Matched! "${target.cue}" connects directly to that clue.`);
+                                    updateMs({
+                                      matched: nextMatched,
+                                      selectedCue: null,
+                                      streak: ms.streak + 1,
+                                      wrong: '',
+                                      lastFeedback: fbText,
+                                    });
+                                    playSoundFx(allDone ? 'shift_up' : 'correct');
+                                    if (autoRead && fbText) speakPlainText(fbText);
+                                    if (allDone) {
+                                      setCompletedDifficulties((prev) => ({
+                                        ...prev,
+                                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                                      }));
+                                    }
+                                    recordEvent('rapid_match_hit', { activityId: currentActivity.id, streak: ms.streak + 1, allDone });
                                   } else {
-                                    updateMs({ streak: 0, wrong: 'Not a match — try another clue!' });
+                                    const errMsg = 'Not a match — try another clue!';
+                                    playSoundFx('retry');
+                                    updateMs({ streak: 0, wrong: errMsg, lastFeedback: '' });
+                                    if (autoRead) speakPlainText(errMsg);
                                   }
                                 }}
                                 className={`w-full rounded-xl border p-3 text-left text-xs font-semibold transition ${
@@ -2326,7 +2358,16 @@ export default function LiteApp() {
                           })}
                         </div>
                       </div>
-                      {ms.wrong && <p className="text-xs font-medium text-amber-800">{ms.wrong}</p>}
+                      {ms.lastFeedback && (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-950"
+                        >
+                          {doneCount === pairs.length ? '✓ ' : ''}{ms.lastFeedback}
+                        </div>
+                      )}
+                      {ms.wrong && <p role="status" className="text-xs font-medium text-amber-800">{ms.wrong}</p>}
                     </div>
                   );
                 })()}
