@@ -163,7 +163,7 @@ export default function LiteApp() {
   const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
-  const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
+  const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right' | 'concepts' | 'mode' | 'difficulty' | 'emotions'
   const [showLegalModal, setShowLegalModal] = useState(false);
   const swipeStartRef = useRef(null);
   const isPopNavRef = useRef(false);
@@ -274,10 +274,38 @@ export default function LiteApp() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speakingTarget, setSpeakingTarget] = useState(null); // 'cold_open' | 'question' | 'trailer' | null
   const [autoRead, setAutoRead] = useState(false);
+  const [sleepResume, setSleepResume] = useState(null); // { kind: 'mp3' | 'tts', text?: string, time?: number }
   const [ageGatePackage, setAgeGatePackage] = useState(null);
   const fileInputRef = useRef(null);
   const audioRef = useRef(null);
   const trailerAudioObjRef = useRef(null);
+  const lastSpokenRef = useRef('');
+  const wasHiddenWithAudioRef = useRef(false);
+
+  // Remember playback position when mobile screen sleeps so learner can resume
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        const mp3 = audioRef.current;
+        if (mp3 && !mp3.paused && !mp3.ended) {
+          wasHiddenWithAudioRef.current = true;
+          setSleepResume({ kind: 'mp3', time: mp3.currentTime || 0 });
+        } else if (typeof window !== 'undefined' && window.speechSynthesis?.speaking && lastSpokenRef.current) {
+          wasHiddenWithAudioRef.current = true;
+          setSleepResume({ kind: 'tts', text: lastSpokenRef.current });
+        }
+      } else if (document.visibilityState === 'visible' && wasHiddenWithAudioRef.current) {
+        wasHiddenWithAudioRef.current = false;
+        const mp3 = audioRef.current;
+        if (mp3 && mp3.paused && !mp3.ended && mp3.currentTime > 0) {
+          setSleepResume({ kind: 'mp3', time: mp3.currentTime });
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   const locale = activePackage?.locale || DEFAULT_LOCALE;
 
@@ -688,6 +716,8 @@ export default function LiteApp() {
   const speakPlainText = (text) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
     stopSpeech();
+    lastSpokenRef.current = String(text);
+    setSleepResume(null);
     const u = new SpeechSynthesisUtterance(String(text));
     u.rate = 0.98;
     u.onend = () => {
@@ -708,6 +738,8 @@ export default function LiteApp() {
     stopSpeech();
     const text = buildNarrationText(activity);
     if (!text) return;
+    lastSpokenRef.current = text;
+    setSleepResume(null);
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.98;
     u.onend = () => {
@@ -1059,28 +1091,193 @@ export default function LiteApp() {
           className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
         />
       )}
+      {/* Mobile right-edge sources tab only (Concepts/Mode/Difficulty/Emotions live in bottom dock!) */}
       {view === 'runner' && !mobileDrawer && (
-        <>
-          <button
-            type="button"
-            onClick={() => setMobileDrawer('left')}
-            aria-label="Open concepts, mode, and difficulty menu"
-            className="fixed left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-xl border border-l-0 border-teal-200 bg-white/95 px-1.5 py-3 text-teal-800 shadow-md backdrop-blur lg:hidden"
-          >
-            <Layers className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileDrawer('right')}
-            aria-label="Open check-in and sources panel"
-            className="fixed right-0 top-1/2 z-30 -translate-y-1/2 rounded-l-xl border border-r-0 border-amber-200 bg-white/95 px-1.5 py-3 text-amber-800 shadow-md backdrop-blur lg:hidden"
-          >
-            <BookOpen className="h-4 w-4" />
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={() => setMobileDrawer('right')}
+          aria-label="Open sources panel"
+          className="fixed right-0 top-1/2 z-30 -translate-y-1/2 rounded-l-xl border border-r-0 border-amber-200 bg-white/95 px-1.5 py-3 text-amber-800 shadow-md backdrop-blur lg:hidden"
+        >
+          <BookOpen className="h-4 w-4" />
+        </button>
       )}
 
-      <main id="main-content" className={`mx-auto max-w-7xl px-4 sm:py-8 ${view === 'runner' ? 'py-3' : 'py-6'}`}>
+      {/* Mobile fixed bottom navigation dock (Concepts | Mode | Difficulty | Emotions) */}
+      {view === 'runner' && activePackage && currentActivity && (
+        <nav
+          aria-label="Quick mission controls"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-1 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+        >
+          {[
+            { id: 'concepts', label: 'Concepts', icon: Layers },
+            { id: 'mode', label: 'Mode', icon: List },
+            { id: 'difficulty', label: 'Difficulty', icon: Zap },
+            { id: 'emotions', label: 'Emotions', icon: Flame },
+          ].map((item) => {
+            const active = mobileDrawer === item.id;
+            const BtnIcon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMobileDrawer(active ? null : item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition ${
+                  active ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <BtnIcon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* Mobile partial-screen bottom sheet popup */}
+      {view === 'runner' &&
+        activePackage &&
+        currentActivity &&
+        ['concepts', 'mode', 'difficulty', 'emotions'].includes(mobileDrawer) && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Select ${mobileDrawer}`}
+            className="fixed inset-x-0 bottom-[56px] z-50 max-h-[60vh] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-4 shadow-2xl lg:hidden"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                {mobileDrawer === 'concepts' && t('nav.episodes', locale)}
+                {mobileDrawer === 'mode' && t('nav.mode', locale)}
+                {mobileDrawer === 'difficulty' && t('nav.difficulty', locale)}
+                {mobileDrawer === 'emotions' && t('affect.title', locale)}
+              </p>
+              <button
+                type="button"
+                onClick={() => setMobileDrawer(null)}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700"
+              >
+                Close
+              </button>
+            </div>
+
+            {mobileDrawer === 'concepts' && (
+              <div className="space-y-1.5">
+                {(activePackage.concepts || []).map((c) => {
+                  const isActive = c.id === currentActivity.conceptId;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        jumpToConcept(c.id);
+                        setMobileDrawer(null);
+                      }}
+                      className={`w-full rounded-xl border px-3 py-2.5 text-left text-xs transition ${
+                        isActive
+                          ? 'border-teal-600 bg-teal-50 font-semibold text-teal-950'
+                          : 'border-slate-100 bg-slate-50 text-slate-700'
+                      }`}
+                    >
+                      {c.title}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {mobileDrawer === 'mode' && (
+              <div className="grid grid-cols-2 gap-2">
+                {MMMAAP_PHASES.map((phase) => {
+                  const isActive = currentActivity.phase === phase;
+                  return (
+                    <button
+                      key={phase}
+                      type="button"
+                      onClick={() => {
+                        jumpToPhase(phase);
+                        setMobileDrawer(null);
+                      }}
+                      className={`rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        isActive ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-700 border border-slate-100'
+                      }`}
+                    >
+                      {t(`phase.${phase}`, locale)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {mobileDrawer === 'difficulty' && (
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  {['easy', 'medium', 'hard'].map((d) => {
+                    const track = currentActivity?.byDifficulty?.[d];
+                    const isAvailable = Boolean(
+                      currentActivity?.byDifficulty &&
+                        (Array.isArray(track) ? track.length > 0 : Boolean(track))
+                    );
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        disabled={!isAvailable}
+                        onClick={() => {
+                          if (!isAvailable) return;
+                          setDifficulty(d);
+                          recordEvent('difficulty_changed', { difficulty: d });
+                          setMobileDrawer(null);
+                        }}
+                        className={`flex-1 rounded-xl py-2.5 text-xs font-bold capitalize transition ${
+                          !isAvailable
+                            ? 'cursor-not-allowed border border-slate-100 bg-slate-50 text-slate-300'
+                            : difficulty === d
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!currentActivity?.byDifficulty && (
+                  <p className="text-[11px] text-slate-500">
+                    Single-tier activity (difficulty tracks apply to tiered quizzes).
+                  </p>
+                )}
+              </div>
+            )}
+
+            {mobileDrawer === 'emotions' && (
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'bored', emoji: '😴', label: t('affect.bored', locale) },
+                  { id: 'engaged', emoji: '🤩', label: t('affect.engaged', locale) },
+                  { id: 'confused', emoji: '🤔', label: t('affect.confused', locale) },
+                  { id: 'stuck', emoji: '😤', label: t('affect.stuck', locale) },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      handleAffectiveFeedback(item.id);
+                      setMobileDrawer(null);
+                    }}
+                    className="flex flex-col items-center gap-1 rounded-xl border border-slate-100 bg-slate-50 py-3 text-xs font-medium transition hover:border-teal-300 hover:bg-teal-50"
+                  >
+                    <span className="text-xl" aria-hidden="true">{item.emoji}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+      <main id="main-content" className={`mx-auto max-w-7xl px-4 sm:py-8 ${view === 'runner' ? 'pt-3 pb-24 lg:pb-8' : 'py-6'}`}>
         {errorMessage && (
           <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1615,6 +1812,25 @@ export default function LiteApp() {
                   <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-800">
                     {t(`phase.${currentActivity.phase}`, locale)}
                   </span>
+                  {sleepResume && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sleepResume.kind === 'mp3' && audioRef.current) {
+                          if (typeof sleepResume.time === 'number') {
+                            audioRef.current.currentTime = sleepResume.time;
+                          }
+                          audioRef.current.play().catch(() => {});
+                          setSleepResume(null);
+                        } else if (sleepResume.text) {
+                          speakPlainText(sleepResume.text);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                    >
+                      <Play className="h-3 w-3" /> Resume Audio
+                    </button>
+                  )}
                   <EpistemicBadge tag={currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag} locale={locale} />
                 </div>
                 {!currentActivity.narrationText &&
@@ -1882,6 +2098,8 @@ export default function LiteApp() {
                             onClick={() => {
                               handleAnswerChange(currentActivity.id, opt.id);
                               recordEvent(currentActivity.type, { activityId: currentActivity.id, correct: isRight });
+                              const fb = currentActivity.feedbackByOptionId?.[opt.id];
+                              if (autoRead && fb) speakPlainText(fb);
                             }}
                             className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
                               isPicked
@@ -2182,6 +2400,11 @@ export default function LiteApp() {
                           const isOk = responses[currentActivity.id] === currentActivity.correctOptionId;
                           setQuizFeedback((p) => ({ ...p, [currentActivity.id]: isOk ? 'ok' : 'err' }));
                           recordAdaptiveOutcome(isOk, currentActivity);
+                          const fb =
+                            currentActivity.feedbackByOptionId?.[responses[currentActivity.id]] ||
+                            (isOk ? currentActivity.explanation : currentActivity.hint) ||
+                            (isOk ? 'Correct!' : 'Not quite — try another option.');
+                          if (autoRead && fb) speakPlainText(fb);
                         }}
                         className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
                       >
