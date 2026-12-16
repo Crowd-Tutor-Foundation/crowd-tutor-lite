@@ -1871,48 +1871,48 @@ export const GUELPH_FRANCHISE_DEMO = {
       ],
       "dyads": [
         {
-          "id": "wyndham-d1",
+          "id": "dyad-pre-1827-speed-river",
+          "center": "Speed River Valley (pre-1827)",
+          "relationLabel": "stewarded as living homelands prior to town surveying by",
+          "left": "Mississaugas of the Credit First Nation",
+          "right": "Early colonial farmsteads and river mills",
+          "correctSide": "left",
           "startSeconds": 94,
           "endSeconds": 141,
-          "center": "Speed River Homelands",
-          "left": "Empty wilderness",
-          "right": "Mississaugas of the Credit territory",
-          "correctSide": "right",
-          "relationLabel": "traditional land of",
-          "feedback": "Long before 1827, the Speed River valley was Indigenous homeland and traditional territory of the Mississaugas of the Credit First Nation."
+          "feedback": "Before 1827, the Speed River valley was not an empty frontier—it was living Indigenous homeland stewarded by the Mississaugas of the Credit First Nation."
         },
         {
-          "id": "wyndham-d2",
+          "id": "dyad-1827-planned-town",
+          "center": "1827 Downtown Spine",
+          "relationLabel": "structured to radiate outward from a central hub by",
+          "left": "Piecemeal riverbank mill cottages without a central plan",
+          "right": "John Galt and the Canada Company's radial survey",
+          "correctSide": "right",
           "startSeconds": 141,
           "endSeconds": 202,
-          "center": "John Galt's 1827 Plan",
-          "left": "European radial fan",
-          "right": "Plain frontier grid",
-          "correctSide": "left",
-          "relationLabel": "modelled on",
-          "feedback": "Galt intentionally oriented downtown's spine along an angled European-inspired fan rather than a plain checkerboard grid."
+          "feedback": "Unlike organic mill villages that grew piecemeal, John Galt and the Canada Company surveyed Guelph in 1827 around a deliberate radial plan and central downtown spine."
         },
         {
-          "id": "wyndham-d3",
+          "id": "dyad-1856-waterfront-rail",
+          "center": "1856–1878 Riverfront & Core Shift",
+          "relationLabel": "accelerated commercial density and stone building because of",
+          "left": "Grand Trunk Railway freight access and local limestone",
+          "right": "Horse-drawn wagon plank roads without rail connections",
+          "correctSide": "left",
           "startSeconds": 202,
           "endSeconds": 446,
-          "center": "1856 Railway Arrival",
-          "left": "Preserved original square",
-          "right": "Reshaped Market & downtown",
-          "correctSide": "right",
-          "relationLabel": "impact",
-          "feedback": "The Grand Trunk Railway cut through the civic core and transformed how goods, people, and streets flowed downtown."
+          "feedback": "The arrival of the Grand Trunk Railway in 1856 turned the Speed River waterfront into a freight corridor and fuelled durable limestone construction across downtown."
         },
         {
-          "id": "wyndham-d4",
+          "id": "dyad-expanding-network",
+          "center": "City-Wide Urban Expansion",
+          "relationLabel": "enabled neighbourhoods to grow beyond walking distance through",
+          "left": "Freight-only rail spurs without local passenger transit",
+          "right": "Layered wagon roads, rail corridors, and streetcars",
+          "correctSide": "right",
           "startSeconds": 446,
           "endSeconds": 520,
-          "center": "Wagon Roads & Streetcars",
-          "left": "Expanded Guelph's reach",
-          "right": "Shrank the town footprint",
-          "correctSide": "left",
-          "relationLabel": "effect",
-          "feedback": "Each transit wave pushed Guelph outward beyond its founding river-to-hilltop core."
+          "feedback": "Successive layers of wagon roads, regional railways, and streetcars connected outlying districts back to the downtown core, turning an early town plan into an interconnected city."
         }
       ]
     },
