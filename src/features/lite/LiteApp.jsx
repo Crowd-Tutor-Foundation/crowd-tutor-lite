@@ -2522,7 +2522,6 @@ export default function LiteApp() {
                   }
                   return (
                     <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                      <ScaffoldMiniMap stack={st.stack} />
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1 font-bold text-slate-700">
                           <GitBranch className="h-3.5 w-3.5 text-teal-600" />
@@ -2646,6 +2645,10 @@ export default function LiteApp() {
                           )}
                         </div>
                       )}
+                      {/* Minimalist support-path mini-map tucked subtly below the question */}
+                      <div className="border-t border-slate-200/70 pt-2.5 opacity-85">
+                        <ScaffoldMiniMap stack={st.stack} />
+                      </div>
                     </div>
                   );
                 })()}
