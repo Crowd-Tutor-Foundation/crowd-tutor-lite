@@ -282,11 +282,559 @@ export const GUELPH_FRANCHISE_DEMO = {
     },
     {
       "id": "ep-wyndham-street",
-      "prerequisites": ["ent-john-galt","ent-canada-company","ent-speed-river","ent-st-georges-square","ent-radial-street-plan"],
+      "prerequisites": [
+        "ent-john-galt",
+        "ent-canada-company",
+        "ent-speed-river",
+        "ent-st-georges-square",
+        "ent-radial-street-plan"
+      ],
       "title": "Wyndham Street: The Novelist's Unauthorized Fan Blueprint",
       "season": 1,
       "tier": 1,
-      "legendOrMysteryTag": "disputed"
+      "legendOrMysteryTag": "disputed",
+      "activities": [
+        {
+          "id": "ep-wyndham-street-meaningful",
+          "conceptId": "ep-wyndham-street",
+          "phase": "meaningful",
+          "type": "choice",
+          "locale": "en-CA",
+          "title": "Wyndham Street: The Fan's Centre Rib",
+          "prompt": "Cold April rain hammers the swollen Speed River as John Galt sinks boot-deep into sucking clay at the edge of St. George's Square. Gripping a water-logged draft, the novelist-turned-superintendent waves over chief surveyor John McDonald and points across the scent of freshly cut cedar chips. Forget the monotonous frontier grid, Galt insists—they are staking an open European fan from this clearing before daylight slips away.\n\nWith a muddy glove, Galt traces the thickest ink line on his soaked parchment: a bold diagonal spine running up from the river flats, cutting straight through the clearing, and climbing toward the high ridge. Think of a handheld folding fan, he tells McDonald—this central street is the sturdy centre rib holding every outer slat in place, turning raw bush into a grand town that draws the eye uphill instead of boxing settlers into endless right angles. The Canada Company Court of Directors back in London never approved this layout, and their orders could arrive any day to halt it. To buy political cover, Galt names the avenue Wyndham Street after George Francis Wyndham, 4th Earl of Egremont, betting an English nobleman's prestige will make distant directors hesitate before pulling up his stakes. Rain streams off McDonald's hat brim as the heavy survey chain clinks in the mud—does McDonald trust a writer's bold geometry in ankle-deep swamp?\n\nBased on Galt's soggy blueprint, what is Wyndham Street meant to be?",
+          "options": [
+            {
+              "id": "opt-central-spine",
+              "label": "An angled central spine—like a folding fan's centre rib—linking the Speed River through St. George's Square uphill, named for an English earl to shield the unapproved plan."
+            },
+            {
+              "id": "opt-frontier-grid",
+              "label": "A standard ninety-degree frontier street ordered by London's directors, dividing the muddy riverside flats into identical rectangular lots."
+            },
+            {
+              "id": "opt-edge-boundary",
+              "label": "A flat outer perimeter lane skirting the southern edge of St. George's Square so survey crews can avoid staking straight into the steep ridge."
+            },
+            {
+              "id": "opt-surveyor-tribute",
+              "label": "A temporary cedar-hauling track beside the river, named in honour of McDonald's survey crew before any permanent streets are chosen."
+            }
+          ],
+          "correctOptionId": "opt-central-spine",
+          "feedbackByOptionId": {
+            "opt-central-spine": "Exactly right. Wyndham Street is the angled central radial spine anchoring Galt's fan-shaped plan from the Speed River through St. George's Square toward the hilltop—and naming it after the 4th Earl of Egremont is Galt's calculated gamble to protect his unauthorized layout from London.",
+            "opt-frontier-grid": "Not quite. Galt is explicitly rejecting the monotonous ninety-degree frontier grid, and London's Canada Company Court of Directors never approved this radial design.",
+            "opt-edge-boundary": "Not quite. Rather than hugging a flat outer edge to dodge the slope, Wyndham Street cuts straight through the heart of St. George's Square and climbs up toward the ridge as the fan's central spine.",
+            "opt-surveyor-tribute": "Not quite. Galt is staking a permanent central avenue, not a temporary logging track, and he names it after George Francis Wyndham, 4th Earl of Egremont, to borrow aristocratic prestige."
+          },
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "narrationText": "Cold April rain hammers the swollen Speed River as John Galt sinks boot-deep into sucking clay at the edge of St. George's Square. Gripping a water-logged draft, the novelist-turned-superintendent waves over chief surveyor John McDonald and points across the scent of freshly cut cedar chips. Forget the monotonous frontier grid, Galt insists—they are staking an open European fan from this clearing before daylight slips away.",
+          "sceneClock": "Dawn"
+        },
+        {
+          "id": "ep-wyndham-street-motivational",
+          "conceptId": "ep-wyndham-street",
+          "phase": "motivational",
+          "type": "choice",
+          "locale": "en-CA",
+          "title": "Mud Trap or Fait Accompli?",
+          "narrationText": "Before McDonald can unroll his chain, Warden of the Forests Dr. William 'Tiger' Dunlop crashes out of the cedar bush with an axe over one shoulder and rain streaming down his wool coat. He slaps a wet hand onto Galt's bleeding parchment, warning that shivering settlers need dry cabins, not diagonal grandstanding that will turn the clearing into a mud trap. Worse, Dunlop snaps, The Canada Company Court of Directors in London never authorized a single angled street and could strip Galt's command before his ink even dries.",
+          "prompt": "Rain is pooling over the bleeding ink, and Dunlop's warning hangs in the wet cedar air. If Galt yields to a plain rectangular frontier grid, he avoids London's anger—yet risks building just another forgettable mud camp. If he stakes the angled spine linking The Speed River through St. George's Square right now, he bets his entire career on an unauthorized plan. What is the decisive gamble that forces both the terrain and distant directors to bend?",
+          "options": [
+            {
+              "id": "opt-stake-spine",
+              "label": "Stake the angled central spine from The Speed River through St. George's Square today, turning the rising ground into an irreversible focal point before London can intervene."
+            },
+            {
+              "id": "opt-frontier-grid",
+              "label": "Fold up the radial parchment and lay a plain frontier grid along the river flats so cabins rise quickly and London sees no disobedience."
+            },
+            {
+              "id": "opt-wait-london",
+              "label": "Halt the survey chains in the downpour and write to The Canada Company Court of Directors for formal approval before cutting a single street."
+            },
+            {
+              "id": "opt-cabin-only",
+              "label": "Let settlers clear random cabin plots around St. George's Square this spring and postpone every street alignment until autumn."
+            }
+          ],
+          "correctOptionId": "opt-stake-spine",
+          "feedbackByOptionId": {
+            "opt-stake-spine": "That is Galt's audacious counter-move. Once cedar stumps are felled and survey stakes lock the diagonal spine into St. George's Square, the town's radial heart becomes a physical fact on the ground—far harder for The Canada Company Court of Directors to erase from across the Atlantic than a line on wet paper.",
+            "opt-frontier-grid": "A plain frontier grid satisfies Dunlop's demand for speed and spares Galt a clash with London, yet it surrenders the very asset that makes the settlement stand apart: a commanding central axis climbing away from The Speed River into a true town centre.",
+            "opt-wait-london": "Waiting months for mail ships to cross the Atlantic leaves shivering settlers stranded in the mud and gives London bureaucrats every excuse to impose a standard, lifeless grid from afar.",
+            "opt-cabin-only": "Scattering unaligned cabins around the clearing guarantees the exact mud-choked chaos Dunlop fears, making it nearly impossible to carve a clean radial centre through St. George's Square later."
+          },
+          "explanation": "On April 23, 1827, Galt faces a paradox: obeying caution protects his title today, yet only an irreversible physical commitment—staking the angled spine between The Speed River and St. George's Square in the rain—can make his unauthorized radial town real before distant directors shut it down.",
+          "transitionLine": "With London's wrath hanging overhead, can Galt answer Dunlop's challenge?",
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "sceneClock": "Mid-morning"
+        },
+        {
+          "id": "ep-wyndham-street-multisensory",
+          "conceptId": "ep-wyndham-street",
+          "phase": "multisensory",
+          "type": "geo_map",
+          "title": "Wyndham Street: Staking the Angled Spine",
+          "prompt": "Trace the wet, rising corridor Galt is carving from Speed River Landing through St. George's Square to the Hilltop Vista, and match each relational cue as the April 23, 1827 field dispatch unfolds.",
+          "narrationText": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats.",
+          "monologueScript": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats. Chief Surveyor John McDonald plants his boots in glacial gravel, steadying the wet chain up toward the Hilltop Vista while keeping the lower southern edge beside Market Square off to the side. Down at Speed River Landing, Warden of the Forests Dr. William 'Tiger' Dunlop warns that rising April mud could bog settlers down before dry shelters stand, yet Galt locks river, square, and ridge into one defiant radial axis.",
+          "dyads": [
+            {
+              "center": "Wyndham Street Spine",
+              "left": "St. George's Square",
+              "right": "Plain Frontier Grid",
+              "correctSide": "left",
+              "relationLabel": "Fans out from",
+              "startSeconds": 0,
+              "endSeconds": 15,
+              "feedback": "Galt's crew drags the iron survey chains straight out of St. George's Square, rejecting a plain frontier grid."
+            },
+            {
+              "center": "Earl of Egremont",
+              "left": "London Boardroom Shield",
+              "right": "Local Timber Tax",
+              "correctSide": "left",
+              "relationLabel": "Provides political",
+              "startSeconds": 15,
+              "endSeconds": 33,
+              "feedback": "Naming the corridor for George Francis Wyndham invokes aristocratic favour to shield the unapproved plan from London directors."
+            },
+            {
+              "center": "Scarlet Sighting Poles",
+              "left": "Market Square Flats",
+              "right": "Hilltop Ridge Vista",
+              "correctSide": "right",
+              "relationLabel": "Climb toward",
+              "startSeconds": 33,
+              "endSeconds": 52,
+              "feedback": "Instead of staying low beside Market Square, McDonald sights the angled line sharply uphill toward the Hilltop Vista."
+            },
+            {
+              "center": "Speed River Landing",
+              "left": "Southern Market Edge",
+              "right": "Central Radial Axis",
+              "correctSide": "right",
+              "relationLabel": "Feeds directly into",
+              "startSeconds": 52,
+              "endSeconds": 70,
+              "feedback": "Despite Dunlop's warning about April mud, the swollen river landing feeds straight into the central radial axis linking water, square, and ridge."
+            }
+          ],
+          "center": {
+            "lat": 43.545,
+            "lng": -80.2485
+          },
+          "zoom": 15,
+          "interactionMode": "trace_route",
+          "markers": [
+            {
+              "id": "river",
+              "label": "Speed River Landing",
+              "lat": 43.547934,
+              "lng": -80.245634,
+              "role": "origin",
+              "description": "Swollen brown water and boot-deep clay where Galt's survey begins under cold April rain."
+            },
+            {
+              "id": "square",
+              "label": "St. George's Square",
+              "lat": 43.545934,
+              "lng": -80.249271,
+              "role": "hub",
+              "description": "Churned clearing of wet stumps and fresh woodchips where the radial streets fan outward."
+            },
+            {
+              "id": "market",
+              "label": "Market Square (City Hall)",
+              "lat": 43.543218,
+              "lng": -80.248736,
+              "role": "distractor",
+              "description": "Lower southern edge ground off the main diagonal axis."
+            },
+            {
+              "id": "hilltop",
+              "label": "Hilltop Vista (28 Norfolk St)",
+              "lat": 43.543029,
+              "lng": -80.251643,
+              "role": "destination",
+              "description": "Wind-whipped high ground overlooking the valley mist that anchors the sightline of Wyndham Street."
+            }
+          ],
+          "targetRoute": [
+            "river",
+            "square",
+            "hilltop"
+          ],
+          "expectedPath": [
+            {
+              "lat": 43.547934,
+              "lng": -80.245634
+            },
+            {
+              "lat": 43.545934,
+              "lng": -80.249271
+            },
+            {
+              "lat": 43.543029,
+              "lng": -80.251643
+            }
+          ],
+          "feedback": {
+            "correct": "You traced the rising radial spine: from Speed River Landing, through the central hub at St. George's Square, straight up to the Hilltop Vista.",
+            "incorrect": "Follow the sighting poles uphill: connect Speed River Landing through St. George's Square to the Hilltop Vista, bypassing the lower Market Square flats."
+          },
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "sceneClock": "Late morning",
+          "defaultLayer": "aerial",
+          "allowDraw": true,
+          "pins": [
+            {
+              "id": "river",
+              "label": "Speed River Landing",
+              "lat": 43.547934,
+              "lng": -80.245634
+            },
+            {
+              "id": "market",
+              "label": "Market Square (City Hall)",
+              "lat": 43.543218,
+              "lng": -80.248736
+            },
+            {
+              "id": "square",
+              "label": "St. George's Square",
+              "lat": 43.545934,
+              "lng": -80.249271
+            },
+            {
+              "id": "hilltop",
+              "label": "Hilltop Vista (28 Norfolk St)",
+              "lat": 43.543029,
+              "lng": -80.251643
+            }
+          ],
+          "paths": [
+            {
+              "id": "wyndham-spine",
+              "kind": "polyline",
+              "label": "Wyndham Street Spine",
+              "color": "#14b8a6",
+              "weight": 5,
+              "points": [
+                [
+                  43.542484,
+                  -80.242855
+                ],
+                [
+                  43.543218,
+                  -80.248736
+                ],
+                [
+                  43.545934,
+                  -80.249271
+                ],
+                [
+                  43.546682,
+                  -80.250222
+                ]
+              ]
+            },
+            {
+              "id": "hilltop-vista",
+              "kind": "polyline",
+              "label": "Hilltop Vista",
+              "color": "#f59e0b",
+              "weight": 4,
+              "dashed": true,
+              "points": [
+                [
+                  43.543218,
+                  -80.248736
+                ],
+                [
+                  43.543029,
+                  -80.251643
+                ]
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Speed River Bank",
+              "center": {
+                "lat": 43.547934,
+                "lng": -80.245634
+              },
+              "zoom": 16,
+              "highlightPinIds": [
+                "river"
+              ],
+              "highlightPathIds": [
+                "wyndham-spine"
+              ],
+              "narrationText": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats."
+            },
+            {
+              "id": "s2",
+              "label": "St. George's Square",
+              "center": {
+                "lat": 43.545934,
+                "lng": -80.249271
+              },
+              "zoom": 17,
+              "highlightPinIds": [
+                "square",
+                "market"
+              ],
+              "highlightPathIds": [
+                "wyndham-spine"
+              ],
+              "narrationText": "Mark the central hub of St. George's Square where Wyndham's five avenues meet."
+            },
+            {
+              "id": "s3",
+              "label": "Hilltop Sightline",
+              "center": {
+                "lat": 43.543123,
+                "lng": -80.25019
+              },
+              "zoom": 16,
+              "highlightPinIds": [
+                "market",
+                "hilltop"
+              ],
+              "highlightPathIds": [
+                "hilltop-vista"
+              ],
+              "narrationText": "Sight west up the rise toward the hilltop crest Galt saved for civic pride."
+            }
+          ]
+        },
+        {
+          "id": "ep-wyndham-street-active",
+          "conceptId": "ep-wyndham-street",
+          "phase": "active",
+          "type": "quiz",
+          "title": "Holding the Diagonal Spine in the Rain",
+          "narrationText": "Halfway up the slick incline, brass links groan in chilled hands as McDonald's chainmen slip backward through churning glacial gravel. Dunlop trudges alongside, pressing Galt to abandon this steep diagonal and survey flat, easy rectangular lots near the water instead. Rain blurs the sightline back toward the grey churn of St. George's Square while every lost minute tightens the knot on McDonald's soaked measuring chain.",
+          "elaborativeCue": "Galt braces his rain-spotted parchment against the wind and taps the centrepiece of his fan: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) linking the Speed River straight through the square to the hilltop focal point. Flanking that spine, three neighbouring ribs hold the geometry together: Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street acting as a cross-axis framing the hilltop sightline.",
+          "prompt": "Galt braces his rain-spotted parchment against the wind and taps the fan's centrepiece: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) driving from the Speed River through the square toward the hilltop, flanked by Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street crossing to frame the hilltop sightline.\n\nAs McDonald's chainmen fight the slipping gravel and Dunlop argues for flat riverfront lots, which line are they straining to hold true—and what role does it play in Galt's plan?",
+          "transitionLine": "Step into the mud beside McDonald and hold the diagonal line true.",
+          "options": [
+            {
+              "id": "opt-wyndham",
+              "label": "Wyndham Street — the angled central spine of the radial fan, tying the Speed River through St. George's Square to the hilltop instead of a plain frontier grid."
+            },
+            {
+              "id": "opt-carden",
+              "label": "Carden Street — the steep central diagonal climbing straight up the ridge from St. George's Square, while Wyndham Street skirts the southern edge near the market clearing."
+            },
+            {
+              "id": "opt-woolwich",
+              "label": "Woolwich Street — the main central spine piercing straight up the gravel incline to the hilltop, while Wyndham Street bends away toward the early outer lots."
+            },
+            {
+              "id": "opt-macdonell",
+              "label": "Macdonell Street — the angled central spine linking the river to the hilltop, while Wyndham Street serves strictly as a cross-axis framing the sightline."
+            }
+          ],
+          "correctOptionId": "opt-wyndham",
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "feedbackByOptionId": {
+            "opt-wyndham": "Spot on. On April 23, 1827, Galt keeps McDonald's soaked chain climbing the steep ridge along Wyndham Street precisely because it serves as the angled central spine connecting the Speed River, St. George's Square, and the hilltop focal point—defying Dunlop's push for an easy, flat frontier grid.",
+            "opt-carden": "Close in geometry, but the roles are swapped. Carden Street anchors the southern edge near the market clearing; it is Wyndham Street ('W' for Walking Way up the ridge) that forms the angled central radial spine climbing from St. George's Square to the hilltop.",
+            "opt-woolwich": "That reverses the two corridors on Galt's soaked sketch. Woolwich Street is the adjacent corridor bending toward the early outer lots, whereas Wyndham Street is the central diagonal spine linking the Speed River through St. George's Square to the hilltop.",
+            "opt-macdonell": "Not quite—you have flipped the spine and its cross-axis. Macdonell Street cuts across to frame the hilltop sightline, while Wyndham Street is the central diagonal spine McDonald's chainmen are hauling uphill from St. George's Square."
+          },
+          "sceneClock": "Early afternoon"
+        },
+        {
+          "id": "ep-wyndham-street-applied",
+          "conceptId": "ep-wyndham-street",
+          "phase": "applied",
+          "type": "scaffold_tree",
+          "title": "Final Strike at the Hilltop",
+          "narrationText": "Gasping through wind-whipped mist, the mud-caked crew hauls the last link onto The Hilltop Focal Point as dusk begins bleeding the light from the sky. Galt stares back down the cleared sightline to verify that the slope locks cleanly onto St. George's Square, while Dunlop points to exhausted, shivering men who cannot swing another axe in the dark. With one iron-shod stake poised over slick limestone and London's next dispatch already sailing toward them, Galt has seconds to call the final strike.",
+          "prompt": "Drive the anchor stake in the dying light, or surrender the ridge tonight? Acting as Galt in this final minute of daylight on April 23, 1827, choose the move that secures the Radial Street Plan without losing the crew to the dark.",
+          "rootQuestion": {
+            "id": "rq-wyndham-hilltop-strike",
+            "prompt": "With one stake poised over slick limestone at The Hilltop Focal Point, Dunlop warning that the crew cannot swing another axe in darkness, and London's next dispatch already at sea, what should Galt order right now?",
+            "options": [
+              {
+                "id": "opt-a",
+                "label": "Drive the single anchor stake now to lock the angled central spine onto St. George's Square, then stand the soaked crew down until dawn."
+              },
+              {
+                "id": "opt-b",
+                "label": "Abandon the ridge and stake a flat, right-angle Frontier Grid along The Speed River flats where torches are easier to hold."
+              },
+              {
+                "id": "opt-c",
+                "label": "Keep the crew swinging axes into the night to clear a full cross-axis and southern market-edge lane before driving any hilltop stake."
+              },
+              {
+                "id": "opt-d",
+                "label": "Pull the iron-shod stake, wait for dry weather and London's approval, and let wagons wear a curving path around early river lots instead."
+              }
+            ],
+            "correctOptionId": "opt-a",
+            "feedbackByOptionId": {
+              "opt-a": "Decisive and sound. Driving the single anchor stake locks the angled central spine between The Hilltop Focal Point and St. George's Square before darkness erases the sightline, while halting axe-work honours Dunlop's warning and leaves secondary cross-axes for daylight.",
+              "opt-b": "Retreating to a right-angle Frontier Grid along the river flats surrenders the elevated sightline and hands London's directors the plain grid Galt is defying.",
+              "opt-c": "Forcing exhausted men to clear secondary cross-axes and edge lanes in the dark risks serious injury and delays the one stake that anchors the entire fan geometry.",
+              "opt-d": "Waiting for London's approval forfeits the initiative while an unapproved plan can still be stopped, and a loose curving wagon path breaks the straight sightline back to St. George's Square."
+            },
+            "subQuestionsByOptionId": {
+              "opt-b": {
+                "id": "sq-wyndham-grid-vs-radial",
+                "prompt": "Look back down the wet slope toward St. George's Square. Why does abandoning the ridge for a right-angle Frontier Grid beside The Speed River defeat Galt's entire day of labour?",
+                "options": [
+                  {
+                    "id": "sq-b-1",
+                    "label": "A flat Frontier Grid severs the angled central spine linking The Hilltop Focal Point to St. George's Square, replacing Galt's fan design with the ordinary layout London expects."
+                  },
+                  {
+                    "id": "sq-b-2",
+                    "label": "Iron-shod survey stakes cannot hold in clay beside The Speed River, whereas limestone on the ridge requires no chaining."
+                  },
+                  {
+                    "id": "sq-b-3",
+                    "label": "A Frontier Grid forces every street to curve around early river lots, making it impossible for wagons to climb the slope."
+                  }
+                ],
+                "correctOptionId": "sq-b-1",
+                "feedbackByOptionId": {
+                  "sq-b-1": "Exactly right. The Radial Street Plan depends on an angled central spine connecting the river crossing through St. George's Square to The Hilltop Focal Point; swapping it for a flat grid erases the radial sightline.",
+                  "sq-b-2": "Not quite—the crew has already chained through the mud up to limestone. The real loss is geometric and political: dropping the radial spine destroys the fan plan itself.",
+                  "sq-b-3": "A Frontier Grid runs in straight perpendicular blocks, not curves; its flaw here is that it abandons the radial sightline anchoring the town to the hilltop."
+                }
+              },
+              "opt-c": {
+                "id": "sq-wyndham-priority-axis",
+                "prompt": "The crew is shivering and cannot safely swing axes after dusk. Which single physical mark must go into the ground tonight so tomorrow's daylight work still radiates from St. George's Square?",
+                "options": [
+                  {
+                    "id": "sq-c-1",
+                    "label": "The southern edge lane beside the river flats, because market lots must be fenced before the ridge is measured."
+                  },
+                  {
+                    "id": "sq-c-2",
+                    "label": "The single hilltop anchor stake fixing the central angled spine onto St. George's Square, leaving secondary cross-axes for morning light."
+                  },
+                  {
+                    "id": "sq-c-3",
+                    "label": "Every cross-axis framing the ridge at once, because a radial fan collapses unless all side streets are cut on the same evening."
+                  }
+                ],
+                "correctOptionId": "sq-c-2",
+                "feedbackByOptionId": {
+                  "sq-c-1": "Market-edge lanes sit along the southern flank and can be laid off the main survey tomorrow; without the hilltop anchor, the central spine loses its alignment.",
+                  "sq-c-2": "Correct. Fixing the central spine between St. George's Square and The Hilltop Focal Point gives tomorrow's rested crew a locked baseline from which every cross-axis can be swung accurately.",
+                  "sq-c-3": "Secondary cross-axes depend on the central spine, not the other way around. Protecting the crew at dusk while planting the main anchor keeps both men and geometry intact."
+                }
+              },
+              "opt-d": {
+                "id": "sq-wyndham-wait-vs-stake",
+                "prompt": "Galt is working without approval from The Canada Company directors in London, and dusk is closing fast. What happens if he pulls the stake to wait for dry weather and London's dispatch?",
+                "options": [
+                  {
+                    "id": "sq-d-1",
+                    "label": "London's directors automatically endorse a radial town plan once settlers wear a curving wagon track between early river lots."
+                  },
+                  {
+                    "id": "sq-d-2",
+                    "label": "Staking tomorrow leaves the cleared sightline unchanged, because wet limestone preserves footprints just as reliably as an iron-shod stake."
+                  },
+                  {
+                    "id": "sq-d-3",
+                    "label": "Delaying lets London's order halt the unapproved plan before it exists on the ground, while an informal curving track destroys the straight central sightline."
+                  }
+                ],
+                "correctOptionId": "sq-d-3",
+                "feedbackByOptionId": {
+                  "sq-d-1": "London favours a plain, predictable grid; an unapproved radial layout only holds leverage once its central spine is physically staked into the ground.",
+                  "sq-d-2": "Rain and mud wash out temporary marks overnight. Only the driven iron-shod stake locks the surveyed sightline down to St. George's Square.",
+                  "sq-d-3": "Spot on. Driving the stake tonight establishes the unapproved radial spine as a physical fact on April 23, 1827, before London's dispatch can stop it."
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "sceneClock": "Late afternoon"
+        },
+        {
+          "id": "ep-wyndham-street-peer",
+          "conceptId": "ep-wyndham-street",
+          "phase": "peer",
+          "type": "peer_commons",
+          "title": "Dusk on the Crest: Defending the Radial Gamble",
+          "narrationText": "The mallet rings against iron and stone, locking the hilltop anchor into place just as a narrow rift in the dusk clouds spills silver light down the raw corridor. From this high crest, Wyndham Street cuts straight through the timber toward St. George's Square and the silver bend of the Speed River below. Whatever London's directors decide when word crosses the Atlantic, one stubborn day in the pouring rain has already stamped an unyielding fan onto the wilderness.",
+          "prompt": "Turn to your partner and write a concise brief (3–5 sentences) explaining why John Galt's angled radial spine along Wyndham Street beats a standard frontier grid on April 23, 1827. Connect the physical terrain from the Speed River through St. George's Square up to this hilltop anchor, weigh one practical risk of defying the Canada Company's London directors in the rain, and end with a question that invites your partner to build a sharper, shared design verdict.",
+          "sentenceStarters": [
+            "Cutting Wyndham Street at an angle from the Speed River to the hilltop crest beats a plain grid because...",
+            "Even with rain-soaked chains and no approval from London, anchoring the fan at St. George's Square solves...",
+            "The real risk John Galt still has to overcome tomorrow is..., so how would you strengthen our argument?"
+          ],
+          "rubric": [
+            {
+              "id": "rubric-terrain-spine",
+              "label": "Grounds the Plan in Physical Terrain",
+              "description": "Explains specifically how Wyndham Street's diagonal corridor links the Speed River bend, St. George's Square, and the hilltop focal point rather than treating the radial street plan as an abstract diagram."
+            },
+            {
+              "id": "rubric-grid-tradeoff",
+              "label": "Weighs Radial Ambition Against Frontier Risk",
+              "description": "Contrasts the visual and civic focus of the radial fan against the practical friction of staking an unapproved layout in pouring rain with distant Canada Company oversight."
+            },
+            {
+              "id": "rubric-rise-above",
+              "label": "Invites a Rise-Above Synthesis",
+              "description": "Closes with a targeted claim or open tension that pushes a classmate to refine, challenge, or combine both perspectives into a stronger planning principle instead of simply agreeing."
+            }
+          ],
+          "riseAbovePrompt": "Read your partner's brief and synthesize both explanations into one shared two-sentence verdict: keep the strongest spatial advantage from their argument, resolve the biggest terrain or governance risk you both spotted on April 23, 1827, and state what makes this radial fan endure.",
+          "sources": [
+            {
+              "slideNumber": 1,
+              "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+              "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+            }
+          ],
+          "sceneClock": "Dusk"
+        }
+      ]
     },
     {
       "id": "ep-prohibition-tunnels-albion",
@@ -392,9 +940,21 @@ export const GUELPH_FRANCHISE_DEMO = {
             }
           ],
           "conceptEdges": [
-            { "fromIndex": 0, "toIndex": 1, "label": "sets site for" },
-            { "fromIndex": 1, "toIndex": 2, "label": "reshaped by" },
-            { "fromIndex": 2, "toIndex": 3, "label": "expands into" }
+            {
+              "fromIndex": 0,
+              "toIndex": 1,
+              "label": "sets site for"
+            },
+            {
+              "fromIndex": 1,
+              "toIndex": 2,
+              "label": "reshaped by"
+            },
+            {
+              "fromIndex": 2,
+              "toIndex": 3,
+              "label": "expands into"
+            }
           ]
         },
         {
@@ -996,1388 +1556,242 @@ export const GUELPH_FRANCHISE_DEMO = {
       }
     },
     {
-      "id": "ep-wyndham-street-m2",
+      "id": "ep-wyndham-street-meaningful",
       "conceptId": "ep-wyndham-street",
-      "phase": "motivational",
-      "type": "micro_sprint",
-      "title": "St. George's Day Gamble",
-      "prompt": "London commissioners never approved a town plan. Why risk your career felling a maple on St. George's Day?",
+      "phase": "meaningful",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "Wyndham Street: The Fan's Centre Rib",
+      "prompt": "Cold April rain hammers the swollen Speed River as John Galt sinks boot-deep into sucking clay at the edge of St. George's Square. Gripping a water-logged draft, the novelist-turned-superintendent waves over chief surveyor John McDonald and points across the scent of freshly cut cedar chips. Forget the monotonous frontier grid, Galt insists—they are staking an open European fan from this clearing before daylight slips away.\n\nWith a muddy glove, Galt traces the thickest ink line on his soaked parchment: a bold diagonal spine running up from the river flats, cutting straight through the clearing, and climbing toward the high ridge. Think of a handheld folding fan, he tells McDonald—this central street is the sturdy centre rib holding every outer slat in place, turning raw bush into a grand town that draws the eye uphill instead of boxing settlers into endless right angles. The Canada Company Court of Directors back in London never approved this layout, and their orders could arrive any day to halt it. To buy political cover, Galt names the avenue Wyndham Street after George Francis Wyndham, 4th Earl of Egremont, betting an English nobleman's prestige will make distant directors hesitate before pulling up his stakes. Rain streams off McDonald's hat brim as the heavy survey chain clinks in the mud—does McDonald trust a writer's bold geometry in ankle-deep swamp?\n\nBased on Galt's soggy blueprint, what is Wyndham Street meant to be?",
       "options": [
         {
-          "id": "a",
-          "label": "To establish an unmistakable Canada Company capital before rival officials or settlers reshaped the tract"
+          "id": "opt-central-spine",
+          "label": "An angled central spine—like a folding fan's centre rib—linking the Speed River through St. George's Square uphill, named for an English earl to shield the unapproved plan."
         },
         {
-          "id": "b",
-          "label": "Because Upper Canada law mandated a tree-felling ceremony before any survey could be recorded"
+          "id": "opt-frontier-grid",
+          "label": "A standard ninety-degree frontier street ordered by London's directors, dividing the muddy riverside flats into identical rectangular lots."
         },
         {
-          "id": "c",
-          "label": "To clear timber specifically for the Grand Trunk Railway viaduct across Market Square"
+          "id": "opt-edge-boundary",
+          "label": "A flat outer perimeter lane skirting the southern edge of St. George's Square so survey crews can avoid staking straight into the steep ridge."
+        },
+        {
+          "id": "opt-surveyor-tribute",
+          "label": "A temporary cedar-hauling track beside the river, named in honour of McDonald's survey crew before any permanent streets are chosen."
         }
       ],
-      "correctOptionId": "a",
+      "correctOptionId": "opt-central-spine",
       "feedbackByOptionId": {
-        "a": "Spot on. Acting on April 23, 1827 without London's sign-off let Galt plant Guelph as the Canada Company's Canadian headquarters—a bold move that later fuelled London's fury.",
-        "b": "Not so. Galt staged the St. George's Day ceremony as theatrical town-founding, not a legal requirement, and he lacked prior authorization from London.",
-        "c": "Wrong century's infrastructure. The Grand Trunk Railway viaduct arrived nearly thirty years later, between 1853 and 1856."
+        "opt-central-spine": "Exactly right. Wyndham Street is the angled central radial spine anchoring Galt's fan-shaped plan from the Speed River through St. George's Square toward the hilltop—and naming it after the 4th Earl of Egremont is Galt's calculated gamble to protect his unauthorized layout from London.",
+        "opt-frontier-grid": "Not quite. Galt is explicitly rejecting the monotonous ninety-degree frontier grid, and London's Canada Company Court of Directors never approved this radial design.",
+        "opt-edge-boundary": "Not quite. Rather than hugging a flat outer edge to dodge the slope, Wyndham Street cuts straight through the heart of St. George's Square and climbs up toward the ridge as the fan's central spine.",
+        "opt-surveyor-tribute": "Not quite. Galt is staking a permanent central avenue, not a temporary logging track, and he names it after George Francis Wyndham, 4th Earl of Egremont, to borrow aristocratic prestige."
       },
-      "narrationText": "On April twenty-third, 1827, rain-soaked axes bit into towering hardwood near the Speed River. Scottish novelist John Galt was carving an audacious European fan street plan out of the Ontario bush—without waiting for permission from his London bosses. Here is the paradox: why risk ruin building a Renaissance capital in the mud?",
-      "audioUrl": ep2M1HookAudio,
-      "byDifficulty": {
-        "easy": [
-          {
-            "id": "wyndham-easy-1",
-            "title": "The Fan's Central Spine",
-            "prompt": "Which street forms the central spine through St. George's Square in John Galt's unauthorized 1827 fan blueprint?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Macdonell Street"
-              },
-              {
-                "id": "b",
-                "label": "Wyndham Street"
-              },
-              {
-                "id": "c",
-                "label": "Quebec Street"
-              }
-            ],
-            "correctOptionId": "b",
-            "feedbackByOptionId": {
-              "a": "Macdonell Street is a vital radiating rib of the fan, not its central axis. Keep tracing back to the street cutting straight through St. George's Square!",
-              "b": "Spot on! Wyndham Street acts as the bold central spine anchoring St. George's Square and organizing Galt's daring vision.",
-              "c": "Quebec Street fans out alongside the central axis rather than forming the spine itself. Let's pinpoint which street anchors the very centre."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-easy-1-a",
-                  "prompt": "In Galt's radial plan, how does Macdonell Street relate to Wyndham Street?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "It fans out as a flanking avenue off the central Wyndham Street spine."
-                    },
-                    {
-                      "id": "y",
-                      "label": "It replaces Wyndham Street as the central line through St. George's Square."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly right—Macdonell Street radiates outward while Wyndham Street holds the centre through St. George's Square.",
-                    "y": "Not quite: Wyndham Street is the central axis, and Macdonell Street is one of the flanking streets radiating from the fan."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-easy-1-c",
-                  "prompt": "Why is Quebec Street confused with Wyndham Street in the downtown fan?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "It radiates from the same focal hub, flanking Wyndham Street rather than forming the central spine."
-                    },
-                    {
-                      "id": "y",
-                      "label": "It was the only street John Galt laid out on April 23, 1827."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Yes! Seeing how Quebec Street flanks the main axis makes Wyndham Street's role as the central spine stand out clearly.",
-                    "y": "Close, but Galt's April 23, 1827 launch anchored the entire radial blueprint around Wyndham Street as the central spine."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-easy-1",
-              "prompt": "Which street forms the central spine through St. George's Square in John Galt's unauthorized 1827 fan blueprint?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Macdonell Street"
-                },
-                {
-                  "id": "b",
-                  "label": "Wyndham Street"
-                },
-                {
-                  "id": "c",
-                  "label": "Quebec Street"
-                }
-              ],
-              "correctOptionId": "b",
-              "feedbackByOptionId": {
-                "a": "Macdonell Street is a vital radiating rib of the fan, not its central axis. Keep tracing back to the street cutting straight through St. George's Square!",
-                "b": "Spot on! Wyndham Street acts as the bold central spine anchoring St. George's Square and organizing Galt's daring vision.",
-                "c": "Quebec Street fans out alongside the central axis rather than forming the spine itself. Let's pinpoint which street anchors the very centre."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-easy-1-a",
-                    "prompt": "In Galt's radial plan, how does Macdonell Street relate to Wyndham Street?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "It fans out as a flanking avenue off the central Wyndham Street spine."
-                      },
-                      {
-                        "id": "y",
-                        "label": "It replaces Wyndham Street as the central line through St. George's Square."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly right—Macdonell Street radiates outward while Wyndham Street holds the centre through St. George's Square.",
-                      "y": "Not quite: Wyndham Street is the central axis, and Macdonell Street is one of the flanking streets radiating from the fan."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-easy-1-c",
-                    "prompt": "Why is Quebec Street confused with Wyndham Street in the downtown fan?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "It radiates from the same focal hub, flanking Wyndham Street rather than forming the central spine."
-                      },
-                      {
-                        "id": "y",
-                        "label": "It was the only street John Galt laid out on April 23, 1827."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Yes! Seeing how Quebec Street flanks the main axis makes Wyndham Street's role as the central spine stand out clearly.",
-                      "y": "Close, but Galt's April 23, 1827 launch anchored the entire radial blueprint around Wyndham Street as the central spine."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-easy-2",
-            "title": "The Priory Land Ripple",
-            "prompt": "Which street juts out awkwardly today because the Canada Company sold the Priory land after firing Galt in 1829?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Carden Street"
-              },
-              {
-                "id": "b",
-                "label": "Quebec Street"
-              },
-              {
-                "id": "c",
-                "label": "Woolwich Street"
-              }
-            ],
-            "correctOptionId": "c",
-            "feedbackByOptionId": {
-              "a": "Carden Street runs along the edge of the downtown core rather than jutting out from the Priory land sale. Let's look closer at the 1829 disruption.",
-              "b": "Quebec Street stayed true to the original fan radiating from St. George's Square. Another nearby street took the brunt of the Priory land sale.",
-              "c": "Right on! When the Canada Company dismissed Galt in 1829 and sold off the Priory land, Woolwich Street was left jutting out from the fan's clean symmetry."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-easy-2-a",
-                  "prompt": "Which event directly caused Woolwich Street, rather than Carden Street, to jut out awkwardly?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "The 1829 sale of the Priory land after the Canada Company fired Galt."
-                    },
-                    {
-                      "id": "y",
-                      "label": "John Galt's decision to spare the maple tree on April 23, 1827."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "You've got it! That 1829 Priory land sale distorted the edge of the fan, leaving Woolwich Street with its distinctive jut.",
-                    "y": "Actually, Galt felled the maple tree on April 23, 1827—and it was the 1829 Priory sale after his firing that made Woolwich Street jut out."
-                  }
-                }
-              ],
-              "b": [
-                {
-                  "id": "fix-wyndham-easy-2-b",
-                  "prompt": "How did the 1829 Priory land sale affect Quebec Street compared to Woolwich Street?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Quebec Street kept its radial alignment, whereas Woolwich Street was forced to jut out."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Quebec Street was erased entirely while Woolwich Street became the central spine."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Nicely done! Separating the intact fan ribs like Quebec Street from Woolwich Street's awkward jut shows how clearly you can read the streetscape.",
-                    "y": "Not quite—Quebec Street survived intact in the fan, Wyndham Street remained the central spine, and Woolwich Street jutted out due to the Priory sale."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-easy-2",
-              "prompt": "Which street juts out awkwardly today because the Canada Company sold the Priory land after firing Galt in 1829?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Carden Street"
-                },
-                {
-                  "id": "b",
-                  "label": "Quebec Street"
-                },
-                {
-                  "id": "c",
-                  "label": "Woolwich Street"
-                }
-              ],
-              "correctOptionId": "c",
-              "feedbackByOptionId": {
-                "a": "Carden Street runs along the edge of the downtown core rather than jutting out from the Priory land sale. Let's look closer at the 1829 disruption.",
-                "b": "Quebec Street stayed true to the original fan radiating from St. George's Square. Another nearby street took the brunt of the Priory land sale.",
-                "c": "Right on! When the Canada Company dismissed Galt in 1829 and sold off the Priory land, Woolwich Street was left jutting out from the fan's clean symmetry."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-easy-2-a",
-                    "prompt": "Which event directly caused Woolwich Street, rather than Carden Street, to jut out awkwardly?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "The 1829 sale of the Priory land after the Canada Company fired Galt."
-                      },
-                      {
-                        "id": "y",
-                        "label": "John Galt's decision to spare the maple tree on April 23, 1827."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "You've got it! That 1829 Priory land sale distorted the edge of the fan, leaving Woolwich Street with its distinctive jut.",
-                      "y": "Actually, Galt felled the maple tree on April 23, 1827—and it was the 1829 Priory sale after his firing that made Woolwich Street jut out."
-                    }
-                  }
-                ],
-                "b": [
-                  {
-                    "id": "fix-wyndham-easy-2-b",
-                    "prompt": "How did the 1829 Priory land sale affect Quebec Street compared to Woolwich Street?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Quebec Street kept its radial alignment, whereas Woolwich Street was forced to jut out."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Quebec Street was erased entirely while Woolwich Street became the central spine."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Nicely done! Separating the intact fan ribs like Quebec Street from Woolwich Street's awkward jut shows how clearly you can read the streetscape.",
-                      "y": "Not quite—Quebec Street survived intact in the fan, Wyndham Street remained the central spine, and Woolwich Street jutted out due to the Priory sale."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-easy-3",
-            "title": "Fact Over Folklore",
-            "prompt": "Whose supposed handprint inspired the famous myth about Wyndham Street's fan layout that Gilbert Stelter later disputed?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Charles Prior"
-              },
-              {
-                "id": "b",
-                "label": "John Galt"
-              },
-              {
-                "id": "c",
-                "label": "Gilbert Stelter"
-              }
-            ],
-            "correctOptionId": "a",
-            "feedbackByOptionId": {
-              "a": "Well done! The colourful legend credits Charles Prior's handprint for the splayed avenues, though historian Gilbert Stelter challenges that folklore.",
-              "b": "John Galt was the visionary novelist behind the unauthorized blueprint, not the figure in the handprint myth. Let's untangle who belongs to the legend.",
-              "c": "Gilbert Stelter is the historian who disputed the handprint story rather than its originator! Let's check whose handprint sparked the myth."
-            },
-            "subQuestionsByOptionId": {
-              "b": [
-                {
-                  "id": "fix-wyndham-easy-3-b",
-                  "prompt": "How do John Galt and Charles Prior differ in the story of Wyndham Street's fan blueprint?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Galt launched the unauthorized plan by felling the maple tree, whereas Prior is linked to the disputed handprint myth."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Galt invented the handprint myth in 1829 after Charles Prior fired him from the Canada Company."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Great distinction! Remembering Galt as the bold planner and Prior as the figure in the disputed myth keeps history and legend cleanly separated.",
-                    "y": "In fact, the Canada Company fired Galt in 1829; Galt initiated the blueprint, while Charles Prior is the figure behind the disputed handprint myth."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-easy-3-c",
-                  "prompt": "What role does Gilbert Stelter play in our understanding of Wyndham Street's radiating plan?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "He is the historian who disputes the Charles Prior handprint myth."
-                    },
-                    {
-                      "id": "y",
-                      "label": "He was Galt's surveyor who pressed his handprint into the 1827 map."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly! Stelter's research reminds us to look beyond charming folklore to appreciate intentional urban design.",
-                    "y": "Not quite—Gilbert Stelter is a modern historian who questioned the Charles Prior handprint story."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-easy-3",
-              "prompt": "Whose supposed handprint inspired the famous myth about Wyndham Street's fan layout that Gilbert Stelter later disputed?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Charles Prior"
-                },
-                {
-                  "id": "b",
-                  "label": "John Galt"
-                },
-                {
-                  "id": "c",
-                  "label": "Gilbert Stelter"
-                }
-              ],
-              "correctOptionId": "a",
-              "feedbackByOptionId": {
-                "a": "Well done! The colourful legend credits Charles Prior's handprint for the splayed avenues, though historian Gilbert Stelter challenges that folklore.",
-                "b": "John Galt was the visionary novelist behind the unauthorized blueprint, not the figure in the handprint myth. Let's untangle who belongs to the legend.",
-                "c": "Gilbert Stelter is the historian who disputed the handprint story rather than its originator! Let's check whose handprint sparked the myth."
-              },
-              "subQuestionsByOptionId": {
-                "b": [
-                  {
-                    "id": "fix-wyndham-easy-3-b",
-                    "prompt": "How do John Galt and Charles Prior differ in the story of Wyndham Street's fan blueprint?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Galt launched the unauthorized plan by felling the maple tree, whereas Prior is linked to the disputed handprint myth."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Galt invented the handprint myth in 1829 after Charles Prior fired him from the Canada Company."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Great distinction! Remembering Galt as the bold planner and Prior as the figure in the disputed myth keeps history and legend cleanly separated.",
-                      "y": "In fact, the Canada Company fired Galt in 1829; Galt initiated the blueprint, while Charles Prior is the figure behind the disputed handprint myth."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-easy-3-c",
-                    "prompt": "What role does Gilbert Stelter play in our understanding of Wyndham Street's radiating plan?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "He is the historian who disputes the Charles Prior handprint myth."
-                      },
-                      {
-                        "id": "y",
-                        "label": "He was Galt's surveyor who pressed his handprint into the 1827 map."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly! Stelter's research reminds us to look beyond charming folklore to appreciate intentional urban design.",
-                      "y": "Not quite—Gilbert Stelter is a modern historian who questioned the Charles Prior handprint story."
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ],
-        "medium": [
-          {
-            "id": "wyndham-med-1",
-            "title": "Anchoring an Audacious Plan",
-            "prompt": "On April 23, 1827, John Galt felled a maple tree without London's permission to launch a daring fan blueprint. How does Wyndham Street anchor that vision?",
-            "options": [
-              {
-                "id": "a",
-                "label": "It runs horizontally along the southern edge like Carden Street to frame the outer boundary."
-              },
-              {
-                "id": "b",
-                "label": "It serves as the central spine cutting straight through St. George's Square to organize the radiating avenues."
-              },
-              {
-                "id": "c",
-                "label": "It bends sharply around the Priory grounds like Woolwich Street to protect early company lots."
-              }
-            ],
-            "correctOptionId": "b",
-            "feedbackByOptionId": {
-              "a": "That describes an edge street rather than the heart of Galt's radial geometry. Think about which street commands the focal square.",
-              "b": "Brilliant! Galt turned an unauthorized moment in the forest into an enduring civic centrepiece, using Wyndham Street to carry the eye straight through St. George's Square.",
-              "c": "Bending around the Priory land describes Woolwich Street's later distortion, not Wyndham Street's purposeful central line."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-med-1-a",
-                  "prompt": "Why is comparing Wyndham Street to Carden Street misleading when mapping Galt's fan?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Wyndham Street cuts directly through St. George's Square as the central spine, unlike outer streets such as Carden Street."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Carden Street was the unauthorized axis felled on April 23, 1827, while Wyndham Street came later."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Spot on! Recognizing Wyndham Street as the central spine through St. George's Square brings the whole radial blueprint into focus.",
-                    "y": "Actually, Wyndham Street was the heart of Galt's April 23, 1827 radial design through St. George's Square."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-med-1-c",
-                  "prompt": "Which street actually shows the awkward bend caused by the Priory land, rather than anchoring the fan's centre?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Woolwich Street, which juts out because the Canada Company sold the Priory land in 1829."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Macdonell Street, which was redirected around St. George's Square by London directors."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Right! Once you separate Woolwich Street's 1829 detour from Wyndham Street's central spine, the town plan tells a crystal-clear story.",
-                    "y": "Not quite—Macdonell Street remained a radiating fan rib, whereas Woolwich Street jutted out after the 1829 Priory land sale."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-med-1",
-              "prompt": "On April 23, 1827, John Galt felled a maple tree without London's permission to launch a daring fan blueprint. How does Wyndham Street anchor that vision?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "It runs horizontally along the southern edge like Carden Street to frame the outer boundary."
-                },
-                {
-                  "id": "b",
-                  "label": "It serves as the central spine cutting straight through St. George's Square to organize the radiating avenues."
-                },
-                {
-                  "id": "c",
-                  "label": "It bends sharply around the Priory grounds like Woolwich Street to protect early company lots."
-                }
-              ],
-              "correctOptionId": "b",
-              "feedbackByOptionId": {
-                "a": "That describes an edge street rather than the heart of Galt's radial geometry. Think about which street commands the focal square.",
-                "b": "Brilliant! Galt turned an unauthorized moment in the forest into an enduring civic centrepiece, using Wyndham Street to carry the eye straight through St. George's Square.",
-                "c": "Bending around the Priory land describes Woolwich Street's later distortion, not Wyndham Street's purposeful central line."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-med-1-a",
-                    "prompt": "Why is comparing Wyndham Street to Carden Street misleading when mapping Galt's fan?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Wyndham Street cuts directly through St. George's Square as the central spine, unlike outer streets such as Carden Street."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Carden Street was the unauthorized axis felled on April 23, 1827, while Wyndham Street came later."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Spot on! Recognizing Wyndham Street as the central spine through St. George's Square brings the whole radial blueprint into focus.",
-                      "y": "Actually, Wyndham Street was the heart of Galt's April 23, 1827 radial design through St. George's Square."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-med-1-c",
-                    "prompt": "Which street actually shows the awkward bend caused by the Priory land, rather than anchoring the fan's centre?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Woolwich Street, which juts out because the Canada Company sold the Priory land in 1829."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Macdonell Street, which was redirected around St. George's Square by London directors."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Right! Once you separate Woolwich Street's 1829 detour from Wyndham Street's central spine, the town plan tells a crystal-clear story.",
-                      "y": "Not quite—Macdonell Street remained a radiating fan rib, whereas Woolwich Street jutted out after the 1829 Priory land sale."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-med-2",
-            "title": "Fallout of 1829",
-            "prompt": "Why did the Canada Company's decision to fire John Galt in 1829 leave a lasting mark on the street geometry surrounding Wyndham Street?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Selling the Priory land broke the planned symmetry, causing Woolwich Street to jut out irregularly."
-              },
-              {
-                "id": "b",
-                "label": "London directors immediately erased Macdonell Street and Quebec Street from the fan to punish Galt's ambition."
-              },
-              {
-                "id": "c",
-                "label": "Surveyors shifted St. George's Square onto Carden Street to honour the company's new leadership."
-              }
-            ],
-            "correctOptionId": "a",
-            "feedbackByOptionId": {
-              "a": "Spot on! Even after corporate pushback fired Galt and sold the Priory land—making Woolwich Street jut out—his core fan centred on Wyndham Street endured.",
-              "b": "Thankfully, Macdonell and Quebec Streets remained intact as classic ribs of Galt's fan! The real geometric disruption happened elsewhere.",
-              "c": "St. George's Square stayed anchored squarely on Wyndham Street rather than moving to Carden Street. Let's trace where the 1829 sale actually left its scar."
-            },
-            "subQuestionsByOptionId": {
-              "b": [
-                {
-                  "id": "fix-wyndham-med-2-b",
-                  "prompt": "What actually happened to Macdonell Street and Quebec Street versus Woolwich Street after Galt was fired in 1829?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Macdonell and Quebec Streets kept radiating from Wyndham Street, while the Priory sale made Woolwich Street jut out."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Macdonell and Quebec Streets were closed off and merged into Carden Street."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Yes! Seeing how Galt's core fan survived while Woolwich Street absorbed the impact of the Priory sale shows real mastery of the layout.",
-                    "y": "Actually, Macdonell and Quebec Streets both survived in the radial fan; it was Woolwich Street that jutted out after the Priory land sale."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-med-2-c",
-                  "prompt": "Which street remained the home of St. George's Square despite Galt's 1829 dismissal?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Wyndham Street, while the Priory sale instead forced Woolwich Street to jut out."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Carden Street, after London directors dismantled Wyndham Street's fan."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly! Galt's bold centrepiece on Wyndham Street outlasted his firing, leaving Woolwich Street as the telltale quirk from the Priory sale.",
-                    "y": "Not quite—Wyndham Street kept St. George's Square as its hub, while the 1829 Priory sale altered Woolwich Street."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-med-2",
-              "prompt": "Why did the Canada Company's decision to fire John Galt in 1829 leave a lasting mark on the street geometry surrounding Wyndham Street?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Selling the Priory land broke the planned symmetry, causing Woolwich Street to jut out irregularly."
-                },
-                {
-                  "id": "b",
-                  "label": "London directors immediately erased Macdonell Street and Quebec Street from the fan to punish Galt's ambition."
-                },
-                {
-                  "id": "c",
-                  "label": "Surveyors shifted St. George's Square onto Carden Street to honour the company's new leadership."
-                }
-              ],
-              "correctOptionId": "a",
-              "feedbackByOptionId": {
-                "a": "Spot on! Even after corporate pushback fired Galt and sold the Priory land—making Woolwich Street jut out—his core fan centred on Wyndham Street endured.",
-                "b": "Thankfully, Macdonell and Quebec Streets remained intact as classic ribs of Galt's fan! The real geometric disruption happened elsewhere.",
-                "c": "St. George's Square stayed anchored squarely on Wyndham Street rather than moving to Carden Street. Let's trace where the 1829 sale actually left its scar."
-              },
-              "subQuestionsByOptionId": {
-                "b": [
-                  {
-                    "id": "fix-wyndham-med-2-b",
-                    "prompt": "What actually happened to Macdonell Street and Quebec Street versus Woolwich Street after Galt was fired in 1829?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Macdonell and Quebec Streets kept radiating from Wyndham Street, while the Priory sale made Woolwich Street jut out."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Macdonell and Quebec Streets were closed off and merged into Carden Street."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Yes! Seeing how Galt's core fan survived while Woolwich Street absorbed the impact of the Priory sale shows real mastery of the layout.",
-                      "y": "Actually, Macdonell and Quebec Streets both survived in the radial fan; it was Woolwich Street that jutted out after the Priory land sale."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-med-2-c",
-                    "prompt": "Which street remained the home of St. George's Square despite Galt's 1829 dismissal?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Wyndham Street, while the Priory sale instead forced Woolwich Street to jut out."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Carden Street, after London directors dismantled Wyndham Street's fan."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly! Galt's bold centrepiece on Wyndham Street outlasted his firing, leaving Woolwich Street as the telltale quirk from the Priory sale.",
-                      "y": "Not quite—Wyndham Street kept St. George's Square as its hub, while the 1829 Priory sale altered Woolwich Street."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-med-3",
-            "title": "Separating Legend from Design",
-            "prompt": "As a researcher explaining how Wyndham Street's radiating fan took shape, why is it important to cite historian Gilbert Stelter?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Stelter proved that Charles Prior pressed his hand into wet clay to map Wyndham, Macdonell, and Quebec Streets."
-              },
-              {
-                "id": "b",
-                "label": "Stelter confirmed that London directors quietly approved Galt's April 23, 1827 maple-felling ceremony in advance."
-              },
-              {
-                "id": "c",
-                "label": "Stelter disputed the Charles Prior handprint myth, pointing toward deliberate civic planning rather than folk legend."
-              }
-            ],
-            "correctOptionId": "c",
-            "feedbackByOptionId": {
-              "a": "Careful—Stelter actually challenges that very story rather than proving it! Let's revisit what his scholarship argues.",
-              "b": "In reality, Galt felled the maple tree on April 23, 1827 without London's permission, which fueled the later corporate conflict.",
-              "c": "Sharp thinking! Honouring Galt's achievement means replacing the catchy Charles Prior handprint myth with Stelter's evidence-based look at intentional planning."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-med-3-a",
-                  "prompt": "What stance does Gilbert Stelter actually take toward the Charles Prior handprint story?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "He disputes the handprint myth as an explanation for the fan centred on Wyndham Street."
-                    },
-                    {
-                      "id": "y",
-                      "label": "He treats the handprint story as the primary blueprint Galt followed on April 23, 1827."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly right—Stelter pushes back against the Charles Prior myth so we credit deliberate planning instead.",
-                    "y": "Not quite: Stelter explicitly disputes the Charles Prior handprint myth rather than endorsing it."
-                  }
-                }
-              ],
-              "b": [
-                {
-                  "id": "fix-wyndham-med-3-b",
-                  "prompt": "How did London's Canada Company directors view Galt's April 23, 1827 blueprint launch?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Galt acted without London's permission, and the company later fired him in 1829."
-                    },
-                    {
-                      "id": "y",
-                      "label": "London pre-approved the fan blueprint and celebrated it alongside Charles Prior."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Bingo! Galt's willingness to act without permission in 1827—and his firing in 1829—are key to appreciating why Wyndham Street still stands as his bold legacy.",
-                    "y": "Actually, Galt had no London permission when he felled the maple tree on April 23, 1827, and tensions led to his 1829 dismissal."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-med-3",
-              "prompt": "As a researcher explaining how Wyndham Street's radiating fan took shape, why is it important to cite historian Gilbert Stelter?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Stelter proved that Charles Prior pressed his hand into wet clay to map Wyndham, Macdonell, and Quebec Streets."
-                },
-                {
-                  "id": "b",
-                  "label": "Stelter confirmed that London directors quietly approved Galt's April 23, 1827 maple-felling ceremony in advance."
-                },
-                {
-                  "id": "c",
-                  "label": "Stelter disputed the Charles Prior handprint myth, pointing toward deliberate civic planning rather than folk legend."
-                }
-              ],
-              "correctOptionId": "c",
-              "feedbackByOptionId": {
-                "a": "Careful—Stelter actually challenges that very story rather than proving it! Let's revisit what his scholarship argues.",
-                "b": "In reality, Galt felled the maple tree on April 23, 1827 without London's permission, which fueled the later corporate conflict.",
-                "c": "Sharp thinking! Honouring Galt's achievement means replacing the catchy Charles Prior handprint myth with Stelter's evidence-based look at intentional planning."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-med-3-a",
-                    "prompt": "What stance does Gilbert Stelter actually take toward the Charles Prior handprint story?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "He disputes the handprint myth as an explanation for the fan centred on Wyndham Street."
-                      },
-                      {
-                        "id": "y",
-                        "label": "He treats the handprint story as the primary blueprint Galt followed on April 23, 1827."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly right—Stelter pushes back against the Charles Prior myth so we credit deliberate planning instead.",
-                      "y": "Not quite: Stelter explicitly disputes the Charles Prior handprint myth rather than endorsing it."
-                    }
-                  }
-                ],
-                "b": [
-                  {
-                    "id": "fix-wyndham-med-3-b",
-                    "prompt": "How did London's Canada Company directors view Galt's April 23, 1827 blueprint launch?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Galt acted without London's permission, and the company later fired him in 1829."
-                      },
-                      {
-                        "id": "y",
-                        "label": "London pre-approved the fan blueprint and celebrated it alongside Charles Prior."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Bingo! Galt's willingness to act without permission in 1827—and his firing in 1829—are key to appreciating why Wyndham Street still stands as his bold legacy.",
-                      "y": "Actually, Galt had no London permission when he felled the maple tree on April 23, 1827, and tensions led to his 1829 dismissal."
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ],
-        "hard": [
-          {
-            "id": "wyndham-hard-1",
-            "title": "Reading the Streetscape Narrative",
-            "prompt": "Imagine leading a heritage walking tour celebrating Galt's audacity. How should you contrast Wyndham Street with Macdonell, Quebec, and Woolwich Streets to tell the complete story?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Present Woolwich Street as Galt's primary axial spine, while treating Wyndham, Macdonell, and Quebec Streets as accidental deviations from the 1829 Priory sale."
-              },
-              {
-                "id": "b",
-                "label": "Position Wyndham Street as the central spine through St. George's Square flanked by Macdonell and Quebec Streets, while Woolwich Street's jut reflects the 1829 Priory sale after Galt's firing."
-              },
-              {
-                "id": "c",
-                "label": "Highlight Carden Street and Woolwich Street as the original 1827 handprint lines designed by Charles Prior before Galt joined the Canada Company."
-              }
-            ],
-            "correctOptionId": "b",
-            "feedbackByOptionId": {
-              "a": "That reverses the streetscape's real drama: Wyndham—not Woolwich—anchors the fan, and Woolwich's awkward angle is the telltale trace of the 1829 Priory sale.",
-              "b": "Masterful synthesis! Your tour honours Galt's unauthorized 1827 blueprint at Wyndham Street while showing how Macdonell, Quebec, and Woolwich Streets each record a different chapter of ambition and corporate fallout.",
-              "c": "Careful not to blend folklore with the wrong streets: Charles Prior's handprint is a disputed myth, and Galt initiated the fan centred on Wyndham Street on April 23, 1827."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-hard-1-a",
-                  "prompt": "Which pair of streets accurately pairs Galt's intact central spine with the street distorted by the 1829 Priory sale?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Wyndham Street is the central spine; Woolwich Street is the one that juts out from the Priory sale."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Woolwich Street is the central spine; Wyndham Street is the one that juts out from the Priory sale."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Locked in! Keeping Wyndham as the central axis and Woolwich as the 1829 Priory distortion makes the entire street map legible.",
-                    "y": "Flip those two around: Wyndham Street runs straight through St. George's Square as the spine, whereas Woolwich Street juts out after the 1829 Priory sale."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-hard-1-c",
-                  "prompt": "Why does attributing the 1827 fan to Charles Prior's handprint on Carden and Woolwich Streets miss the mark?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Galt initiated the fan around Wyndham Street on April 23, 1827, and Gilbert Stelter disputes the Prior handprint myth."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Charles Prior actually designed St. George's Square in 1829 after buying the Priory land from Galt."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Right on! You've separated Galt's unauthorized 1827 initiative around Wyndham Street from both the disputed Prior myth and the later Priory sale.",
-                    "y": "Actually, the Canada Company fired Galt in 1829 and sold the Priory land (affecting Woolwich Street), while Stelter disputes the Prior handprint myth."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-hard-1",
-              "prompt": "Imagine leading a heritage walking tour celebrating Galt's audacity. How should you contrast Wyndham Street with Macdonell, Quebec, and Woolwich Streets to tell the complete story?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Present Woolwich Street as Galt's primary axial spine, while treating Wyndham, Macdonell, and Quebec Streets as accidental deviations from the 1829 Priory sale."
-                },
-                {
-                  "id": "b",
-                  "label": "Position Wyndham Street as the central spine through St. George's Square flanked by Macdonell and Quebec Streets, while Woolwich Street's jut reflects the 1829 Priory sale after Galt's firing."
-                },
-                {
-                  "id": "c",
-                  "label": "Highlight Carden Street and Woolwich Street as the original 1827 handprint lines designed by Charles Prior before Galt joined the Canada Company."
-                }
-              ],
-              "correctOptionId": "b",
-              "feedbackByOptionId": {
-                "a": "That reverses the streetscape's real drama: Wyndham—not Woolwich—anchors the fan, and Woolwich's awkward angle is the telltale trace of the 1829 Priory sale.",
-                "b": "Masterful synthesis! Your tour honours Galt's unauthorized 1827 blueprint at Wyndham Street while showing how Macdonell, Quebec, and Woolwich Streets each record a different chapter of ambition and corporate fallout.",
-                "c": "Careful not to blend folklore with the wrong streets: Charles Prior's handprint is a disputed myth, and Galt initiated the fan centred on Wyndham Street on April 23, 1827."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-hard-1-a",
-                    "prompt": "Which pair of streets accurately pairs Galt's intact central spine with the street distorted by the 1829 Priory sale?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Wyndham Street is the central spine; Woolwich Street is the one that juts out from the Priory sale."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Woolwich Street is the central spine; Wyndham Street is the one that juts out from the Priory sale."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Locked in! Keeping Wyndham as the central axis and Woolwich as the 1829 Priory distortion makes the entire street map legible.",
-                      "y": "Flip those two around: Wyndham Street runs straight through St. George's Square as the spine, whereas Woolwich Street juts out after the 1829 Priory sale."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-hard-1-c",
-                    "prompt": "Why does attributing the 1827 fan to Charles Prior's handprint on Carden and Woolwich Streets miss the mark?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Galt initiated the fan around Wyndham Street on April 23, 1827, and Gilbert Stelter disputes the Prior handprint myth."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Charles Prior actually designed St. George's Square in 1829 after buying the Priory land from Galt."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Right on! You've separated Galt's unauthorized 1827 initiative around Wyndham Street from both the disputed Prior myth and the later Priory sale.",
-                      "y": "Actually, the Canada Company fired Galt in 1829 and sold the Priory land (affecting Woolwich Street), while Stelter disputes the Prior handprint myth."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-hard-2",
-            "title": "Vision Versus Bureaucracy",
-            "prompt": "Why does Wyndham Street serve as an inspiring case study in bold initiative colliding with corporate bureaucracy?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Galt compromised his radial plan on April 23, 1827 to appease London, making Carden Street the main spine and leaving Wyndham Street unfinished."
-              },
-              {
-                "id": "b",
-                "label": "The Canada Company rewarded Galt in 1829 by naming St. George's Square after him and extending Macdonell Street cleanly through the Priory lands."
-              },
-              {
-                "id": "c",
-                "label": "Galt launched the fan blueprint centred on Wyndham Street without London's permission, creating an enduring civic hub even though he was fired in 1829 and Woolwich Street's edge was fragmented."
-              }
-            ],
-            "correctOptionId": "c",
-            "feedbackByOptionId": {
-              "a": "Galt didn't compromise on April 23, 1827—he boldly felled the maple tree without permission and kept Wyndham Street as the uncompromising central spine.",
-              "b": "Far from rewarding him, the Canada Company fired Galt in 1829 and sold the Priory land, leaving Woolwich Street jutting out.",
-              "c": "Spot on! That tension—taking an unauthorized creative leap in 1827, paying the career price in 1829, yet leaving a timeless centrepiece on Wyndham Street—is what makes this story so compelling."
-            },
-            "subQuestionsByOptionId": {
-              "a": [
-                {
-                  "id": "fix-wyndham-hard-2-a",
-                  "prompt": "How did Galt treat London's authority when he felled the maple tree on April 23, 1827?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "He proceeded without London's permission, centering his radial plan on Wyndham Street rather than yielding to Carden Street."
-                    },
-                    {
-                      "id": "y",
-                      "label": "He waited for London's written licence before laying out Macdonell and Quebec Streets."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly! His refusal to wait for distant approval turned Wyndham Street into a lasting symbol of creative nerve.",
-                    "y": "Actually, acting without London's permission on April 23, 1827 is the defining feature of Galt's unauthorized blueprint."
-                  }
-                }
-              ],
-              "b": [
-                {
-                  "id": "fix-wyndham-hard-2-b",
-                  "prompt": "What actually happened between Galt and the Canada Company in 1829?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "The company fired Galt and sold the Priory land, causing Woolwich Street to jut out."
-                    },
-                    {
-                      "id": "y",
-                      "label": "The company promoted Galt after Gilbert Stelter validated Charles Prior's handprint map."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "That's it! Understanding the 1829 firing and Priory sale explains both Galt's personal sacrifice and Woolwich Street's quirk.",
-                    "y": "Not quite—Galt was fired in 1829, the Priory land was sold, and historian Gilbert Stelter disputes the Prior handprint myth."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-hard-2",
-              "prompt": "Why does Wyndham Street serve as an inspiring case study in bold initiative colliding with corporate bureaucracy?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Galt compromised his radial plan on April 23, 1827 to appease London, making Carden Street the main spine and leaving Wyndham Street unfinished."
-                },
-                {
-                  "id": "b",
-                  "label": "The Canada Company rewarded Galt in 1829 by naming St. George's Square after him and extending Macdonell Street cleanly through the Priory lands."
-                },
-                {
-                  "id": "c",
-                  "label": "Galt launched the fan blueprint centred on Wyndham Street without London's permission, creating an enduring civic hub even though he was fired in 1829 and Woolwich Street's edge was fragmented."
-                }
-              ],
-              "correctOptionId": "c",
-              "feedbackByOptionId": {
-                "a": "Galt didn't compromise on April 23, 1827—he boldly felled the maple tree without permission and kept Wyndham Street as the uncompromising central spine.",
-                "b": "Far from rewarding him, the Canada Company fired Galt in 1829 and sold the Priory land, leaving Woolwich Street jutting out.",
-                "c": "Spot on! That tension—taking an unauthorized creative leap in 1827, paying the career price in 1829, yet leaving a timeless centrepiece on Wyndham Street—is what makes this story so compelling."
-              },
-              "subQuestionsByOptionId": {
-                "a": [
-                  {
-                    "id": "fix-wyndham-hard-2-a",
-                    "prompt": "How did Galt treat London's authority when he felled the maple tree on April 23, 1827?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "He proceeded without London's permission, centering his radial plan on Wyndham Street rather than yielding to Carden Street."
-                      },
-                      {
-                        "id": "y",
-                        "label": "He waited for London's written licence before laying out Macdonell and Quebec Streets."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly! His refusal to wait for distant approval turned Wyndham Street into a lasting symbol of creative nerve.",
-                      "y": "Actually, acting without London's permission on April 23, 1827 is the defining feature of Galt's unauthorized blueprint."
-                    }
-                  }
-                ],
-                "b": [
-                  {
-                    "id": "fix-wyndham-hard-2-b",
-                    "prompt": "What actually happened between Galt and the Canada Company in 1829?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "The company fired Galt and sold the Priory land, causing Woolwich Street to jut out."
-                      },
-                      {
-                        "id": "y",
-                        "label": "The company promoted Galt after Gilbert Stelter validated Charles Prior's handprint map."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "That's it! Understanding the 1829 firing and Priory sale explains both Galt's personal sacrifice and Woolwich Street's quirk.",
-                      "y": "Not quite—Galt was fired in 1829, the Priory land was sold, and historian Gilbert Stelter disputes the Prior handprint myth."
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wyndham-hard-3",
-            "title": "Rebutting the Myth",
-            "prompt": "Suppose a classmate argues that Guelph's downtown fan was purely a lucky accident from Charles Prior's handprint and that Woolwich Street's angle proves nobody had a plan. Which evidence-based rebuttal best honours the historical record?",
-            "options": [
-              {
-                "id": "a",
-                "label": "Gilbert Stelter disputes the Prior handprint myth, and Woolwich Street's irregular jut stems from the 1829 Priory land sale after Galt's firing—not from a lack of structure around Wyndham Street's central spine."
-              },
-              {
-                "id": "b",
-                "label": "Charles Prior's handprint actually shaped Carden Street rather than Wyndham Street, while Macdonell and Quebec Streets were added decades later without Galt's involvement."
-              },
-              {
-                "id": "c",
-                "label": "Galt's April 23, 1827 maple felling was sanctioned by London specifically to test Prior's handprint layout before expanding Woolwich Street into the central spine."
-              }
-            ],
-            "correctOptionId": "a",
-            "feedbackByOptionId": {
-              "a": "Outstanding! You dismantle both halves of the misconception at once—using Gilbert Stelter's critique of the Prior myth and showing how the 1829 Priory sale explains Woolwich Street without diminishing Galt's intentional design on Wyndham Street.",
-              "b": "Careful: attributing the handprint to Carden Street still treats the myth as fact, and Macdonell and Quebec Streets belong right at the heart of Galt's radiating fan.",
-              "c": "Remember that Galt acted without London's permission on April 23, 1827, and Wyndham Street—not Woolwich Street—is the central spine through St. George's Square."
-            },
-            "subQuestionsByOptionId": {
-              "b": [
-                {
-                  "id": "fix-wyndham-hard-3-b",
-                  "prompt": "How should you address the Charles Prior handprint claim directly instead of moving it to Carden Street?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Point out that historian Gilbert Stelter disputes the handprint myth altogether, highlighting intentional planning around Wyndham Street."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Argue that Macdonell and Quebec Streets were never part of Galt's 1827 blueprint."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Exactly! Challenging the myth directly with Stelter's research gives credit where it's due: deliberate urban vision centred on Wyndham Street.",
-                    "y": "Actually, Macdonell and Quebec Streets are classic ribs flanking Wyndham Street; the stronger rebuttal is citing Stelter's critique of the Prior myth."
-                  }
-                }
-              ],
-              "c": [
-                {
-                  "id": "fix-wyndham-hard-3-c",
-                  "prompt": "Why does Woolwich Street's irregular angle NOT prove that Galt's 1827 fan lacked a deliberate plan?",
-                  "options": [
-                    {
-                      "id": "x",
-                      "label": "Because Woolwich Street's jut was caused later in 1829 when the Canada Company fired Galt and sold the Priory land."
-                    },
-                    {
-                      "id": "y",
-                      "label": "Because London directors forced Galt to make Woolwich Street the central spine through St. George's Square."
-                    }
-                  ],
-                  "correctOptionId": "x",
-                  "feedbackByOptionId": {
-                    "x": "Spot on! Separating Galt's 1827 vision from the 1829 Priory land sale lets you defend the clarity of the Wyndham Street blueprint with confidence.",
-                    "y": "Not quite—Wyndham Street remained the central spine through St. George's Square, and Woolwich Street's jut came from the 1829 Priory sale after Galt's firing."
-                  }
-                }
-              ]
-            },
-            "type": "scaffold_tree",
-            "rootQuestion": {
-              "id": "wyndham-hard-3",
-              "prompt": "Suppose a classmate argues that Guelph's downtown fan was purely a lucky accident from Charles Prior's handprint and that Woolwich Street's angle proves nobody had a plan. Which evidence-based rebuttal best honours the historical record?",
-              "options": [
-                {
-                  "id": "a",
-                  "label": "Gilbert Stelter disputes the Prior handprint myth, and Woolwich Street's irregular jut stems from the 1829 Priory land sale after Galt's firing—not from a lack of structure around Wyndham Street's central spine."
-                },
-                {
-                  "id": "b",
-                  "label": "Charles Prior's handprint actually shaped Carden Street rather than Wyndham Street, while Macdonell and Quebec Streets were added decades later without Galt's involvement."
-                },
-                {
-                  "id": "c",
-                  "label": "Galt's April 23, 1827 maple felling was sanctioned by London specifically to test Prior's handprint layout before expanding Woolwich Street into the central spine."
-                }
-              ],
-              "correctOptionId": "a",
-              "feedbackByOptionId": {
-                "a": "Outstanding! You dismantle both halves of the misconception at once—using Gilbert Stelter's critique of the Prior myth and showing how the 1829 Priory sale explains Woolwich Street without diminishing Galt's intentional design on Wyndham Street.",
-                "b": "Careful: attributing the handprint to Carden Street still treats the myth as fact, and Macdonell and Quebec Streets belong right at the heart of Galt's radiating fan.",
-                "c": "Remember that Galt acted without London's permission on April 23, 1827, and Wyndham Street—not Woolwich Street—is the central spine through St. George's Square."
-              },
-              "subQuestionsByOptionId": {
-                "b": [
-                  {
-                    "id": "fix-wyndham-hard-3-b",
-                    "prompt": "How should you address the Charles Prior handprint claim directly instead of moving it to Carden Street?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Point out that historian Gilbert Stelter disputes the handprint myth altogether, highlighting intentional planning around Wyndham Street."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Argue that Macdonell and Quebec Streets were never part of Galt's 1827 blueprint."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Exactly! Challenging the myth directly with Stelter's research gives credit where it's due: deliberate urban vision centred on Wyndham Street.",
-                      "y": "Actually, Macdonell and Quebec Streets are classic ribs flanking Wyndham Street; the stronger rebuttal is citing Stelter's critique of the Prior myth."
-                    }
-                  }
-                ],
-                "c": [
-                  {
-                    "id": "fix-wyndham-hard-3-c",
-                    "prompt": "Why does Woolwich Street's irregular angle NOT prove that Galt's 1827 fan lacked a deliberate plan?",
-                    "options": [
-                      {
-                        "id": "x",
-                        "label": "Because Woolwich Street's jut was caused later in 1829 when the Canada Company fired Galt and sold the Priory land."
-                      },
-                      {
-                        "id": "y",
-                        "label": "Because London directors forced Galt to make Woolwich Street the central spine through St. George's Square."
-                      }
-                    ],
-                    "correctOptionId": "x",
-                    "feedbackByOptionId": {
-                      "x": "Spot on! Separating Galt's 1827 vision from the 1829 Priory land sale lets you defend the clarity of the Wyndham Street blueprint with confidence.",
-                      "y": "Not quite—Wyndham Street remained the central spine through St. George's Square, and Woolwich Street's jut came from the 1829 Priory sale after Galt's firing."
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
+      "sources": [
+        {
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+        }
+      ],
+      "narrationText": "Cold April rain hammers the swollen Speed River as John Galt sinks boot-deep into sucking clay at the edge of St. George's Square. Gripping a water-logged draft, the novelist-turned-superintendent waves over chief surveyor John McDonald and points across the scent of freshly cut cedar chips. Forget the monotonous frontier grid, Galt insists—they are staking an open European fan from this clearing before daylight slips away.",
+      "sceneClock": "Dawn"
     },
     {
-      "id": "ep-wyndham-street-m1",
+      "id": "ep-wyndham-street-motivational",
       "conceptId": "ep-wyndham-street",
-      "phase": "multisensory",
-      "type": "video_concept_map",
-      "videoId": "SFsRCw83f9M",
-      "title": "Evolution of Guelph: 1827 Plan to Modern Grid",
-      "prompt": "Explore the full documentary freely or click any verified concept node below to jump straight to how Indigenous Speed River homelands, John Galt's 1827 plan, the railway, and the street grid connect.",
-      "timelinePrompts": [
+      "phase": "motivational",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "Mud Trap or Fait Accompli?",
+      "narrationText": "Before McDonald can unroll his chain, Warden of the Forests Dr. William 'Tiger' Dunlop crashes out of the cedar bush with an axe over one shoulder and rain streaming down his wool coat. He slaps a wet hand onto Galt's bleeding parchment, warning that shivering settlers need dry cabins, not diagonal grandstanding that will turn the clearing into a mud trap. Worse, Dunlop snaps, The Canada Company Court of Directors in London never authorized a single angled street and could strip Galt's command before his ink even dries.",
+      "prompt": "Rain is pooling over the bleeding ink, and Dunlop's warning hangs in the wet cedar air. If Galt yields to a plain rectangular frontier grid, he avoids London's anger—yet risks building just another forgettable mud camp. If he stakes the angled spine linking The Speed River through St. George's Square right now, he bets his entire career on an unauthorized plan. What is the decisive gamble that forces both the terrain and distant directors to bend?",
+      "options": [
         {
-          "label": "1:34",
-          "seconds": 94,
-          "concept": "Before Guelph (pre-1827)",
-          "prompt": "Indigenous homelands along the Speed River — traditional territory of the Mississaugas of the Credit First Nation."
+          "id": "opt-stake-spine",
+          "label": "Stake the angled central spine from The Speed River through St. George's Square today, turning the rising ground into an irreversible focal point before London can intervene."
         },
         {
-          "label": "2:21",
-          "seconds": 141,
-          "concept": "The Planned Town (1827–1855)",
-          "prompt": "John Galt's 1827 Canada Company founding layout and early downtown spine."
+          "id": "opt-frontier-grid",
+          "label": "Fold up the radial parchment and lay a plain frontier grid along the river flats so cabins rise quickly and London sees no disobedience."
         },
         {
-          "label": "3:22",
-          "seconds": 202,
-          "concept": "Railway & Limestone (1856–1878)",
-          "prompt": "How the Grand Trunk Railway reshaped the waterfront and downtown."
+          "id": "opt-wait-london",
+          "label": "Halt the survey chains in the downpour and write to The Canada Company Court of Directors for formal approval before cutting a single street."
         },
         {
-          "label": "7:26",
-          "seconds": 446,
-          "concept": "Guelph on the Move",
-          "prompt": "Animated evolution of wagon roads, railways, and streetcars across the city."
+          "id": "opt-cabin-only",
+          "label": "Let settlers clear random cabin plots around St. George's Square this spring and postpone every street alignment until autumn."
         }
       ],
-      "conceptEdges": [
-        { "fromIndex": 0, "toIndex": 1, "label": "sets site for" },
-        { "fromIndex": 1, "toIndex": 2, "label": "reshaped by" },
-        { "fromIndex": 2, "toIndex": 3, "label": "expands into" }
-      ],
-      "dyads": [
+      "correctOptionId": "opt-stake-spine",
+      "feedbackByOptionId": {
+        "opt-stake-spine": "That is Galt's audacious counter-move. Once cedar stumps are felled and survey stakes lock the diagonal spine into St. George's Square, the town's radial heart becomes a physical fact on the ground—far harder for The Canada Company Court of Directors to erase from across the Atlantic than a line on wet paper.",
+        "opt-frontier-grid": "A plain frontier grid satisfies Dunlop's demand for speed and spares Galt a clash with London, yet it surrenders the very asset that makes the settlement stand apart: a commanding central axis climbing away from The Speed River into a true town centre.",
+        "opt-wait-london": "Waiting months for mail ships to cross the Atlantic leaves shivering settlers stranded in the mud and gives London bureaucrats every excuse to impose a standard, lifeless grid from afar.",
+        "opt-cabin-only": "Scattering unaligned cabins around the clearing guarantees the exact mud-choked chaos Dunlop fears, making it nearly impossible to carve a clean radial centre through St. George's Square later."
+      },
+      "explanation": "On April 23, 1827, Galt faces a paradox: obeying caution protects his title today, yet only an irreversible physical commitment—staking the angled spine between The Speed River and St. George's Square in the rain—can make his unauthorized radial town real before distant directors shut it down.",
+      "transitionLine": "With London's wrath hanging overhead, can Galt answer Dunlop's challenge?",
+      "sources": [
         {
-          "id": "dyad-pre-1827-speed-river",
-          "center": "Speed River Valley (pre-1827)",
-          "relationLabel": "stewarded as living homelands prior to town surveying by",
-          "left": "Mississaugas of the Credit First Nation",
-          "right": "Early colonial farmsteads and river mills",
-          "correctSide": "left",
-          "startSeconds": 94,
-          "endSeconds": 141,
-          "feedback": "Before 1827, the Speed River valley was not an empty frontier—it was living Indigenous homeland stewarded by the Mississaugas of the Credit First Nation."
-        },
-        {
-          "id": "dyad-1827-planned-town",
-          "center": "1827 Downtown Spine",
-          "relationLabel": "structured to radiate outward from a central hub by",
-          "left": "Piecemeal riverbank mill cottages without a central plan",
-          "right": "John Galt and the Canada Company's radial survey",
-          "correctSide": "right",
-          "startSeconds": 141,
-          "endSeconds": 202,
-          "feedback": "Unlike organic mill villages that grew piecemeal, John Galt and the Canada Company surveyed Guelph in 1827 around a deliberate radial plan and central downtown spine."
-        },
-        {
-          "id": "dyad-1856-waterfront-rail",
-          "center": "1856–1878 Riverfront & Core Shift",
-          "relationLabel": "accelerated commercial density and stone building because of",
-          "left": "Grand Trunk Railway freight access and local limestone",
-          "right": "Horse-drawn wagon plank roads without rail connections",
-          "correctSide": "left",
-          "startSeconds": 202,
-          "endSeconds": 446,
-          "feedback": "The arrival of the Grand Trunk Railway in 1856 turned the Speed River waterfront into a freight corridor and fuelled durable limestone construction across downtown."
-        },
-        {
-          "id": "dyad-expanding-network",
-          "center": "City-Wide Urban Expansion",
-          "relationLabel": "enabled neighbourhoods to grow beyond walking distance through",
-          "left": "Freight-only rail spurs without local passenger transit",
-          "right": "Layered wagon roads, rail corridors, and streetcars",
-          "correctSide": "right",
-          "startSeconds": 446,
-          "endSeconds": 520,
-          "feedback": "Successive layers of wagon roads, regional railways, and streetcars connected outlying districts back to the downtown core, turning an early town plan into an interconnected city."
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
         }
-      ]
+      ],
+      "sceneClock": "Mid-morning"
     },
     {
-      "id": "ep-wyndham-street-aerial",
+      "id": "ep-wyndham-street-multisensory",
       "conceptId": "ep-wyndham-street",
       "phase": "multisensory",
       "type": "geo_map",
-      "title": "Aerial Tour & Trace: Wyndham Street's Radial Spine",
-      "prompt": "Step through the narrated aerial tour to see how Wyndham Street links the Speed River to St. George's Square and the hilltop Basilica—then toggle Draw Route to trace the spine yourself.",
-      "defaultLayer": "aerial",
-      "center": { "lat": 43.5450, "lng": -80.2485 },
+      "title": "Wyndham Street: Staking the Angled Spine",
+      "prompt": "Trace the wet, rising corridor Galt is carving from Speed River Landing through St. George's Square to the Hilltop Vista, and match each relational cue as the April 23, 1827 field dispatch unfolds.",
+      "narrationText": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats.",
+      "monologueScript": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats. Chief Surveyor John McDonald plants his boots in glacial gravel, steadying the wet chain up toward the Hilltop Vista while keeping the lower southern edge beside Market Square off to the side. Down at Speed River Landing, Warden of the Forests Dr. William 'Tiger' Dunlop warns that rising April mud could bog settlers down before dry shelters stand, yet Galt locks river, square, and ridge into one defiant radial axis.",
+      "dyads": [
+        {
+          "center": "Wyndham Street Spine",
+          "left": "St. George's Square",
+          "right": "Plain Frontier Grid",
+          "correctSide": "left",
+          "relationLabel": "Fans out from",
+          "startSeconds": 0,
+          "endSeconds": 15,
+          "feedback": "Galt's crew drags the iron survey chains straight out of St. George's Square, rejecting a plain frontier grid."
+        },
+        {
+          "center": "Earl of Egremont",
+          "left": "London Boardroom Shield",
+          "right": "Local Timber Tax",
+          "correctSide": "left",
+          "relationLabel": "Provides political",
+          "startSeconds": 15,
+          "endSeconds": 33,
+          "feedback": "Naming the corridor for George Francis Wyndham invokes aristocratic favour to shield the unapproved plan from London directors."
+        },
+        {
+          "center": "Scarlet Sighting Poles",
+          "left": "Market Square Flats",
+          "right": "Hilltop Ridge Vista",
+          "correctSide": "right",
+          "relationLabel": "Climb toward",
+          "startSeconds": 33,
+          "endSeconds": 52,
+          "feedback": "Instead of staying low beside Market Square, McDonald sights the angled line sharply uphill toward the Hilltop Vista."
+        },
+        {
+          "center": "Speed River Landing",
+          "left": "Southern Market Edge",
+          "right": "Central Radial Axis",
+          "correctSide": "right",
+          "relationLabel": "Feeds directly into",
+          "startSeconds": 52,
+          "endSeconds": 70,
+          "feedback": "Despite Dunlop's warning about April mud, the swollen river landing feeds straight into the central radial axis linking water, square, and ridge."
+        }
+      ],
+      "center": {
+        "lat": 43.545,
+        "lng": -80.2485
+      },
       "zoom": 15,
+      "interactionMode": "trace_route",
+      "markers": [
+        {
+          "id": "river",
+          "label": "Speed River Landing",
+          "lat": 43.547934,
+          "lng": -80.245634,
+          "role": "origin",
+          "description": "Swollen brown water and boot-deep clay where Galt's survey begins under cold April rain."
+        },
+        {
+          "id": "square",
+          "label": "St. George's Square",
+          "lat": 43.545934,
+          "lng": -80.249271,
+          "role": "hub",
+          "description": "Churned clearing of wet stumps and fresh woodchips where the radial streets fan outward."
+        },
+        {
+          "id": "market",
+          "label": "Market Square (City Hall)",
+          "lat": 43.543218,
+          "lng": -80.248736,
+          "role": "distractor",
+          "description": "Lower southern edge ground off the main diagonal axis."
+        },
+        {
+          "id": "hilltop",
+          "label": "Hilltop Vista (28 Norfolk St)",
+          "lat": 43.543029,
+          "lng": -80.251643,
+          "role": "destination",
+          "description": "Wind-whipped high ground overlooking the valley mist that anchors the sightline of Wyndham Street."
+        }
+      ],
+      "targetRoute": [
+        "river",
+        "square",
+        "hilltop"
+      ],
+      "expectedPath": [
+        {
+          "lat": 43.547934,
+          "lng": -80.245634
+        },
+        {
+          "lat": 43.545934,
+          "lng": -80.249271
+        },
+        {
+          "lat": 43.543029,
+          "lng": -80.251643
+        }
+      ],
+      "feedback": {
+        "correct": "You traced the rising radial spine: from Speed River Landing, through the central hub at St. George's Square, straight up to the Hilltop Vista.",
+        "incorrect": "Follow the sighting poles uphill: connect Speed River Landing through St. George's Square to the Hilltop Vista, bypassing the lower Market Square flats."
+      },
+      "sources": [
+        {
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+        }
+      ],
+      "sceneClock": "Late morning",
+      "defaultLayer": "aerial",
       "allowDraw": true,
-      "drawPrompt": "Tap along Wyndham Street from St. George's Square down toward Market Square and the Speed River.",
       "pins": [
-        { "id": "river", "label": "John Galt Park (Speed River)", "lat": 43.547934, "lng": -80.245634, "note": "Historic Speed River park near the early 1827 landing and Priory site." },
-        { "id": "market", "label": "Market Square (City Hall)", "lat": 43.543218, "lng": -80.248736, "note": "Guelph City Hall at 1 Carden Street beside the historic Market Square." },
-        { "id": "square", "label": "St. George's Square", "lat": 43.545934, "lng": -80.249271, "note": "Focal hub where Wyndham meets Quebec and Douglas Streets." },
-        { "id": "basilica", "label": "Basilica of Our Lady", "lat": 43.543029, "lng": -80.251643, "note": "28 Norfolk Street — hilltop limestone spire anchoring the axial vista along Macdonell Street." }
+        {
+          "id": "river",
+          "label": "Speed River Landing",
+          "lat": 43.547934,
+          "lng": -80.245634
+        },
+        {
+          "id": "market",
+          "label": "Market Square (City Hall)",
+          "lat": 43.543218,
+          "lng": -80.248736
+        },
+        {
+          "id": "square",
+          "label": "St. George's Square",
+          "lat": 43.545934,
+          "lng": -80.249271
+        },
+        {
+          "id": "hilltop",
+          "label": "Hilltop Vista (28 Norfolk St)",
+          "lat": 43.543029,
+          "lng": -80.251643
+        }
       ],
       "paths": [
         {
@@ -2387,262 +1801,299 @@ export const GUELPH_FRANCHISE_DEMO = {
           "color": "#14b8a6",
           "weight": 5,
           "points": [
-            [43.542484, -80.242855],
-            [43.543218, -80.248736],
-            [43.545934, -80.249271],
-            [43.546682, -80.250222]
+            [
+              43.542484,
+              -80.242855
+            ],
+            [
+              43.543218,
+              -80.248736
+            ],
+            [
+              43.545934,
+              -80.249271
+            ],
+            [
+              43.546682,
+              -80.250222
+            ]
           ]
         },
         {
           "id": "hilltop-vista",
           "kind": "polyline",
-          "label": "Macdonell–Basilica Vista",
+          "label": "Hilltop Vista",
           "color": "#f59e0b",
           "weight": 4,
           "dashed": true,
           "points": [
-            [43.543218, -80.248736],
-            [43.543029, -80.251643]
+            [
+              43.543218,
+              -80.248736
+            ],
+            [
+              43.543029,
+              -80.251643
+            ]
           ]
         }
       ],
       "steps": [
         {
           "id": "s1",
-          "label": "John Galt Park (Speed River)",
-          "center": { "lat": 43.547934, "lng": -80.245634 },
+          "label": "Speed River Bank",
+          "center": {
+            "lat": 43.547934,
+            "lng": -80.245634
+          },
           "zoom": 16,
-          "highlightPinIds": ["river"],
-          "highlightPathIds": ["wyndham-spine"],
-          "narrationText": "Start near John Galt Park along the Speed River, where Guelph's 1827 survey oriented downtown's main spine away from a plain frontier grid."
+          "highlightPinIds": [
+            "river"
+          ],
+          "highlightPathIds": [
+            "wyndham-spine"
+          ],
+          "narrationText": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats."
         },
         {
           "id": "s2",
           "label": "St. George's Square",
-          "center": { "lat": 43.545934, "lng": -80.249271 },
+          "center": {
+            "lat": 43.545934,
+            "lng": -80.249271
+          },
           "zoom": 17,
-          "highlightPinIds": ["square", "market"],
-          "highlightPathIds": ["wyndham-spine"],
-          "narrationText": "Follow Wyndham Street to St. George's Square, the central hub linking Market Square and radiating avenues."
+          "highlightPinIds": [
+            "square",
+            "market"
+          ],
+          "highlightPathIds": [
+            "wyndham-spine"
+          ],
+          "narrationText": "Mark the central hub of St. George's Square where Wyndham's five avenues meet."
         },
         {
           "id": "s3",
           "label": "Hilltop Sightline",
-          "center": { "lat": 43.543123, "lng": -80.250190 },
+          "center": {
+            "lat": 43.543123,
+            "lng": -80.25019
+          },
           "zoom": 16,
-          "highlightPinIds": ["market", "basilica"],
-          "highlightPathIds": ["hilltop-vista"],
-          "narrationText": "Look west from City Hall and Macdonell Street toward the Basilica of Our Lady at 28 Norfolk Street—a deliberate European-inspired hilltop vista."
+          "highlightPinIds": [
+            "market",
+            "hilltop"
+          ],
+          "highlightPathIds": [
+            "hilltop-vista"
+          ],
+          "narrationText": "Sight west up the rise toward the hilltop crest Galt saved for civic pride."
         }
       ]
     },
     {
-      "id": "ep-wyndham-street-map",
-      "conceptId": "ep-wyndham-street",
-      "phase": "multisensory",
-      "type": "map_label",
-      "title": "Blind Map: Spot St. George’s Square",
-      "prompt": "Street labels are hidden. Find the focal hub where Wyndham meets Quebec & Douglas.",
-      "mapPrompt": "Tap the pin marking St. George’s Square (Wyndham & Quebec):",
-      "center": {
-        "lat": 43.5446,
-        "lng": -80.2498
-      },
-      "zoom": 16,
-      "targetPinId": "st-georges",
-      "pins": [
-        {
-          "id": "st-georges",
-          "label": "St. George’s Square",
-          "lat": 43.545934,
-          "lng": -80.249271,
-          "note": "The hub of Galt’s 1827 radial fan where Wyndham meets Quebec & Douglas."
-        },
-        {
-          "id": "city-hall",
-          "label": "City Hall / Carden St",
-          "lat": 43.543218,
-          "lng": -80.248736,
-          "note": "1 Carden Street — borders Market Square where the 1856 railway cut the square in two."
-        },
-        {
-          "id": "albion",
-          "label": "Albion Hotel (49 Norfolk St)",
-          "lat": 43.54391,
-          "lng": -80.250386,
-          "note": "Historic 1863 hotel near Norfolk & Douglas — site of the 1856 water pipe."
-        },
-        {
-          "id": "basilica",
-          "label": "Basilica (Catholic Hill)",
-          "lat": 43.543029,
-          "lng": -80.251643,
-          "note": "28 Norfolk Street — Joseph Connolly’s limestone spire overlooking the radial core."
-        }
-      ]
-    },
-    {
-      "id": "ep-wyndham-street-m3",
-      "conceptId": "ep-wyndham-street",
-      "phase": "meaningful",
-      "type": "story_cloze",
-      "title": "Why Angle a Wilderness Street?",
-      "etymology": "Carving John Galt's European-inspired plan out of stump-choked limestone ridges fell to Land Surveyor John McDonald. As his heavy iron chains clinked taut against rough cedar bark, distant London financiers demanded fast, uniform square lots they could sell sight unseen. Dr. William \"Tiger\" Dunlop, Warden of the Woods and Forests, also pushed back, arguing settlers needed practical supply roads before grand civic flourishes. Think of Galt's radial layout like the sweeping foyer of a civic theatre rather than a checkerboard of storage stalls.",
-      "sentence": "Why did John Galt insist on anchoring Wyndham Street as an angled radial spine rather than accepting the simple frontier grid favoured by London financiers and Dr. William \"Tiger\" Dunlop?",
-      "options": [
-        {
-          "id": "a",
-          "label": "He wanted the town to open like a welcoming civic centre, using angled sightlines from the Speed River to draw people naturally up into St. George's Square."
-        },
-        {
-          "id": "b",
-          "label": "Limestone bedrock near the Speed River made ninety-degree corners impossible for John McDonald's iron survey chains to measure accurately."
-        },
-        {
-          "id": "c",
-          "label": "A tilted diagonal corridor offered incoming supply wagons the gentlest grade for hauling freshly cut timber away from the damp river flats."
-        },
-        {
-          "id": "d",
-          "label": "Wedge-shaped radial lots around St. George's Square could be priced and auctioned faster to British investors than uniform rectangular plots."
-        }
-      ],
-      "correctOptionId": "a",
-      "feedbackByOptionId": {
-        "a": "Spot on. Like a grand theatre foyer, Galt's radial gamble traded quick grid profits for a deliberate civic focal point linking the river to the central square.",
-        "b": "Not quite. Rough bush and slopes challenged McDonald's crew, but a standard grid was still possible—the angled plan was Galt's intentional European-inspired choice.",
-        "c": "Good frontier thinking, yet Dunlop actually pushed back against Galt's steep uphill vista because practical supply routes were not Galt's main priority.",
-        "d": "Actually, the opposite created the friction: London financiers wanted predictable, uniform square lots precisely so they could sell frontier land quickly."
-      }
-    },
-    {
-      "id": "ep-wyndham-street-a1",
+      "id": "ep-wyndham-street-active",
       "conceptId": "ep-wyndham-street",
       "phase": "active",
-      "type": "rapid_match",
-      "title": "Blueprint vs. Erasure",
-      "prompt": "Match each clue to the real historical or spatial anchor.",
-      "pairs": [
+      "type": "quiz",
+      "title": "Holding the Diagonal Spine in the Rain",
+      "narrationText": "Halfway up the slick incline, brass links groan in chilled hands as McDonald's chainmen slip backward through churning glacial gravel. Dunlop trudges alongside, pressing Galt to abandon this steep diagonal and survey flat, easy rectangular lots near the water instead. Rain blurs the sightline back toward the grey churn of St. George's Square while every lost minute tightens the knot on McDonald's soaked measuring chain.",
+      "elaborativeCue": "Galt braces his rain-spotted parchment against the wind and taps the centrepiece of his fan: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) linking the Speed River straight through the square to the hilltop focal point. Flanking that spine, three neighbouring ribs hold the geometry together: Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street acting as a cross-axis framing the hilltop sightline.",
+      "prompt": "Galt braces his rain-spotted parchment against the wind and taps the fan's centrepiece: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) driving from the Speed River through the square toward the hilltop, flanked by Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street crossing to frame the hilltop sightline.\n\nAs McDonald's chainmen fight the slipping gravel and Dunlop argues for flat riverfront lots, which line are they straining to hold true—and what role does it play in Galt's plan?",
+      "transitionLine": "Step into the mud beside McDonald and hold the diagonal line true.",
+      "options": [
         {
-          "cue": "Wyndham Street's original spatial role",
-          "answer": "Central radial spine running northeast from the Speed River through St. George's Square toward Woolwich Street"
+          "id": "opt-wyndham",
+          "label": "Wyndham Street — the angled central spine of the radial fan, tying the Speed River through St. George's Square to the hilltop instead of a plain frontier grid."
         },
         {
-          "cue": "Charles Prior's hand on the maple stump (1877 Annals)",
-          "answer": "Disputed local legend that obscures Galt's deliberate Buffalo and European radial design"
+          "id": "opt-carden",
+          "label": "Carden Street — the steep central diagonal climbing straight up the ridge from St. George's Square, while Wyndham Street skirts the southern edge near the market clearing."
         },
         {
-          "cue": "Post-1829 Canada Company sell-offs & 1856 railway abutment",
-          "answer": "Altered The Priory square, left Woolwich jutting like a 'thumb', and erased the radial focal point"
+          "id": "opt-woolwich",
+          "label": "Woolwich Street — the main central spine piercing straight up the gravel incline to the hilltop, while Wyndham Street bends away toward the early outer lots."
+        },
+        {
+          "id": "opt-macdonell",
+          "label": "Macdonell Street — the angled central spine linking the river to the hilltop, while Wyndham Street serves strictly as a cross-axis framing the sightline."
         }
-      ]
+      ],
+      "correctOptionId": "opt-wyndham",
+      "sources": [
+        {
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+        }
+      ],
+      "feedbackByOptionId": {
+        "opt-wyndham": "Spot on. On April 23, 1827, Galt keeps McDonald's soaked chain climbing the steep ridge along Wyndham Street precisely because it serves as the angled central spine connecting the Speed River, St. George's Square, and the hilltop focal point—defying Dunlop's push for an easy, flat frontier grid.",
+        "opt-carden": "Close in geometry, but the roles are swapped. Carden Street anchors the southern edge near the market clearing; it is Wyndham Street ('W' for Walking Way up the ridge) that forms the angled central radial spine climbing from St. George's Square to the hilltop.",
+        "opt-woolwich": "That reverses the two corridors on Galt's soaked sketch. Woolwich Street is the adjacent corridor bending toward the early outer lots, whereas Wyndham Street is the central diagonal spine linking the Speed River through St. George's Square to the hilltop.",
+        "opt-macdonell": "Not quite—you have flipped the spine and its cross-axis. Macdonell Street cuts across to frame the hilltop sightline, while Wyndham Street is the central diagonal spine McDonald's chainmen are hauling uphill from St. George's Square."
+      },
+      "sceneClock": "Early afternoon"
     },
     {
-      "id": "ep-wyndham-street-a2",
+      "id": "ep-wyndham-street-applied",
       "conceptId": "ep-wyndham-street",
       "phase": "applied",
       "type": "scaffold_tree",
-      "title": "Audit the Radial Gamble",
-      "prompt": "No hints — wrong answers drop you down one step to rebuild the proof.",
+      "title": "Final Strike at the Hilltop",
+      "narrationText": "Gasping through wind-whipped mist, the mud-caked crew hauls the last link onto The Hilltop Focal Point as dusk begins bleeding the light from the sky. Galt stares back down the cleared sightline to verify that the slope locks cleanly onto St. George's Square, while Dunlop points to exhausted, shivering men who cannot swing another axe in the dark. With one iron-shod stake poised over slick limestone and London's next dispatch already sailing toward them, Galt has seconds to call the final strike.",
+      "prompt": "Drive the anchor stake in the dying light, or surrender the ridge tonight? Acting as Galt in this final minute of daylight on April 23, 1827, choose the move that secures the Radial Street Plan without losing the crew to the dark.",
       "rootQuestion": {
-        "id": "root",
-        "prompt": "If an urban history seminar cites C. Acton Burrows's 1877 'hand-on-the-stump' tale as proof Guelph grew by improvisation, what evidence refutes it?",
+        "id": "rq-wyndham-hilltop-strike",
+        "prompt": "With one stake poised over slick limestone at The Hilltop Focal Point, Dunlop warning that the crew cannot swing another axe in darkness, and London's next dispatch already at sea, what should Galt order right now?",
         "options": [
           {
-            "id": "a",
-            "label": "No maple tree was ever felled on April 23, 1827 near the Speed River"
+            "id": "opt-a",
+            "label": "Drive the single anchor stake now to lock the angled central spine onto St. George's Square, then stand the soaked crew down until dawn."
           },
           {
-            "id": "b",
-            "label": "Galt intentionally adapted Buffalo and European radial plans, while later square sales and the 1856 railway masked his symmetry"
+            "id": "opt-b",
+            "label": "Abandon the ridge and stake a flat, right-angle Frontier Grid along The Speed River flats where torches are easier to hold."
           },
           {
-            "id": "c",
-            "label": "Wyndham Street was surveyed decades later only after the Grand Trunk Railway forced commercial shops uphill"
+            "id": "opt-c",
+            "label": "Keep the crew swinging axes into the night to clear a full cross-axis and southern market-edge lane before driving any hilltop stake."
+          },
+          {
+            "id": "opt-d",
+            "label": "Pull the iron-shod stake, wait for dry weather and London's approval, and let wagons wear a curving path around early river lots instead."
           }
         ],
-        "correctOptionId": "b",
+        "correctOptionId": "opt-a",
         "feedbackByOptionId": {
-          "a": "Careful: the April 23, 1827 maple-felling ceremony is confirmed; it is Prior's hand-on-stump origin story for the street fan that is disputed. Step down to check the design proof.",
-          "b": "Exact historical synthesis. Galt's fan was calculated civic theatre, and later alterations made the improvised handprint story seem plausible.",
-          "c": "The railway shifted commerce up onto Wyndham in the 1850s, but Wyndham was already the spine of Galt's 1827 plan. Drop down to trace the spine."
+          "opt-a": "Decisive and sound. Driving the single anchor stake locks the angled central spine between The Hilltop Focal Point and St. George's Square before darkness erases the sightline, while halting axe-work honours Dunlop's warning and leaves secondary cross-axes for daylight.",
+          "opt-b": "Retreating to a right-angle Frontier Grid along the river flats surrenders the elevated sightline and hands London's directors the plain grid Galt is defying.",
+          "opt-c": "Forcing exhausted men to clear secondary cross-axes and edge lanes in the dark risks serious injury and delays the one stake that anchors the entire fan geometry.",
+          "opt-d": "Waiting for London's approval forfeits the initiative while an unapproved plan can still be stopped, and a loose curving wagon path breaks the straight sightline back to St. George's Square."
         },
-        "subQuestions": [
-          {
-            "id": "sub-1",
-            "prompt": "First, separate legend from plan: what did urban historian Gilbert Stelter show inspired Galt's five-street fan converging toward The Priory?",
+        "subQuestionsByOptionId": {
+          "opt-b": {
+            "id": "sq-wyndham-grid-vs-radial",
+            "prompt": "Look back down the wet slope toward St. George's Square. Why does abandoning the ridge for a right-angle Frontier Grid beside The Speed River defeat Galt's entire day of labour?",
             "options": [
               {
-                "id": "a",
-                "label": "Disciplined radial planning drawn from European city centres and Galt's 1825 study of Buffalo"
+                "id": "sq-b-1",
+                "label": "A flat Frontier Grid severs the angled central spine linking The Hilltop Focal Point to St. George's Square, replacing Galt's fan design with the ordinary layout London expects."
               },
               {
-                "id": "b",
-                "label": "A spontaneous survey traced from Charles Prior's palm after London rejected a grid"
+                "id": "sq-b-2",
+                "label": "Iron-shod survey stakes cannot hold in clay beside The Speed River, whereas limestone on the ridge requires no chaining."
+              },
+              {
+                "id": "sq-b-3",
+                "label": "A Frontier Grid forces every street to curve around early river lots, making it impossible for wagons to climb the slope."
               }
             ],
-            "correctOptionId": "a",
+            "correctOptionId": "sq-b-1",
             "feedbackByOptionId": {
-              "a": "Yes—Galt deliberately aligned streets like Wyndham, Quebec, and Macdonell with vistas and hilltop church reserves.",
-              "b": "No—Prior's handprint is a disputed 1877 folkloric explanation, not a documented survey method. Step down once more."
-            },
-            "subQuestions": [
-              {
-                "id": "leaf-1",
-                "prompt": "Why did later residents find the 'thumb-and-fingers' handprint story so believable on the ground?",
-                "options": [
-                  {
-                    "id": "a",
-                    "label": "After Galt's 1829 dismissal, the Canada Company sold off square land around The Priory—making Woolwich jut like a 'thumb'—and an 1856 railway abutment cut the focal point"
-                  },
-                  {
-                    "id": "b",
-                    "label": "The founding maple stump remained untouched in the centre of St. George's Square until 1926"
-                  }
-                ],
-                "correctOptionId": "a",
-                "feedbackByOptionId": {
-                  "a": "Locked in. Once the Canada Company carved up public square lots and the Grand Trunk abutment buried part of the maple site, the original geometry looked strangely distorted.",
-                  "b": "No—the 1856 Grand Trunk Railway bridge abutment actually claimed part of the founding maple-tree site."
-                }
-              }
-            ]
+              "sq-b-1": "Exactly right. The Radial Street Plan depends on an angled central spine connecting the river crossing through St. George's Square to The Hilltop Focal Point; swapping it for a flat grid erases the radial sightline.",
+              "sq-b-2": "Not quite—the crew has already chained through the mud up to limestone. The real loss is geometric and political: dropping the radial spine destroys the fan plan itself.",
+              "sq-b-3": "A Frontier Grid runs in straight perpendicular blocks, not curves; its flaw here is that it abandons the radial sightline anchoring the town to the hilltop."
+            }
           },
-          {
-            "id": "sub-2",
-            "prompt": "Now lock in the spatial axis: how does Wyndham Street relate to St. George's Square and Market Square?",
+          "opt-c": {
+            "id": "sq-wyndham-priority-axis",
+            "prompt": "The crew is shivering and cannot safely swing axes after dusk. Which single physical mark must go into the ground tonight so tomorrow's daylight work still radiates from St. George's Square?",
             "options": [
               {
-                "id": "a",
-                "label": "Wyndham runs northwest-southeast along the Grand Trunk tracks, bypassing St. George's Square"
+                "id": "sq-c-1",
+                "label": "The southern edge lane beside the river flats, because market lots must be fenced before the ridge is measured."
               },
               {
-                "id": "b",
-                "label": "Wyndham forms the central radial spine running northeast from the Speed River and Market Square area through St. George's Square toward Woolwich Street"
+                "id": "sq-c-2",
+                "label": "The single hilltop anchor stake fixing the central angled spine onto St. George's Square, leaving secondary cross-axes for morning light."
+              },
+              {
+                "id": "sq-c-3",
+                "label": "Every cross-axis framing the ridge at once, because a radial fan collapses unless all side streets are cut on the same evening."
               }
             ],
-            "correctOptionId": "b",
+            "correctOptionId": "sq-c-2",
             "feedbackByOptionId": {
-              "a": "Incorrect—the railway sliced east-west across Market Square between Carden and Farquhar, driving business uphill onto Wyndham.",
-              "b": "Precisely. Wyndham is the central spine connecting the riverfront market crescent through St. George's Square into the radiating fan."
+              "sq-c-1": "Market-edge lanes sit along the southern flank and can be laid off the main survey tomorrow; without the hilltop anchor, the central spine loses its alignment.",
+              "sq-c-2": "Correct. Fixing the central spine between St. George's Square and The Hilltop Focal Point gives tomorrow's rested crew a locked baseline from which every cross-axis can be swung accurately.",
+              "sq-c-3": "Secondary cross-axes depend on the central spine, not the other way around. Protecting the crew at dusk while planting the main anchor keeps both men and geometry intact."
+            }
+          },
+          "opt-d": {
+            "id": "sq-wyndham-wait-vs-stake",
+            "prompt": "Galt is working without approval from The Canada Company directors in London, and dusk is closing fast. What happens if he pulls the stake to wait for dry weather and London's dispatch?",
+            "options": [
+              {
+                "id": "sq-d-1",
+                "label": "London's directors automatically endorse a radial town plan once settlers wear a curving wagon track between early river lots."
+              },
+              {
+                "id": "sq-d-2",
+                "label": "Staking tomorrow leaves the cleared sightline unchanged, because wet limestone preserves footprints just as reliably as an iron-shod stake."
+              },
+              {
+                "id": "sq-d-3",
+                "label": "Delaying lets London's order halt the unapproved plan before it exists on the ground, while an informal curving track destroys the straight central sightline."
+              }
+            ],
+            "correctOptionId": "sq-d-3",
+            "feedbackByOptionId": {
+              "sq-d-1": "London favours a plain, predictable grid; an unapproved radial layout only holds leverage once its central spine is physically staked into the ground.",
+              "sq-d-2": "Rain and mud wash out temporary marks overnight. Only the driven iron-shod stake locks the surveyed sightline down to St. George's Square.",
+              "sq-d-3": "Spot on. Driving the stake tonight establishes the unapproved radial spine as a physical fact on April 23, 1827, before London's dispatch can stop it."
             }
           }
-        ]
-      }
+        }
+      },
+      "sources": [
+        {
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+        }
+      ],
+      "sceneClock": "Late afternoon"
     },
     {
-      "id": "ep-wyndham-street-p1",
+      "id": "ep-wyndham-street-peer",
       "conceptId": "ep-wyndham-street",
       "phase": "peer",
       "type": "peer_commons",
-      "title": "The Square's Verdict: Grid Profit vs. Radial Civic Centre",
-      "narrationText": "Standing in the bustling five-point hub of St. George's Square in downtown Guelph, you can trace the cool cedar-scented mist drifting off the Speed River below and follow the broad, tilted corridor of warm buff limestone storefronts along Wyndham Street up toward the brisk, windswept crest of Catholic Hill. Back on April 23, 1827, John Galt risked his career to carve this unapproved, European-inspired radial fan out of dense bush while spending funds from the Canada Company—a British land firm whose distant London directors expected fast, cheap, uniform grid lots for quick profit. While Land Surveyor John McDonald wrestled heavy iron chains over stump-choked limestone ridges to hold Galt's uphill sightline, Dr. William \"Tiger\" Dunlop pressed for practical frontier supply roads over theatrical civic vistas.",
-      "prompt": "A classmate posts: \"John Galt's angled Wyndham Street plan was just expensive showmanship—Dr. William 'Tiger' Dunlop and the London directors were right that a flat grid would have served early Guelph better.\" Write a concise 3 to 4 sentence reply that builds on their point and lifts the discussion to a higher synthesis: how did Galt's radial gamble balance—or clash with—frontier survival, surveying reality, and lasting civic life?",
+      "title": "Dusk on the Crest: Defending the Radial Gamble",
+      "narrationText": "The mallet rings against iron and stone, locking the hilltop anchor into place just as a narrow rift in the dusk clouds spills silver light down the raw corridor. From this high crest, Wyndham Street cuts straight through the timber toward St. George's Square and the silver bend of the Speed River below. Whatever London's directors decide when word crosses the Atlantic, one stubborn day in the pouring rain has already stamped an unyielding fan onto the wilderness.",
+      "prompt": "Turn to your partner and write a concise brief (3–5 sentences) explaining why John Galt's angled radial spine along Wyndham Street beats a standard frontier grid on April 23, 1827. Connect the physical terrain from the Speed River through St. George's Square up to this hilltop anchor, weigh one practical risk of defying the Canada Company's London directors in the rain, and end with a question that invites your partner to build a sharper, shared design verdict.",
+      "sentenceStarters": [
+        "Cutting Wyndham Street at an angle from the Speed River to the hilltop crest beats a plain grid because...",
+        "Even with rain-soaked chains and no approval from London, anchoring the fan at St. George's Square solves...",
+        "The real risk John Galt still has to overcome tomorrow is..., so how would you strengthen our argument?"
+      ],
       "rubric": [
-        "Builds on the classmate's critique by crediting why the Canada Company's London directors wanted uniform, fast-selling grid lots and why Dr. William \"Tiger\" Dunlop prioritized practical supply roads.",
-        "Grounds the geometry in terrain by linking John McDonald's uphill chainwork to the physical river-to-hilltop sightline connecting the Speed River, St. George's Square, Wyndham Street, and Catholic Hill.",
-        "Creates a rise-above synthesis that moves past picking a winner, explaining how Galt's unauthorized radial hub reshaped both daily movement and Guelph's enduring civic centre."
-      ]
+        {
+          "id": "rubric-terrain-spine",
+          "label": "Grounds the Plan in Physical Terrain",
+          "description": "Explains specifically how Wyndham Street's diagonal corridor links the Speed River bend, St. George's Square, and the hilltop focal point rather than treating the radial street plan as an abstract diagram."
+        },
+        {
+          "id": "rubric-grid-tradeoff",
+          "label": "Weighs Radial Ambition Against Frontier Risk",
+          "description": "Contrasts the visual and civic focus of the radial fan against the practical friction of staking an unapproved layout in pouring rain with distant Canada Company oversight."
+        },
+        {
+          "id": "rubric-rise-above",
+          "label": "Invites a Rise-Above Synthesis",
+          "description": "Closes with a targeted claim or open tension that pushes a classmate to refine, challenge, or combine both perspectives into a stronger planning principle instead of simply agreeing."
+        }
+      ],
+      "riseAbovePrompt": "Read your partner's brief and synthesize both explanations into one shared two-sentence verdict: keep the strongest spatial advantage from their argument, resolve the biggest terrain or governance risk you both spotted on April 23, 1827, and state what makes this radial fan endure.",
+      "sources": [
+        {
+          "slideNumber": 1,
+          "title": "April 23, 1827 — Rain, Chains & an Unapproved Plan",
+          "excerpt": "April 23, 1827 (St. George's Day): John Galt, superintendent of the Canada Company, began laying out Guelph beside the Speed River without approval from London directors. Wyndham Street (named after George Francis Wyndham, 4th Earl of Egremont) was staked as the angled central radial spine meeting St. George's Square, replacing a plain frontier grid."
+        }
+      ],
+      "sceneClock": "Dusk"
     },
     {
       "id": "ep-prohibition-tunnels-albion-m2",
