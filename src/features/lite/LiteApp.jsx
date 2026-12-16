@@ -26,6 +26,7 @@ import {
   Zap,
   Play,
   List,
+  Home,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
@@ -1581,8 +1582,23 @@ export default function LiteApp() {
             <section className="order-1 min-w-0 space-y-4 lg:order-2">
               {/* Progress Bar (deduplicated: trailer lives in view==='trailer', coldOpen hidden when narrationText exists) */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
-                  <span className="truncate font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopSpeech();
+                        setMobileDrawer(null);
+                        setView(activePackage ? 'hero' : 'entry');
+                      }}
+                      aria-label="Go to Home"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      <Home className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Home</span>
+                    </button>
+                    <span className="truncate font-semibold text-slate-900">{currentEpisode?.title || activePackage.title}</span>
+                  </div>
                   <span className="shrink-0">Step {stepIndex + 1} / {totalSteps}</span>
                 </div>
                 <div
