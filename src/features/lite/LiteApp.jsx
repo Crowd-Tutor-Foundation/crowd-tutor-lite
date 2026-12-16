@@ -1313,19 +1313,41 @@ export default function LiteApp() {
                       );
                       return isCurrent || isMastered || prereqsOk;
                     })
-                    .map((c) => (
-                      <div key={c.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs space-y-0.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-900">{c.title}</span>
-                          {c.nodeKind === 'micro' && (
-                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[9px] font-bold uppercase text-teal-800">
-                              Intro
+                    .map((c) => {
+                      const isCurrent = c.id === currentActivity.conceptId;
+                      const isMastered = masteredConceptIds.includes(c.id);
+                      const hasActivity = (activePackage.activities || []).some((a) => a.conceptId === c.id);
+                      return (
+                        <div key={c.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs space-y-1.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-bold text-slate-900">{c.title}</span>
+                            {c.nodeKind === 'micro' && (
+                              <span className="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-[9px] font-bold uppercase text-teal-800">
+                                Intro
+                              </span>
+                            )}
+                          </div>
+                          {c.summary && <p className="text-[11px] leading-relaxed text-slate-600">{c.summary}</p>}
+                          {hasActivity && !isCurrent && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                jumpToConcept(c.id);
+                                setMobileDrawer(null);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-800 hover:bg-teal-50"
+                            >
+                              {isMastered ? 'Replay Concept' : 'Go to Concept'} <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
+                          {isCurrent && (
+                            <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-teal-700">
+                              Currently viewing
                             </span>
                           )}
                         </div>
-                        {c.summary && <p className="text-[11px] leading-relaxed text-slate-600">{c.summary}</p>}
-                      </div>
-                    ))}
+                      );
+                    })}
                 </div>
 
                 {(currentEpisode?.sources || []).length > 0 && (
