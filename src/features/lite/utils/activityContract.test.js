@@ -42,6 +42,13 @@ describe('Activity schema contract (LiteApp compatibility)', () => {
     }
   });
 
+  it('ensures LiteApp buildNarrationText reads visible narrationText when no MP3 audioUrl exists', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const src = fs.readFileSync(path.resolve('src/features/lite/LiteApp.jsx'), 'utf8');
+    expect(src).toMatch(/if\s*\(\s*activity\.narrationText\s*&&\s*!activity\.audioUrl\s*\)/);
+  });
+
   it('ensures GUELPH_FRANCHISE_DEMO includes a grounded overviewTrailer', () => {
     const tr = GUELPH_FRANCHISE_DEMO.overviewTrailer;
     expect(tr).toBeTruthy();

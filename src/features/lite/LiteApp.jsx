@@ -766,6 +766,10 @@ export default function LiteApp() {
     if (!activity) return '';
     const parts = [];
     if (activity.title) parts.push(activity.title);
+    // Always read visible scene narration / cold open when no studio MP3 plays it
+    if (activity.narrationText && !activity.audioUrl) {
+      parts.push(activity.narrationText);
+    }
     const activePrompt = activity.type === 'scaffold_tree'
       ? (activity.rootQuestion?.prompt || activity.prompt)
       : activity.prompt;
