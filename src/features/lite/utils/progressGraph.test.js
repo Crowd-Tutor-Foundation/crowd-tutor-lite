@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildProgressGraph, computeConceptTiersBottomUp } from './progressGraph.js';
+import { buildProgressGraph, computeConceptTiersBottomUp, upgradeDifficulty } from './progressGraph.js';
 
 describe('progressGraph (bottom-up DAG + hard-lock mode tree)', () => {
   const concepts = [
@@ -61,5 +61,27 @@ describe('progressGraph (bottom-up DAG + hard-lock mode tree)', () => {
     expect(m1.complete).toBe(true);
     expect(m1.dots[0].difficulty).toBe('hard');
     expect(m2.complete).toBe(true);
+  });
+
+  it('tracks monotonic difficulty upgrades and counts Diamond (Medium+) and Star (Hard) badges', () => {
+    expect(upgradeDifficulty('easy', 'medium')).toBe('medium');
+    expect(upgradeDifficulty('hard', 'easy')).toBe('hard');
+    expect(upgradeDifficulty(undefined, 'easy')).toBe('easy');
+
+    const doneSet = new Set(['a1', 'a2', 'a3']);
+    const graph = buildProgressGraph({
+      concepts,
+      activities,
+      currentActivity: activities[0],
+      isActivitySatisfied: (a) => doneSet.has(a.id),
+      responses: {},
+      completedDifficulties: { a1: 'easy', a2: 'medium', a3: 'hard' },
+    });
+
+    expect(graph.missionSummary.completedActivities).toBe(3);
+    expect(graph.missionSummary.diamondOrHigherCount).toBe(2);
+    expect(graph.missionSummary.starCount).toBe(1);
+    const m1 = graph.selectedConcept.modes.find((m) => m.phase === 'meaningful');
+    expect(m1.dots[0].difficulty).toBe('easy');
   });
 });

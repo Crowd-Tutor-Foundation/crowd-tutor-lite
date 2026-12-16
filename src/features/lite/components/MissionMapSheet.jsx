@@ -130,7 +130,7 @@ export default function MissionMapSheet({
         </div>
 
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold text-slate-600">
             <span>
               {missionSummary.completedActivities} / {missionSummary.totalActivities} items complete
             </span>
@@ -144,6 +144,10 @@ export default function MissionMapSheet({
               style={{ width: `${missionSummary.pct}%` }}
             />
           </div>
+          <p className="text-[10px] font-medium text-slate-500">
+            Target: Medium ◆ ({missionSummary.diamondOrHigherCount || 0}/{missionSummary.totalActivities} at ◆ or ★)
+            {missionSummary.starCount > 0 ? ` · ${missionSummary.starCount} ★ Capstone` : ''}
+          </p>
         </div>
 
         {/* 2-View Toggle */}

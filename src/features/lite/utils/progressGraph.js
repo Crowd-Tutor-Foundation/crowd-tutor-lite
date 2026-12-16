@@ -54,6 +54,17 @@ export function computeConceptTiersBottomUp(concepts = []) {
   };
 }
 
+const DIFF_RANK = { easy: 1, medium: 2, hard: 3 };
+
+/**
+ * Upgrade a stored difficulty only when the new difficulty is higher (easy < medium < hard).
+ */
+export function upgradeDifficulty(prev, next) {
+  if (!next || !DIFF_RANK[next]) return prev || 'medium';
+  if (!prev || !DIFF_RANK[prev]) return next;
+  return DIFF_RANK[next] >= DIFF_RANK[prev] ? next : prev;
+}
+
 /**
  * Build the complete Mission Map graph state.
  */
@@ -64,6 +75,7 @@ export function buildProgressGraph({
   isActivitySatisfied = () => false,
   responses = {},
   difficulty = 'medium',
+  completedDifficulties = {},
 }) {
   const byConcept = new Map();
   concepts.forEach((c) => byConcept.set(c.id, []));
@@ -185,13 +197,13 @@ export function buildProgressGraph({
     const dots = m.activities.map((act, idx) => {
       const done = isActivitySatisfied(act);
       const attempted = Boolean(responses[act.id]);
-      const dotDiff = act.completedDifficulty || difficulty || 'medium';
+      const earnedDiff = completedDifficulties[act.id] || act.completedDifficulty || difficulty || 'medium';
       return {
         id: act.id,
         label: `Item ${idx + 1}`,
         title: act.title || `Item ${idx + 1}`,
         state: done ? 'complete' : attempted ? 'retry' : unlocked ? 'open' : 'locked',
-        difficulty: dotDiff,
+        difficulty: earnedDiff,
         unlocked,
       };
     });
@@ -214,8 +226,17 @@ export function buildProgressGraph({
   });
 
   const totalActivities = activities.length;
-  const completedActivities = activities.filter((a) => isActivitySatisfied(a)).length;
+  const satisfiedActs = activities.filter((a) => isActivitySatisfied(a));
+  const completedActivities = satisfiedActs.length;
   const completedConcepts = conceptNodes.filter((n) => n.completed).length;
+  const diamondOrHigherCount = satisfiedActs.filter((a) => {
+    const d = completedDifficulties[a.id] || a.completedDifficulty || 'medium';
+    return d === 'medium' || d === 'hard';
+  }).length;
+  const starCount = satisfiedActs.filter((a) => {
+    const d = completedDifficulties[a.id] || a.completedDifficulty;
+    return d === 'hard';
+  }).length;
 
   return {
     missionSummary: {
@@ -223,6 +244,8 @@ export function buildProgressGraph({
       completedActivities,
       totalConcepts: concepts.length,
       completedConcepts,
+      diamondOrHigherCount,
+      starCount,
       pct: totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0,
     },
     conceptRowsBottomUp,

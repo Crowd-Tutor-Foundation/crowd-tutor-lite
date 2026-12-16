@@ -56,7 +56,7 @@ import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
-import { buildProgressGraph } from './utils/progressGraph.js';
+import { buildProgressGraph, upgradeDifficulty } from './utils/progressGraph.js';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -161,6 +161,7 @@ export default function LiteApp() {
   const [scaffoldMsg, setScaffoldMsg] = useState({});
   const [pendingScaffold, setPendingScaffold] = useState({}); // { [actId]: { pickedOptionId, result } }
   const [widgetStatus, setWidgetStatus] = useState({}); // { [actId]: boolean }
+  const [completedDifficulties, setCompletedDifficulties] = useState({}); // { [actId]: 'easy' | 'medium' | 'hard' }
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
   const [correctStreak, setCorrectStreak] = useState(0);
@@ -1164,6 +1165,7 @@ export default function LiteApp() {
             isActivitySatisfied,
             responses,
             difficulty,
+            completedDifficulties,
           })}
           locale={locale}
           onClose={() => setMobileDrawer(null)}
@@ -2145,6 +2147,12 @@ export default function LiteApp() {
                             onClick={() => {
                               handleAnswerChange(currentActivity.id, opt.id);
                               recordEvent(currentActivity.type, { activityId: currentActivity.id, correct: isRight });
+                              if (isRight) {
+                                setCompletedDifficulties((prev) => ({
+                                  ...prev,
+                                  [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                                }));
+                              }
                               const fb = currentActivity.feedbackByOptionId?.[opt.id];
                               if (autoRead && fb) speakPlainText(fb);
                             }}
@@ -2447,6 +2455,12 @@ export default function LiteApp() {
                           const isOk = responses[currentActivity.id] === currentActivity.correctOptionId;
                           setQuizFeedback((p) => ({ ...p, [currentActivity.id]: isOk ? 'ok' : 'err' }));
                           recordAdaptiveOutcome(isOk, currentActivity);
+                          if (isOk) {
+                            setCompletedDifficulties((prev) => ({
+                              ...prev,
+                              [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                            }));
+                          }
                           const fb =
                             currentActivity.feedbackByOptionId?.[responses[currentActivity.id]] ||
                             (isOk ? currentActivity.explanation : currentActivity.hint) ||
