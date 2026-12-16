@@ -27,6 +27,7 @@ import {
   Play,
   List,
   Home,
+  Compass,
 } from 'lucide-react';
 import {
   validateMmmaapPackage,
@@ -53,7 +54,9 @@ import FactLegendWidget from './components/FactLegendWidget.jsx';
 import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
+import MissionMapSheet from './components/MissionMapSheet.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
+import { buildProgressGraph } from './utils/progressGraph.js';
 
 function makeRandomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -653,6 +656,15 @@ export default function LiteApp() {
     }
   };
 
+  const jumpToActivityById = (activityId) => {
+    const idx = activePackage?.activities?.findIndex((a) => a.id === activityId);
+    if (idx >= 0) {
+      setStepIndex(idx);
+      setAffectTip('');
+      recordEvent('activity_jumped', { activityId });
+    }
+  };
+
   // Zero-backend deterministic affective switching (no live API key needed!)
   const handleAffectiveFeedback = (emotion) => {
     recordEvent('affective_checkin', { emotion, activityId: currentActivity?.id, difficulty });
@@ -1103,15 +1115,16 @@ export default function LiteApp() {
         </button>
       )}
 
-      {/* Mobile fixed bottom navigation dock (Concepts | Mode | Difficulty | Emotions) */}
+      {/* Mobile fixed 5-button bottom navigation dock (Concepts | Mode | Map | Difficulty | Emotions) */}
       {view === 'runner' && activePackage && currentActivity && (
         <nav
           aria-label="Quick mission controls"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-1 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
         >
           {[
             { id: 'concepts', label: 'Concepts', icon: Layers },
             { id: 'mode', label: 'Mode', icon: List },
+            { id: 'map', label: 'Map', icon: Compass, highlight: true },
             { id: 'difficulty', label: 'Difficulty', icon: Zap },
             { id: 'emotions', label: 'Emotions', icon: Flame },
           ].map((item) => {
@@ -1124,7 +1137,13 @@ export default function LiteApp() {
                 aria-pressed={active}
                 onClick={() => setMobileDrawer(active ? null : item.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition ${
-                  active ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-50'
+                  item.highlight
+                    ? active
+                      ? 'bg-teal-700 text-white shadow-sm'
+                      : 'bg-teal-50 text-teal-800 border border-teal-200'
+                    : active
+                      ? 'bg-teal-50 text-teal-800'
+                      : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 <BtnIcon className="h-4 w-4" />
@@ -1133,6 +1152,24 @@ export default function LiteApp() {
             );
           })}
         </nav>
+      )}
+
+      {/* Mission Map & Progress Graph Sheet (mobile bottom sheet & desktop modal) */}
+      {view === 'runner' && activePackage && currentActivity && mobileDrawer === 'map' && (
+        <MissionMapSheet
+          graph={buildProgressGraph({
+            concepts: activePackage.concepts || [],
+            activities: activePackage.activities || [],
+            currentActivity,
+            isActivitySatisfied,
+            responses,
+            difficulty,
+          })}
+          locale={locale}
+          onClose={() => setMobileDrawer(null)}
+          onSelectConcept={(conceptId) => jumpToConcept(conceptId)}
+          onSelectActivity={(actId) => jumpToActivityById(actId)}
+        />
       )}
 
       {/* Mobile partial-screen bottom sheet popup */}
@@ -1670,6 +1707,16 @@ export default function LiteApp() {
                   Close
                 </button>
               </div>
+              <div className="hidden lg:block">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawer('map')}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-xs font-bold text-teal-900 shadow-sm transition hover:bg-teal-100"
+                >
+                  <Compass className="h-4 w-4" /> Mission Map
+                </button>
+              </div>
+
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   {t('nav.episodes', locale)}
