@@ -439,7 +439,23 @@ export default function LiteApp() {
     }
     setAgeGatePackage(null);
     setErrorMessage('');
-    setActivePackage(pkg);
+    // Guarantee every loaded package plays in canonical MMMAAP_PHASES order per concept
+    // (M1 Meaningful -> M2 Motivational -> M3 Multisensory -> A1 Active -> A2 Applied -> P1 Peer).
+    const conceptOrder = new Map((pkg.concepts || []).map((c, idx) => [c.id, idx]));
+    const phaseOrder = new Map(MMMAAP_PHASES.map((p, idx) => [p, idx]));
+    const sortedActivities = [...(pkg.activities || [])]
+      .map((a, origIdx) => ({ a, origIdx }))
+      .sort((x, y) => {
+        const cx = conceptOrder.has(x.a.conceptId) ? conceptOrder.get(x.a.conceptId) : 999;
+        const cy = conceptOrder.has(y.a.conceptId) ? conceptOrder.get(y.a.conceptId) : 999;
+        if (cx !== cy) return cx - cy;
+        const px = phaseOrder.has(x.a.phase) ? phaseOrder.get(x.a.phase) : 999;
+        const py = phaseOrder.has(y.a.phase) ? phaseOrder.get(y.a.phase) : 999;
+        if (px !== py) return px - py;
+        return x.origIdx - y.origIdx;
+      })
+      .map((item) => item.a);
+    setActivePackage({ ...pkg, activities: sortedActivities });
     setStepIndex(0);
     setDifficulty('medium');
     setResponses({});
