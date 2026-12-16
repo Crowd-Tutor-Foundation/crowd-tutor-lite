@@ -163,6 +163,7 @@ export default function LiteApp() {
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
   const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right'
+  const [showLegalModal, setShowLegalModal] = useState(false);
   const swipeStartRef = useRef(null);
   const isPopNavRef = useRef(false);
   const hasInitHistoryRef = useRef(false);
@@ -2376,6 +2377,48 @@ export default function LiteApp() {
           </section>
         )}
       </main>
+
+      <footer className="mx-auto max-w-6xl px-4 pb-8 pt-2 text-center text-[11px] text-slate-500">
+        <span>No accounts · No tracking cookies · Local browser storage only · </span>
+        <button
+          type="button"
+          onClick={() => setShowLegalModal(true)}
+          className="font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900"
+        >
+          Privacy &amp; Terms
+        </button>
+      </footer>
+
+      {showLegalModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Crowd Tutor Lite Privacy Notice and Terms of Use"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-3 text-xs leading-relaxed text-slate-700">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-base font-bold text-slate-900">
+                Crowd Tutor Lite — Privacy Notice &amp; Terms of Use
+              </h3>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setShowLegalModal(false)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p><strong>No Accounts or Tracking:</strong> Crowd Tutor Lite requires no login, sets no tracking cookies, and collects no personal study logs on our servers.</p>
+            <p><strong>Local Browser Storage:</strong> Progress is stored solely inside your device&apos;s browser (<code>sessionStorage</code> / <code>localStorage</code>) so refreshes keep your place.</p>
+            <p><strong>Optional Encrypted Submission:</strong> If an instructor enables a blind drop-box, exports are encrypted on your device before leaving your browser and cannot be read by Crowd Tutor servers.</p>
+            <p><strong>Third-Party Embeds:</strong> Videos and map tiles load directly from YouTube (<code>youtube-nocookie.com</code>), Esri, and GitHub Pages under their own privacy policies.</p>
+            <p><strong>Voluntary Study Aid &amp; AI Notice:</strong> Provided &ldquo;as is&rdquo; as a supplemental study tool. Some content or advisories may be AI-assisted (marked where applicable). Governed by Ontario and Canadian law.</p>
+            <p><strong>Questions:</strong> <a href="mailto:joel@crowdtutor.org" className="font-semibold text-teal-700 underline">joel@crowdtutor.org</a> · Effective Dec 15, 2026.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
