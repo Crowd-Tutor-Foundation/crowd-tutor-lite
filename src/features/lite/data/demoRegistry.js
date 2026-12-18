@@ -1,0 +1,43 @@
+import { GUELPH_FRANCHISE_DEMO } from './guelphFranchiseSample.js';
+import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
+
+export const DEMO_REGISTRY = {
+  wyndham: {
+    slug: 'wyndham',
+    badge: 'Featured Documentary Demo · en-CA',
+    description:
+      "Walk John Galt's 1827 radial fan through power struggles, disputed founding myths, and downtown's underground tunnel rumours—backed by verified sources and zero-hint recursive scaffolding.",
+    ctaLabel: 'Play Downtown Guelph Demo',
+    pkg: GUELPH_FRANCHISE_DEMO,
+  },
+  dbt: {
+    slug: 'dbt',
+    badge: 'Skills Practice Demo · Zero-Login & Private',
+    description:
+      'Practice Wise Mind, STOP, TIPP, Check the Facts, and DEAR MAN in everyday high-stress moments—with audio read-aloud, zero judgment, and gentle step-down support.',
+    ctaLabel: 'Play DBT Skills Demo',
+    pkg: DBT_SKILLS_DEMO,
+  },
+};
+
+/**
+ * Resolve an optional hidden/targeted demo slug from `?demo=<slug>` or `#/demo/<slug>`.
+ * Defaults to the primary `wyndham` demo when no matching slug is present.
+ */
+export function resolveFeaturedDemo(search = '', hash = '') {
+  try {
+    const params = new URLSearchParams(search || '');
+    const querySlug = (params.get('demo') || '').trim().toLowerCase();
+    if (querySlug && DEMO_REGISTRY[querySlug]) {
+      return DEMO_REGISTRY[querySlug];
+    }
+    const hashMatch = String(hash || '').match(/^#\/demo\/([a-z0-9_-]+)/i);
+    const hashSlug = hashMatch ? hashMatch[1].toLowerCase() : '';
+    if (hashSlug && DEMO_REGISTRY[hashSlug]) {
+      return DEMO_REGISTRY[hashSlug];
+    }
+  } catch {
+    // Fall back to default featured demo
+  }
+  return DEMO_REGISTRY.wyndham;
+}

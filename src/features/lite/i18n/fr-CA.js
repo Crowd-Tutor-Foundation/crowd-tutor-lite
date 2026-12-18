@@ -1,0 +1,32 @@
+/**
+ * Canadian French (fr-CA) system & UI label dictionary for Crowd Tutor Lite.
+ */
+export default {
+  'app.title': 'Crowd Tutor Lite',
+  'app.subtitle': 'Lecteur d’apprentissage adaptatif sans serveur',
+  'app.privacyBadge': 'Sans compte • Confidentiel',
+  'nav.episodes': 'Épisodes et concepts',
+  'nav.mode': 'Mode MMMAAP',
+  'nav.difficulty': 'Difficulté',
+  'affect.title': 'Comment vous sentez-vous ?',
+  'affect.bored': 'Ennuyé(e)',
+  'affect.engaged': 'Engagé(e)',
+  'affect.confused': 'Confus(e)',
+  'affect.stuck': 'Bloqué(e)',
+  'epistemic.confirmed': 'Archive vérifiée',
+  'epistemic.disputed': 'Histoire contestée',
+  'epistemic.local_legend_unverified': 'Légende locale (non vérifiée)',
+  'phase.meaningful': 'M1 · Signifiant (Introduire)',
+  'phase.motivational': 'M2 · Motivationnel (Accroche)',
+  'phase.multisensory': 'M3 · Multisensoriel (Spatial)',
+  'phase.active': 'A1 · Actif (Rappel)',
+  'phase.applied': 'A2 · Appliqué (Échelle)',
+  'phase.peer': 'P1 · Pairs et communs',
+  'tts.listen': 'Écouter',
+  'tts.stop': 'Arrêter',
+  'sources.title': 'Sources et carte',
+  'sources.maps': 'Ouvrir dans Google Maps',
+  'scaffold.descended': 'Passage à un indice guidé — répondez pour remonter.',
+  'scaffold.popped': 'Bien joué ! Retour à la question principale.',
+  'scaffold.mastered': 'Arbre d’étayage maîtrisé !',
+};

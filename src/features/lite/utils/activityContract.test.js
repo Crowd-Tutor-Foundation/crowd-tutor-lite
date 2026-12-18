@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { GUELPH_FRANCHISE_DEMO } from '../data/guelphFranchiseSample.js';
+import { DBT_SKILLS_DEMO } from '../data/dbtSkillsSample.js';
+import { resolveFeaturedDemo } from '../data/demoRegistry.js';
 
 const SUPPORTED_TYPES = new Set([
   'info',
@@ -55,5 +57,34 @@ describe('Activity schema contract (LiteApp compatibility)', () => {
     expect(typeof tr.headline).toBe('string');
     expect(Array.isArray(tr.teaserBeats)).toBe(true);
     expect(tr.teaserBeats.length).toBeGreaterThan(0);
+  });
+
+  it('ensures every option-based activity in GUELPH_FRANCHISE_DEMO and DBT_SKILLS_DEMO has answer key & feedback', () => {
+    const optionTypes = new Set(['choice', 'quiz', 'micro_sprint', 'story_cloze']);
+    for (const pkg of [GUELPH_FRANCHISE_DEMO, DBT_SKILLS_DEMO]) {
+      for (const act of pkg.activities || []) {
+        expect(SUPPORTED_TYPES.has(act.type), `Unsupported type "${act.type}" on ${act.id}`).toBe(true);
+        if (optionTypes.has(act.type)) {
+          expect(Boolean(act.correctOptionId), `Missing correctOptionId on ${act.id}`).toBe(true);
+          const hasFb = Boolean(
+            act.feedbackByOptionId ||
+              act.feedbackCorrect ||
+              act.feedbackIncorrect ||
+              act.explanation ||
+              act.hint
+          );
+          expect(hasFb, `Missing feedback fields on ${act.id}`).toBe(true);
+        }
+        if (act.type === 'scaffold_tree') {
+          expect(Boolean(act.rootQuestion?.correctOptionId), `Missing root correctOptionId on ${act.id}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('resolves ?demo=dbt and #/demo/dbt cleanly from URL parameters', () => {
+    expect(resolveFeaturedDemo('?demo=dbt', '').slug).toBe('dbt');
+    expect(resolveFeaturedDemo('', '#/demo/dbt').slug).toBe('dbt');
+    expect(resolveFeaturedDemo('', '').slug).toBe('wyndham');
   });
 });

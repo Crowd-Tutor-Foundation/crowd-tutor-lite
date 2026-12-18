@@ -3,9 +3,9 @@
  * and Educator Studio (edstudio.crowdtutor.org).
  *
  * Canonical MMMAAP modes per docs/mmmaap_framework.md:
- *   1. multisensory  (M1) - Dual-coding & perceptual-motor grounding
+ *   1. meaningful    (M1) - Etymology, discovery lineage & narrative arc
  *   2. motivational  (M2) - Curiosity gaps & cognitive disequilibrium
- *   3. meaningful    (M3) - Etymology, discovery lineage & narrative arc
+ *   3. multisensory  (M3) - Dual-coding & perceptual-motor grounding
  *   4. active        (A1) - Two-phase engine: Slow encoding + Rapid retrieval
  *   5. applied       (A2) - Hierarchical mastery ladder (Medium / Easy / Hard)
  *   6. peer          (P1) - Transactive build-ons, rubrics & Invitation Leaves

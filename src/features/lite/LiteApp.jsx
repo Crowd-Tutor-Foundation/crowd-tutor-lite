@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import {
   ShieldCheck,
   Upload,
@@ -49,6 +49,8 @@ import {
 } from './utils/scaffoldTree.js';
 import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
+import { resolveFeaturedDemo } from './data/demoRegistry.js';
+import { GUELPH_RADAR_TRAIL } from './data/guelphRadarTrail.js';
 import BlindMapWidget from './components/BlindMapWidget.jsx';
 import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
 import FactLegendWidget from './components/FactLegendWidget.jsx';
@@ -56,6 +58,7 @@ import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
+import ExplorationRadarWidget from './components/ExplorationRadarWidget.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
 import { buildProgressGraph, upgradeDifficulty } from './utils/progressGraph.js';
 import { playSoundFx, isSfxMuted, setSfxMuted } from './utils/soundFx.js';
@@ -334,6 +337,7 @@ export default function LiteApp() {
   const fileInputRef = useRef(null);
   const audioRef = useRef(null);
   const trailerAudioObjRef = useRef(null);
+  const questionAudioRef = useRef(null);
   const lastSpokenRef = useRef('');
   const wasHiddenWithAudioRef = useRef(false);
 
@@ -362,7 +366,8 @@ export default function LiteApp() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  const locale = activePackage?.locale || DEFAULT_LOCALE;
+  const [localeOverride, setLocaleOverride] = useState(null);
+  const locale = localeOverride || activePackage?.locale || DEFAULT_LOCALE;
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -382,6 +387,11 @@ export default function LiteApp() {
       trailerAudioObjRef.current.pause();
       trailerAudioObjRef.current.currentTime = 0;
       trailerAudioObjRef.current = null;
+    }
+    if (questionAudioRef.current) {
+      questionAudioRef.current.pause();
+      questionAudioRef.current.currentTime = 0;
+      questionAudioRef.current = null;
     }
     setIsSpeaking(false);
     setSpeakingTarget(null);
@@ -446,6 +456,85 @@ export default function LiteApp() {
 
   const recordEvent = (type, detail = {}) => {
     setEvents((prev) => [...prev, { type, timestamp: new Date().toISOString(), ...detail }]);
+  };
+
+  const [remoteDemo, setRemoteDemo] = useState(null);
+  const [ltiLaunchId] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const m = String(window.location.hash || '').match(/lti=([a-z0-9-]+)/i);
+    return m ? m[1] : '';
+  });
+  const [ltiStatus, setLtiStatus] = useState('');
+  const featuredDemo = useMemo(() => {
+    if (remoteDemo) return remoteDemo;
+    return typeof window !== 'undefined'
+      ? resolveFeaturedDemo(window.location.search, window.location.hash)
+      : resolveFeaturedDemo('', '');
+  }, [remoteDemo]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const params = new URLSearchParams(window.location.search || '');
+    const querySlug = (params.get('demo') || '').trim().toLowerCase();
+    const hashMatch = String(window.location.hash || '').match(/^#\/demo\/([a-z0-9_-]+)/i);
+    const slug = querySlug || (hashMatch ? hashMatch[1].toLowerCase() : '');
+    if (!slug || slug === 'wyndham' || slug === 'dbt') return undefined;
+
+    let active = true;
+    const apiBase =
+      import.meta.env.VITE_EDSTUDIO_API_BASE || 'https://edstudio.crowdtutor.org/api/edstudio';
+    fetch(`${apiBase}/demos/${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.pkg) return;
+        setRemoteDemo({
+          slug: data.slug,
+          badge: `Partner Demo · ${data.slug}`,
+          description:
+            data.description ||
+            data.pkg.overviewTrailer?.hookQuestion ||
+            'Interactive zero-login adaptive learning demo.',
+          ctaLabel: `Play ${data.title || data.slug}`,
+          pkg: data.pkg,
+        });
+      })
+      .catch(() => {
+        // Fall back to default demo
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const launchFeaturedDemo = async (targetPkg = featuredDemo.pkg) => {
+    setStatusMessage('Checking for latest featured demo updates...');
+    try {
+      const apiBase =
+        import.meta.env.VITE_EDSTUDIO_API_BASE || 'https://edstudio.crowdtutor.org/api/edstudio';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(
+        `${apiBase}/packages/${encodeURIComponent(targetPkg.packageId)}/latest`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timer);
+      if (res.ok) {
+        const remotePkg = await res.json();
+        if (
+          remotePkg?.packageId === targetPkg.packageId &&
+          Array.isArray(remotePkg.activities) &&
+          remotePkg.activities.length > 0
+        ) {
+          setStatusMessage('');
+          await launchPackage(remotePkg);
+          return;
+        }
+      }
+    } catch {
+      // Offline or no admin override published yet — fall back silently to bundled demo
+    }
+    setStatusMessage('');
+    await launchPackage(targetPkg);
   };
 
   const launchPackage = async (pkg, { persist = true, ageConfirmed = false } = {}) => {
@@ -660,6 +749,10 @@ export default function LiteApp() {
       }
       return;
     }
+    if (currentActivity.questionAudioUrl) {
+      speakQuestionAndOptions(currentActivity);
+      return;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       const text = buildNarrationText(currentActivity);
       if (!text) return;
@@ -827,8 +920,34 @@ export default function LiteApp() {
   };
 
   const speakQuestionAndOptions = (activity) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     stopSpeech();
+    if (activity?.questionAudioUrl && typeof Audio !== 'undefined') {
+      try {
+        const audio = new Audio(activity.questionAudioUrl);
+        questionAudioRef.current = audio;
+        setIsSpeaking(true);
+        setSpeakingTarget('question');
+        audio.onended = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+          questionAudioRef.current = null;
+        };
+        audio.onerror = () => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+          questionAudioRef.current = null;
+        };
+        audio.play().catch(() => {
+          setIsSpeaking(false);
+          setSpeakingTarget(null);
+          questionAudioRef.current = null;
+        });
+        return;
+      } catch {
+        // Fall back to browser SpeechSynthesis
+      }
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const text = buildNarrationText(activity);
     if (!text) return;
     lastSpokenRef.current = text;
@@ -1035,6 +1154,35 @@ export default function LiteApp() {
         return;
       }
       recordEvent('session_completed', { packageId: activePackage.packageId });
+      if (ltiLaunchId) {
+        const diffVals = Object.values(completedDifficulties || {});
+        const completedMediumCount = diffVals.filter((d) => d === 'medium' || d === 'hard').length;
+        const completedHardCount = diffVals.filter((d) => d === 'hard').length;
+        const apiBase =
+          import.meta.env.VITE_EDSTUDIO_API_BASE || 'https://edstudio.crowdtutor.org/api/edstudio';
+        fetch(`${apiBase}/lti/complete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            launchId: ltiLaunchId,
+            completedMediumCount,
+            requiredMediumCount: 1,
+            completedAllModes: true,
+            completedHardCount,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data?.recorded) {
+              setLtiStatus(
+                data.postedToLms
+                  ? 'CourseLink participation grade recorded ✓'
+                  : 'CourseLink LTI completion receipt recorded ✓'
+              );
+            }
+          })
+          .catch(() => {});
+      }
       setView('complete');
     }
   };
@@ -1240,9 +1388,15 @@ export default function LiteApp() {
             </div>
           </button>
           <div className="flex items-center gap-2">
-            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline">
-              {locale}
-            </span>
+            <button
+              type="button"
+              onClick={() => setLocaleOverride(locale === 'fr-CA' ? 'en-CA' : 'fr-CA')}
+              aria-label="Switch language between English and French"
+              className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+              title="Toggle en-CA / fr-CA"
+            >
+              {locale === 'fr-CA' ? 'FR · EN' : 'EN · FR'}
+            </button>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
               <ShieldCheck className="h-3.5 w-3.5" />
               {t('app.privacyBadge', locale)}
@@ -1525,30 +1679,49 @@ export default function LiteApp() {
             {statusMessage}
           </div>
         )}
+        {ltiStatus && (
+          <div role="status" aria-live="polite" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
+            {ltiStatus}
+          </div>
+        )}
+
+        {/* EXPLORATION RADAR (FOG OF WAR) */}
+        {view === 'radar' && (
+          <ExplorationRadarWidget
+            trail={GUELPH_RADAR_TRAIL}
+            onBackHome={() => setView('entry')}
+            onOpenUnlockedConcept={async (stop) => {
+              await launchFeaturedDemo();
+              const sorted = sortPackageActivities(GUELPH_FRANCHISE_DEMO);
+              const idx = sorted.activities.findIndex((a) => a.conceptId === stop.conceptId);
+              setView('runner');
+              if (idx >= 0) setStepIndex(idx);
+            }}
+          />
+        )}
 
         {/* ENTRY SCREEN */}
         {view === 'entry' && (
           <section className="mx-auto max-w-3xl space-y-6 py-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
-                <Film className="h-3.5 w-3.5" /> Featured Documentary Demo · en-CA
+                <Film className="h-3.5 w-3.5" /> {featuredDemo.badge}
               </span>
               <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                {GUELPH_FRANCHISE_DEMO.title}
+                {featuredDemo.pkg.title}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Walk John Galt&apos;s 1827 radial fan through power struggles, disputed founding myths,
-                and downtown&apos;s underground tunnel rumours—backed by verified sources and zero-hint recursive scaffolding.
+                {featuredDemo.description}
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => launchPackage(GUELPH_FRANCHISE_DEMO)}
+                  onClick={() => launchFeaturedDemo(featuredDemo.pkg)}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Play Downtown Guelph Demo
+                  {featuredDemo.ctaLabel}
                 </button>
                 <button
                   type="button"
@@ -1558,6 +1731,16 @@ export default function LiteApp() {
                   <Upload className="h-4 w-4" />
                   Load Lesson JSON
                 </button>
+                {featuredDemo.slug === 'wyndham' && (
+                  <button
+                    type="button"
+                    onClick={() => setView('radar')}
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-300 bg-teal-50/70 px-5 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-100"
+                  >
+                    <Compass className="h-4 w-4 text-teal-700" />
+                    Explore Nearby Radar (Fog of War Trail)
+                  </button>
+                )}
                 <input ref={fileInputRef} type="file" accept="application/json,.json,.ctpkg" className="hidden" onChange={handleFileUpload} />
               </div>
 
@@ -2724,55 +2907,91 @@ export default function LiteApp() {
                   </ul>
                 )}
 
-                {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (
-                  <div className="mt-4 space-y-2">
-                    {(currentActivity.options || []).map((opt, idx) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => handleAnswerChange(currentActivity.id, opt.id)}
-                        className={`flex w-full items-start gap-2.5 rounded-xl border px-4 py-3 text-left text-sm ${responses[currentActivity.id] === opt.id ? 'border-teal-600 bg-teal-50 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
-                      >
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-bold uppercase text-slate-700">
-                          {String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
-                        </span>
-                        <span>{opt.label}</span>
-                      </button>
-                    ))}
-                    {currentActivity.type === 'quiz' && (
-                      <button
-                        type="button"
-                        disabled={!responses[currentActivity.id]}
-                        onClick={() => {
-                          const isOk = responses[currentActivity.id] === currentActivity.correctOptionId;
-                          setQuizFeedback((p) => ({ ...p, [currentActivity.id]: isOk ? 'ok' : 'err' }));
-                          recordAdaptiveOutcome(isOk, currentActivity);
-                          if (isOk) {
-                            setCompletedDifficulties((prev) => ({
-                              ...prev,
-                              [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
-                            }));
-                          }
-                          const fb =
-                            currentActivity.feedbackByOptionId?.[responses[currentActivity.id]] ||
-                            (isOk ? currentActivity.explanation : currentActivity.hint) ||
-                            (isOk ? 'Correct!' : 'Not quite — try another option.');
-                          if (autoRead && fb) speakPlainText(fb);
-                        }}
-                        className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-                      >
-                        Check Answer
-                      </button>
-                    )}
-                    {quizFeedback[currentActivity.id] && (
-                      <p className={`rounded-lg border p-2.5 text-xs ${quizFeedback[currentActivity.id] === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
-                        {currentActivity.feedbackByOptionId?.[responses[currentActivity.id]] ||
-                          (quizFeedback[currentActivity.id] === 'ok' ? currentActivity.explanation : currentActivity.hint) ||
-                          (quizFeedback[currentActivity.id] === 'ok' ? 'Correct!' : 'Not quite — try another option.')}
-                      </p>
-                    )}
-                  </div>
-                )}
+                {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (() => {
+                  const evaluateSelection = (selectedId) => {
+                    const isOk = !currentActivity.correctOptionId || selectedId === currentActivity.correctOptionId;
+                    setQuizFeedback((p) => ({ ...p, [currentActivity.id]: isOk ? 'ok' : 'err' }));
+                    recordAdaptiveOutcome(isOk, currentActivity);
+                    if (isOk) {
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                    }
+                    const fb =
+                      currentActivity.feedbackByOptionId?.[selectedId] ||
+                      (isOk
+                        ? currentActivity.feedbackCorrect || currentActivity.explanation
+                        : currentActivity.feedbackIncorrect || currentActivity.hint) ||
+                      (isOk ? 'Correct!' : 'Not quite — try another option.');
+                    if (autoRead && fb) speakPlainText(fb);
+                  };
+
+                  const activeFbState = quizFeedback[currentActivity.id];
+                  const selectedId = responses[currentActivity.id];
+                  const feedbackText =
+                    currentActivity.feedbackByOptionId?.[selectedId] ||
+                    (activeFbState === 'ok'
+                      ? currentActivity.feedbackCorrect || currentActivity.explanation
+                      : currentActivity.feedbackIncorrect || currentActivity.hint) ||
+                    (activeFbState === 'ok' ? 'Correct!' : 'Not quite — try another option.');
+
+                  return (
+                    <div className="mt-4 space-y-2">
+                      {(currentActivity.options || []).map((opt, idx) => {
+                        const isPicked = selectedId === opt.id;
+                        const optClass = isPicked
+                          ? activeFbState === 'ok'
+                            ? 'border-emerald-500 bg-emerald-50 font-semibold text-emerald-950'
+                            : activeFbState === 'err'
+                              ? 'border-amber-500 bg-amber-50 font-semibold text-amber-950'
+                              : 'border-teal-600 bg-teal-50 font-semibold'
+                          : 'border-slate-200 bg-white hover:bg-slate-50';
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              handleAnswerChange(currentActivity.id, opt.id);
+                              if (currentActivity.type === 'choice') {
+                                evaluateSelection(opt.id);
+                              }
+                            }}
+                            className={`flex w-full items-start gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition ${optClass}`}
+                          >
+                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[11px] font-bold uppercase text-slate-700">
+                              {String(opt.id || String.fromCharCode(65 + idx)).slice(0, 2)}
+                            </span>
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                      {currentActivity.type === 'quiz' && (
+                        <button
+                          type="button"
+                          disabled={!selectedId}
+                          onClick={() => evaluateSelection(selectedId)}
+                          className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                        >
+                          Check Answer
+                        </button>
+                      )}
+                      {activeFbState && (
+                        <p
+                          role="status"
+                          aria-live="polite"
+                          className={`rounded-lg border p-3 text-xs leading-relaxed ${
+                            activeFbState === 'ok'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
+                              : 'border-amber-200 bg-amber-50 text-amber-950'
+                          }`}
+                        >
+                          {feedbackText}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Cliffhanger Outro */}
                 {isEndOfEpisode && currentEpisode?.cliffhanger && (
