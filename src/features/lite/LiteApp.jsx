@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import {
   ShieldCheck,
-  Upload,
   Lock,
+  QrCode,
   Unlock,
   CheckCircle2,
   AlertCircle,
@@ -59,6 +59,7 @@ import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
 import ExplorationRadarWidget from './components/ExplorationRadarWidget.jsx';
+import QrScannerModal from './components/QrScannerModal.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
 import { buildProgressGraph, upgradeDifficulty } from './utils/progressGraph.js';
 import { playSoundFx, isSfxMuted, setSfxMuted } from './utils/soundFx.js';
@@ -223,6 +224,7 @@ export default function LiteApp() {
   const [events, setEvents] = useState([]);
   const [mobileDrawer, setMobileDrawer] = useState(null); // null | 'left' | 'right' | 'concepts' | 'mode' | 'difficulty' | 'emotions'
   const [showLegalModal, setShowLegalModal] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
   const swipeStartRef = useRef(null);
   const isPopNavRef = useRef(false);
   const hasInitHistoryRef = useRef(false);
@@ -587,6 +589,15 @@ export default function LiteApp() {
         }
       } catch {
         // empty or unavailable
+      }
+      if (typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search || '');
+        const trailQuery = (searchParams.get('trail') || '').trim().toLowerCase();
+        const trailHashMatch = String(window.location.hash || '').match(/trail=([a-z0-9_-]+)/i);
+        if (trailQuery || trailHashMatch) {
+          setView('radar');
+          return;
+        }
       }
       if (window.location.hash && window.location.hash.includes('pkg=')) {
         const parsed = parseQrAccessFragment(window.location.hash);
@@ -1243,6 +1254,54 @@ export default function LiteApp() {
     }
   };
 
+  const handleScannedQr = async (rawValue) => {
+    setShowQrScanner(false);
+    setErrorMessage('');
+    try {
+      const url = new URL(rawValue, window.location.origin);
+      const trailParam = (url.searchParams.get('trail') || '').trim().toLowerCase();
+      const trailHash = String(url.hash || '').match(/trail=([a-z0-9_-]+)/i);
+      if (trailParam || trailHash) {
+        setView('radar');
+        return;
+      }
+      const demoParam = (url.searchParams.get('demo') || '').trim().toLowerCase();
+      if (demoParam) {
+        const resolved = resolveFeaturedDemo(url.search, url.hash);
+        if (resolved.slug === demoParam) {
+          await launchFeaturedDemo(resolved.pkg);
+          return;
+        }
+        const apiBase =
+          import.meta.env.VITE_EDSTUDIO_API_BASE || 'https://edstudio.crowdtutor.org/api/edstudio';
+        const res = await fetch(`${apiBase}/demos/${encodeURIComponent(demoParam)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.pkg) {
+            await launchPackage(data.pkg);
+            return;
+          }
+        }
+      }
+      const parsed = parseQrAccessFragment(url.hash);
+      if (parsed.packageUrl) {
+        if (parsed.expiresAt || parsed.geoLock) {
+          const init = evaluateAccessGate({ expiresAt: parsed.expiresAt, geoLock: parsed.geoLock });
+          if (!init.allowed) {
+            setPendingGate(parsed);
+            setView('gate');
+            return;
+          }
+        }
+        await fetchAndLaunchPackage(parsed.packageUrl);
+        return;
+      }
+      setErrorMessage('Unrecognized Crowd Tutor QR code.');
+    } catch {
+      setErrorMessage('Invalid QR code URL.');
+    }
+  };
+
   return (
     <div
       className="min-h-screen overflow-x-hidden overscroll-x-contain bg-gradient-to-br from-slate-50 via-teal-50/25 to-amber-50/35 text-slate-900"
@@ -1725,22 +1784,12 @@ export default function LiteApp() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => setShowQrScanner(true)}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  <Upload className="h-4 w-4" />
-                  Load Lesson JSON
+                  <QrCode className="h-4 w-4 text-teal-700" />
+                  Scan QR Code
                 </button>
-                {featuredDemo.slug === 'wyndham' && (
-                  <button
-                    type="button"
-                    onClick={() => setView('radar')}
-                    className="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-300 bg-teal-50/70 px-5 py-3 text-sm font-semibold text-teal-900 hover:bg-teal-100"
-                  >
-                    <Compass className="h-4 w-4 text-teal-700" />
-                    Explore Nearby Radar (Fog of War Trail)
-                  </button>
-                )}
                 <input ref={fileInputRef} type="file" accept="application/json,.json,.ctpkg" className="hidden" onChange={handleFileUpload} />
               </div>
 
@@ -3199,6 +3248,13 @@ export default function LiteApp() {
           Privacy &amp; Terms
         </button>
       </footer>
+
+      {showQrScanner && (
+        <QrScannerModal
+          onClose={() => setShowQrScanner(false)}
+          onDetected={handleScannedQr}
+        />
+      )}
 
       {showLegalModal && (
         <div
