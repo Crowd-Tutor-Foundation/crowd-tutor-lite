@@ -58,6 +58,8 @@ import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
+import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
+import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
 import ExplorationRadarWidget from './components/ExplorationRadarWidget.jsx';
 import QrScannerModal from './components/QrScannerModal.jsx';
 import { buildHashUrl, resolveBackAction } from './utils/backNavigation.js';
@@ -1438,9 +1440,12 @@ export default function LiteApp() {
             aria-label="Return to Crowd Tutor Lite home"
             className="flex items-center gap-2.5 rounded-xl text-left transition hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-teal-500"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <Sparkles className="h-5 w-5" />
-            </div>
+            <img
+              src={crowdTutorLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-slate-200/80"
+            />
             <div>
               <h1 className="text-sm font-bold tracking-tight sm:text-base">{t('app.title', locale)}</h1>
               <p className="text-[11px] font-medium text-teal-700">{t('app.subtitle', locale)}</p>
@@ -1762,10 +1767,17 @@ export default function LiteApp() {
         {/* ENTRY SCREEN */}
         {view === 'entry' && (
           <section className="mx-auto max-w-3xl space-y-6 py-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
-                <Film className="h-3.5 w-3.5" /> {featuredDemo.badge}
-              </span>
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <img
+                src={invitationLeaf}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-5 -top-5 h-32 w-32 select-none opacity-15"
+              />
+              <div className="relative">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
+                  <Film className="h-3.5 w-3.5" /> {featuredDemo.badge}
+                </span>
               <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
                 {featuredDemo.pkg.title}
               </h2>
@@ -1793,6 +1805,7 @@ export default function LiteApp() {
                 <input ref={fileInputRef} type="file" accept="application/json,.json,.ctpkg" className="hidden" onChange={handleFileUpload} />
               </div>
 
+              </div>
               {savedPackagePreview && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
                   <div className="flex items-center gap-2.5 text-sm">
@@ -2361,15 +2374,12 @@ export default function LiteApp() {
                     }
                     locale={locale}
                   />
-                </div>
-                {!currentActivity.narrationText &&
-                  !currentActivity.etymology &&
-                  currentEpisode?.coldOpen &&
-                  stepIndex === activePackage.activities.findIndex((a) => a.conceptId === currentEpisode.id) && (
-                    <p className="mt-3 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm italic leading-relaxed text-amber-100">
-                      &ldquo;{currentEpisode.coldOpen}&rdquo;
-                    </p>
+                  {currentActivity.isMonologue && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                      <Volume2 className="h-3 w-3" /> Opening Scene Monologue
+                    </span>
                   )}
+                </div>
                 </div>
               </div>
 

@@ -1,5 +1,12 @@
 import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
 import ep2TrailerAudio from '../assets/audio/ep2-trailer.mp3';
+import wyndhamMonologueAudio from '../assets/audio/wyndham-monologue.mp3';
+import wyndhamMeaningfulAudio from '../assets/audio/wyndham-meaningful.mp3';
+import wyndhamMotivationalAudio from '../assets/audio/wyndham-motivational.mp3';
+import wyndhamMultisensoryAudio from '../assets/audio/wyndham-multisensory.mp3';
+import wyndhamActiveAudio from '../assets/audio/wyndham-active.mp3';
+import wyndhamAppliedAudio from '../assets/audio/wyndham-applied.mp3';
+import wyndhamPeerAudio from '../assets/audio/wyndham-peer.mp3';
 // Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
@@ -1602,12 +1609,29 @@ export const GUELPH_FRANCHISE_DEMO = {
       }
     },
     {
+      "id": "ep-wyndham-street-monologue",
+      "conceptId": "ep-wyndham-street",
+      "phase": "meaningful",
+      "type": "info",
+      "isMonologue": true,
+      "locale": "en-CA",
+      "title": "April 23, 1827: The St. George's Day Gamble",
+      "prompt": "On April 23, 1827, rain-soaked axes felled a Speed River maple as John Galt defied London, pacing out an unauthorized radial boulevard and crescent Market Square.",
+      "narrationText": "On April 23, 1827, rain-soaked axes felled a Speed River maple as John Galt defied London, pacing out an unauthorized radial boulevard and crescent Market Square.",
+      "audioUrl": wyndhamMonologueAudio,
+      "callouts": [
+        "Listen to the opening scene narration, or read along before stepping into the first question.",
+        "Notice how Galt's St. George's Day decision set up a clash between European civic ambition and London's demand for fast square lots."
+      ]
+    },
+    {
       "id": "ep-wyndham-street-meaningful",
       "conceptId": "ep-wyndham-street",
       "phase": "meaningful",
       "type": "choice",
       "locale": "en-CA",
       "title": "Wyndham Street: The Fan's Centre Rib",
+      "questionAudioUrl": wyndhamMeaningfulAudio,
       "prompt": "Cold April rain hammers the swollen Speed River as John Galt sinks boot-deep into sucking clay at the edge of St. George's Square. Gripping a water-logged draft, the novelist-turned-superintendent waves over chief surveyor John McDonald and points across the scent of freshly cut cedar chips. Forget the monotonous frontier grid, Galt insists—they are staking an open European fan from this clearing before daylight slips away.\n\nWith a muddy glove, Galt traces the thickest ink line on his soaked parchment: a bold diagonal spine running up from the river flats, cutting straight through the clearing, and climbing toward the high ridge. Think of a handheld folding fan, he tells McDonald—this central street is the sturdy centre rib holding every outer slat in place, turning raw bush into a grand town that draws the eye uphill instead of boxing settlers into endless right angles. The Canada Company Court of Directors back in London never approved this layout, and their orders could arrive any day to halt it. To buy political cover, Galt names the avenue Wyndham Street after George Francis Wyndham, 4th Earl of Egremont, betting an English nobleman's prestige will make distant directors hesitate before pulling up his stakes. Rain streams off McDonald's hat brim as the heavy survey chain clinks in the mud—does McDonald trust a writer's bold geometry in ankle-deep swamp?\n\nBased on Galt's soggy blueprint, what is Wyndham Street meant to be?",
       "options": [
         {
@@ -1651,6 +1675,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "type": "choice",
       "locale": "en-CA",
       "title": "Mud Trap or Fait Accompli?",
+      "questionAudioUrl": wyndhamMotivationalAudio,
       "narrationText": "Before McDonald can unroll his chain, Warden of the Forests Dr. William 'Tiger' Dunlop crashes out of the cedar bush with an axe over one shoulder and rain streaming down his wool coat. He slaps a wet hand onto Galt's bleeding parchment, warning that shivering settlers need dry cabins, not diagonal grandstanding that will turn the clearing into a mud trap. Worse, Dunlop snaps, The Canada Company Court of Directors in London never authorized a single angled street and could strip Galt's command before his ink even dries.",
       "prompt": "Rain is pooling over the bleeding ink, and Dunlop's warning hangs in the wet cedar air. If Galt yields to a plain rectangular frontier grid, he avoids London's anger—yet risks building just another forgettable mud camp. If he stakes the angled spine linking The Speed River through St. George's Square right now, he bets his entire career on an unauthorized plan. What is the decisive gamble that forces both the terrain and distant directors to bend?",
       "options": [
@@ -1695,6 +1720,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "multisensory",
       "type": "geo_map",
       "title": "Wyndham Street: Staking the Angled Spine",
+      "questionAudioUrl": wyndhamMultisensoryAudio,
       "prompt": "Trace the wet, rising corridor Galt is carving from Speed River Landing through St. George's Square to the Hilltop Vista, and match each relational cue as the April 23, 1827 field dispatch unfolds.",
       "narrationText": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats.",
       "monologueScript": "Galt refuses to yield an inch, ordering McDonald's crew to drag their iron survey chains northwest out of St. George's Square toward the steep pine-slick ridge. He shouts over the downpour that this central diagonal spine will be Wyndham Street, named for George Francis Wyndham, 4th Earl of Egremont, whose aristocratic favour can shield this settlement from London's boardroom. Scarlet sighting poles vanish and reappear through the valley mist as the angled line climbs sharply away from the river flats. Chief Surveyor John McDonald plants his boots in glacial gravel, steadying the wet chain up toward the Hilltop Vista while keeping the lower southern edge beside Market Square off to the side. Down at Speed River Landing, Warden of the Forests Dr. William 'Tiger' Dunlop warns that rising April mud could bog settlers down before dry shelters stand, yet Galt locks river, square, and ridge into one defiant radial axis.",
@@ -1943,6 +1969,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Holding the Diagonal Spine in the Rain",
+      "questionAudioUrl": wyndhamActiveAudio,
       "narrationText": "Halfway up the slick incline, brass links groan in chilled hands as McDonald's chainmen slip backward through churning glacial gravel. Dunlop trudges alongside, pressing Galt to abandon this steep diagonal and survey flat, easy rectangular lots near the water instead. Rain blurs the sightline back toward the grey churn of St. George's Square while every lost minute tightens the knot on McDonald's soaked measuring chain.",
       "elaborativeCue": "Galt braces his rain-spotted parchment against the wind and taps the centrepiece of his fan: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) linking the Speed River straight through the square to the hilltop focal point. Flanking that spine, three neighbouring ribs hold the geometry together: Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street acting as a cross-axis framing the hilltop sightline.",
       "prompt": "Galt braces his rain-spotted parchment against the wind and taps the fan's centrepiece: picture an open hand-fan pinned at St. George's Square. Wyndham Street is the angled central spine ('W' for the Walking Way up the ridge) driving from the Speed River through the square toward the hilltop, flanked by Carden Street along the southern edge near the market clearing, Woolwich Street bending toward the early outer lots, and Macdonell Street crossing to frame the hilltop sightline.\n\nAs McDonald's chainmen fight the slipping gravel and Dunlop argues for flat riverfront lots, which line are they straining to hold true—and what role does it play in Galt's plan?",
@@ -1987,6 +2014,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "applied",
       "type": "scaffold_tree",
       "title": "Final Strike at the Hilltop",
+      "questionAudioUrl": wyndhamAppliedAudio,
       "narrationText": "Gasping through wind-whipped mist, the mud-caked crew hauls the last link onto The Hilltop Focal Point as dusk begins bleeding the light from the sky. Galt stares back down the cleared sightline to verify that the slope locks cleanly onto St. George's Square, while Dunlop points to exhausted, shivering men who cannot swing another axe in the dark. With one iron-shod stake poised over slick limestone and London's next dispatch already sailing toward them, Galt has seconds to call the final strike.",
       "prompt": "Drive the anchor stake in the dying light, or surrender the ridge tonight? Acting as Galt in this final minute of daylight on April 23, 1827, choose the move that secures the Radial Street Plan without losing the crew to the dark.",
       "rootQuestion": {
@@ -2107,6 +2135,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "peer",
       "type": "peer_commons",
       "title": "Dusk on the Crest: Defending the Radial Gamble",
+      "questionAudioUrl": wyndhamPeerAudio,
       "narrationText": "The mallet rings against iron and stone, locking the hilltop anchor into place just as a narrow rift in the dusk clouds spills silver light down the raw corridor. From this high crest, Wyndham Street cuts straight through the timber toward St. George's Square and the silver bend of the Speed River below. Whatever London's directors decide when word crosses the Atlantic, one stubborn day in the pouring rain has already stamped an unyielding fan onto the wilderness.",
       "prompt": "Turn to your partner and write a concise brief (3–5 sentences) explaining why John Galt's angled radial spine along Wyndham Street beats a standard frontier grid on April 23, 1827. Connect the physical terrain from the Speed River through St. George's Square up to this hilltop anchor, weigh one practical risk of defying the Canada Company's London directors in the rain, and end with a question that invites your partner to build a sharper, shared design verdict.",
       "sentenceStarters": [
