@@ -787,6 +787,35 @@ export default function LiteApp() {
   const currentConcept =
     activePackage?.concepts?.find((c) => c.id === currentActivity?.conceptId) || null;
 
+  const foundationCatchup = useMemo(() => {
+    const concepts = activePackage?.concepts || [];
+    if (!currentActivity || !concepts.length) return null;
+    const isIntro = Boolean(currentActivity.isCatchupIntro);
+    const isMicro = currentConcept?.nodeKind === 'micro';
+    if (!isIntro && !isMicro) return null;
+    const coreConcept = currentActivity.targetConceptId
+      ? concepts.find((c) => c.id === currentActivity.targetConceptId)
+      : concepts.find(
+          (c) =>
+            c.nodeKind !== 'micro' &&
+            Array.isArray(c.prerequisites) &&
+            c.prerequisites.includes(currentConcept?.id)
+        );
+    const prereqIds = Array.isArray(coreConcept?.prerequisites) ? coreConcept.prerequisites : [];
+    const microIds = prereqIds.filter(
+      (pid) => concepts.find((c) => c.id === pid)?.nodeKind === 'micro'
+    );
+    if (!microIds.length) return null;
+    const idx = isIntro ? -1 : microIds.indexOf(currentConcept.id);
+    return {
+      isIntro,
+      index: idx,
+      completed: isIntro ? 0 : idx + 1,
+      total: microIds.length,
+      coreTitle: coreConcept?.title || 'Core Concept',
+    };
+  }, [activePackage?.concepts, currentActivity, currentConcept]);
+
   const nextActivity = activePackage?.activities?.[stepIndex + 1] || null;
   const isEndOfEpisode =
     Boolean(currentEpisode) && (!nextActivity || nextActivity.conceptId !== currentEpisode.id);
@@ -2322,6 +2351,40 @@ export default function LiteApp() {
                   >
                     <div className="h-full rounded-full bg-teal-600 transition-all duration-300" style={{ width: `${progressPct}%` }} />
                   </div>
+                  {foundationCatchup && (
+                    <div className="mt-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-amber-950">
+                        <span>
+                          {foundationCatchup.isIntro
+                            ? `Catch-Up Brief · ${foundationCatchup.total} quick foundations before ${foundationCatchup.coreTitle}`
+                            : `Foundation ${foundationCatchup.completed} of ${foundationCatchup.total} before ${foundationCatchup.coreTitle}`}
+                        </span>
+                        <span className="text-amber-700">
+                          {foundationCatchup.completed} / {foundationCatchup.total}
+                        </span>
+                      </div>
+                      <div
+                        role="progressbar"
+                        aria-label="Foundation catch-up progress"
+                        aria-valuenow={foundationCatchup.completed}
+                        aria-valuemin={0}
+                        aria-valuemax={foundationCatchup.total}
+                        className="mt-1.5 grid gap-1"
+                        style={{ gridTemplateColumns: `repeat(${foundationCatchup.total}, minmax(0, 1fr))` }}
+                      >
+                        {Array.from({ length: foundationCatchup.total }).map((_, idx) => (
+                          <div
+                            key={idx}
+                            className={`h-1.5 rounded-full transition-all ${
+                              idx < foundationCatchup.completed
+                                ? 'bg-amber-600'
+                                : 'bg-amber-200/80'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {adaptiveToast && (
                     <div
                       role="status"
@@ -2376,7 +2439,8 @@ export default function LiteApp() {
                   />
                   {currentActivity.isMonologue && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
-                      <Volume2 className="h-3 w-3" /> Opening Scene Monologue
+                      <Volume2 className="h-3 w-3" />{' '}
+                      {currentActivity.isCatchupIntro ? 'Catch-Up Brief' : 'Opening Scene Monologue'}
                     </span>
                   )}
                 </div>
