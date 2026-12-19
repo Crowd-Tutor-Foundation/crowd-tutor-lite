@@ -53,7 +53,26 @@ describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => 
       }
     }
 
-    // 3. Success criteria (when defined) must be achievable
+    // 3. Concept intro audio bumpers (required on modules that ship narrated audio)
+    const hasAnyStudioAudio = activities.some((a) => Boolean(a.audioUrl || a.questionAudioUrl));
+    if (hasAnyStudioAudio) {
+      const activeConceptIds = new Set(activities.map((a) => a.conceptId).filter(Boolean));
+      for (const c of concepts) {
+        if (!activeConceptIds.has(c.id)) continue;
+        // Skip Season 2/draft concepts whose activities have zero audio wired yet
+        const conceptHasAudio = activities.some(
+          (a) => a.conceptId === c.id && Boolean(a.audioUrl || a.questionAudioUrl)
+        );
+        if (conceptHasAudio) {
+          expect(
+            Boolean(c.introAudioUrl),
+            `${slug}: voiced concept "${c.id}" is missing introAudioUrl bumper`
+          ).toBe(true);
+        }
+      }
+    }
+
+    // 4. Success criteria (when defined) must be achievable
     if (pkg.successCriteria) {
       const gradableCount = activities.filter((a) => a.type !== 'info').length;
       if (typeof pkg.successCriteria.requiredMediumCount === 'number') {
