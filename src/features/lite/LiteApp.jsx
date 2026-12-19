@@ -3220,7 +3220,35 @@ export default function LiteApp() {
                         ? currentActivity.feedbackCorrect || currentActivity.explanation
                         : currentActivity.feedbackIncorrect || currentActivity.hint) ||
                       (isOk ? 'Correct!' : 'Not quite — try another option.');
-                    if (autoRead && fb) speakPlainText(fb);
+                    const fbAudio = currentActivity.feedbackAudioByOptionId?.[selectedId];
+                    if (autoRead && fbAudio && typeof Audio !== 'undefined') {
+                      stopSpeech();
+                      try {
+                        const a = new Audio(fbAudio);
+                        questionAudioRef.current = a;
+                        setIsSpeaking(true);
+                        setSpeakingTarget('feedback');
+                        a.onended = () => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                        };
+                        a.onerror = () => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                        };
+                        a.play()?.catch?.(() => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                        });
+                      } catch {
+                        if (fb) speakPlainText(fb);
+                      }
+                    } else if (autoRead && fb) {
+                      speakPlainText(fb);
+                    }
                   };
 
                   const activeFbState = quizFeedback[currentActivity.id];
