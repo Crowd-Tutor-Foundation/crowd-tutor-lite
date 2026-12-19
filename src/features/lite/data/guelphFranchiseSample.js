@@ -1532,7 +1532,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       "locale": "en-CA",
       "title": "Setting the Stage: Before You Reach Wyndham Street",
       "audioUrl": wyndhamCatchupIntroAudio,
-      "prompt": "It is 1827. Europe is engaged in a fierce race to settle Upper Canada—and in the rain beside the Speed River, one unauthorized swing of an axe is about to defy London. Before you step onto Wyndham Street itself, let's catch you up on four quick pieces of the puzzle: the land firm paying the bills, the river bend they've reached, the novelist calling the shots, and the European blueprint he's hiding.",
       "narrationText": "It is 1827. Europe is engaged in a fierce race to settle Upper Canada—and in the rain beside the Speed River, one unauthorized swing of an axe is about to defy London. Before you step onto Wyndham Street itself, let's catch you up on four quick pieces of the puzzle: the land firm paying the bills, the river bend they've reached, the novelist calling the shots, and the European blueprint he's hiding.",
       "callouts": [
         "Complete the 4 quick foundation cards (The Canada Company, Speed River Crossing, John Galt, and the Radial Fan Blueprint) to unlock the main Wyndham Street episode.",
@@ -1791,7 +1790,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       "isMonologue": true,
       "locale": "en-CA",
       "title": "April 23, 1827: The St. George's Day Gamble",
-      "prompt": "It is April 23, 1827. Britain is hungry for Upper Canadian timber and farmland, and in the pouring rain beside the Speed River, axes are biting into a towering maple. John Galt is defying London—pacing out an unauthorized radial boulevard and crescent Market Square.",
       "narrationText": "It is April 23, 1827. Britain is hungry for Upper Canadian timber and farmland, and in the pouring rain beside the Speed River, axes are biting into a towering maple. John Galt is defying London—pacing out an unauthorized radial boulevard and crescent Market Square.",
       "audioUrl": wyndhamMonologueAudio,
       "callouts": [
@@ -2363,7 +2361,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       "isMonologue": true,
       "locale": "en-CA",
       "title": "1827–1829: Squared Elm Logs Beside the Speed",
-      "prompt": "It is late 1827. The rain from April has turned to crisp river mist along the west bank of the Speed River. Wagons rattle down the raw stump-cleared track toward a striking new log headquarters—squared elm timbers styled with pseudo-Ionic flair. Inside, settlers trade news, collect mail, and wait for Galt's next move. Outside, bills are piling up fast, and London's directors are losing patience.",
       "narrationText": "It is late 1827. The rain from April has turned to crisp river mist along the west bank of the Speed River. Wagons rattle down the raw stump-cleared track toward a striking new log headquarters—squared elm timbers styled with pseudo-Ionic flair. Inside, settlers trade news, collect mail, and wait for Galt's next move. Outside, bills are piling up fast, and London's directors are losing patience.",
       "callouts": [
         "Listen to the opening scene narration before stepping into the first question.",
@@ -2491,7 +2488,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       "isMonologue": true,
       "locale": "en-CA",
       "title": "1856: Steam, Limestone & The Iron Cut",
-      "prompt": "It is 1856. Twenty-nine years after Galt's rain-soaked stake, downtown Guelph is roaring to life. Masons are hoisting dressed limestone blocks for William Thomas's grand new Renaissance Revival City Hall at Market Square. Just steps away, steel rails of the Grand Trunk Railway are driving straight through the heart of Galt's public green space along Carden Street—forcing civic idealism and steam-age speed into permanent collision.",
       "narrationText": "It is 1856. Twenty-nine years after Galt's rain-soaked stake, downtown Guelph is roaring to life. Masons are hoisting dressed limestone blocks for William Thomas's grand new Renaissance Revival City Hall at Market Square. Just steps away, steel rails of the Grand Trunk Railway are driving straight through the heart of Galt's public green space along Carden Street—forcing civic idealism and steam-age speed into permanent collision.",
       "callouts": [
         "Notice how two 1856 icons rise side by side: limestone City Hall and the Grand Trunk Railway.",

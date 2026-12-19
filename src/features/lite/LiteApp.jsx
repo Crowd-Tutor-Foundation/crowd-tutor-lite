@@ -2574,7 +2574,7 @@ export default function LiteApp() {
                         onEnded={() => {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
-                          if (autoRead) {
+                          if (autoRead && !(currentActivity.isMonologue && currentActivity.type === 'info')) {
                             speakQuestionAndOptions(currentActivity);
                           }
                         }}
@@ -2609,6 +2609,11 @@ export default function LiteApp() {
 
                 {currentActivity.prompt &&
                   !(
+                    currentActivity.narrationText &&
+                    bankItemIndex === 0 &&
+                    currentActivity.narrationText.trim() === currentActivity.prompt.trim()
+                  ) &&
+                  !(
                     currentActivity.type === 'scaffold_tree' &&
                     currentActivity.rootQuestion?.prompt &&
                     currentActivity.rootQuestion.prompt.trim() === currentActivity.prompt.trim()
@@ -2625,6 +2630,7 @@ export default function LiteApp() {
                   )}
 
                 {/* Question-Level Audio Control (right beside the active question!) */}
+                {!(currentActivity.isMonologue && currentActivity.type === 'info' && currentActivity.audioUrl) && (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
@@ -2644,6 +2650,7 @@ export default function LiteApp() {
                     )}
                   </button>
                 </div>
+                )}
 
                 {/* Issue #16: Multi-Item Difficulty Bank Switcher (Q1 / Q2 / Q3) */}
                 {difficultyBank && difficultyBank.length > 1 && (

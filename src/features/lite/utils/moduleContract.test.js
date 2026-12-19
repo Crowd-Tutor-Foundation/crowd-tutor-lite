@@ -45,6 +45,12 @@ describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => 
       if (act.isMonologue) {
         expect(Boolean(act.audioUrl || act.narrationText), `${slug}: monologue ${act.id} missing narration`).toBe(true);
       }
+      if (act.narrationText && act.prompt) {
+        expect(
+          act.narrationText.trim() !== act.prompt.trim(),
+          `${slug}: ${act.id} duplicates narrationText verbatim inside prompt`
+        ).toBe(true);
+      }
     }
 
     // 3. Success criteria (when defined) must be achievable
