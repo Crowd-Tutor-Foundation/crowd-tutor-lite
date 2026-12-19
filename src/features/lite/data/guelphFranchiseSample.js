@@ -2822,6 +2822,11 @@ for (const c of GUELPH_FRANCHISE_DEMO.concepts || []) {
   if (CONCEPT_INTRO_AUDIO[c.id]) {
     c.introAudioUrl = CONCEPT_INTRO_AUDIO[c.id];
   }
+  for (const act of c.activities || []) {
+    if (EPISODE_1_AUDIO[act.id]) {
+      Object.assign(act, EPISODE_1_AUDIO[act.id]);
+    }
+  }
 }
 
 for (const list of [GUELPH_FRANCHISE_DEMO.activities, GUELPH_FRANCHISE_DEMO.remedialActivities]) {
@@ -2829,5 +2834,79 @@ for (const list of [GUELPH_FRANCHISE_DEMO.activities, GUELPH_FRANCHISE_DEMO.reme
     const audio = EPISODE_1_AUDIO[act.id];
     if (!audio) continue;
     Object.assign(act, audio);
+  }
+}
+
+// Convert Episode 1 to Just-in-Time (JIT) micro-concepts:
+// 1. Open directly on the core story (ep-wyndham-street-monologue), no pre-loaded backlog.
+// 2. Keep micro-concepts in `concepts[]` and trigger them via `jitMicroIds` right before
+//    the specific core activity that requires them.
+const JIT_MICRO_IDS = new Set([
+  'ent-canada-company',
+  'ent-speed-river-guelph',
+  'ent-john-galt',
+  'ent-radial-fan-plan',
+]);
+const ep1Concept = (GUELPH_FRANCHISE_DEMO.concepts || []).find((c) => c.id === 'ep-wyndham-street');
+if (ep1Concept) {
+  ep1Concept.prerequisites = [];
+}
+// Preserve remedial routing on JIT micro-concept activities moved from top-level activities[]
+const topLevelById = new Map((GUELPH_FRANCHISE_DEMO.activities || []).map((a) => [a.id, a]));
+for (const c of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (!JIT_MICRO_IDS.has(c.id)) continue;
+  for (const act of c.activities || []) {
+    const src = topLevelById.get(act.id);
+    if (src?.remedialByOptionId) {
+      act.remedialByOptionId = src.remedialByOptionId;
+      act.misconceptionLabelsByOptionId = src.misconceptionLabelsByOptionId;
+    }
+  }
+}
+GUELPH_FRANCHISE_DEMO.activities = (GUELPH_FRANCHISE_DEMO.activities || []).filter(
+  (a) => !a.isCatchupIntro && !JIT_MICRO_IDS.has(a.conceptId)
+);
+const JIT_ATTACHMENTS = {
+  'ep-wyndham-street-meaningful': {
+    jitMicroIds: ['ent-canada-company', 'ent-john-galt'],
+    jitEnterBridges: {
+      'ent-canada-company':
+        'Quick pause from the rain — before we answer, meet the London firm footing the bill: The Canada Company.',
+      'ent-john-galt':
+        'One more quick dossier — meet the novelist pacing these felled maples before making your call.',
+    },
+    jitReturnBridges: {
+      'ent-canada-company':
+        'Back to April 23, 1827 — now that you know what London wants, step back into Wyndham Street.',
+      'ent-john-galt':
+        'Back to the mud on Wyndham Street — now make your call on Galt’s soaked blueprint.',
+    },
+  },
+  'ep-wyndham-street-multisensory': {
+    jitMicroIds: ['ent-speed-river-guelph'],
+    jitEnterBridges: {
+      'ent-speed-river-guelph':
+        'Quick pause before reading the map — zoom in on the Speed River bend where this clearing begins.',
+    },
+    jitReturnBridges: {
+      'ent-speed-river-guelph':
+        'Back to Wyndham Street — now trace that angled spine on the aerial map.',
+    },
+  },
+  'ep-wyndham-street-active': {
+    jitMicroIds: ['ent-radial-fan-plan'],
+    jitEnterBridges: {
+      'ent-radial-fan-plan':
+        'Quick pause — let’s unpack the radial fan blueprint Galt is staking in the mud.',
+    },
+    jitReturnBridges: {
+      'ent-radial-fan-plan':
+        'Back to the rain-soaked survey line — lock in your recall answer.',
+    },
+  },
+};
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (JIT_ATTACHMENTS[act.id]) {
+    Object.assign(act, JIT_ATTACHMENTS[act.id]);
   }
 }

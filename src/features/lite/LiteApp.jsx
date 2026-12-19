@@ -215,6 +215,7 @@ export default function LiteApp() {
     }
   });
   const [prereqReturnConceptId, setPrereqReturnConceptId] = useState(null);
+  const [jitSession, setJitSession] = useState(null); // { microId, returnStepIndex, returnTitle, microActs, microIdx, enterBridge, returnBridge }
   const [remedialSession, setRemedialSession] = useState(null); // { activityId, returnActivityId, returnStepIndex, returnTitle, misconceptionLabel }
   const [pendingRemedial, setPendingRemedial] = useState({}); // { [actId]: { targetId, misconceptionLabel } }
   const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
@@ -736,7 +737,9 @@ export default function LiteApp() {
     ? (activePackage?.remedialActivities || []).find((a) => a.id === remedialSession.activityId) ||
       (activePackage?.activities || []).find((a) => a.id === remedialSession.activityId) ||
       null
-    : activePackage?.activities?.[stepIndex] || null;
+    : jitSession
+      ? jitSession.microActs[jitSession.microIdx] || null
+      : activePackage?.activities?.[stepIndex] || null;
   // Support both single-object AND multi-item array `byDifficulty` banks (Issue #16)
   const rawDifficultySlot = baseActivity?.byDifficulty?.[difficulty];
   const difficultyBank = Array.isArray(rawDifficultySlot) ? rawDifficultySlot : null;
@@ -754,6 +757,43 @@ export default function LiteApp() {
   useEffect(() => {
     setBankItemIndex(0);
   }, [stepIndex, difficulty]);
+
+  // Just-in-Time (JIT) micro-concept trigger: pause at the core question that needs
+  // an unmastered micro-concept, run its short dossier detour, then return smoothly.
+  useEffect(() => {
+    if (view !== 'runner' || remedialSession || jitSession || !activePackage) return;
+    const stepAct = activePackage.activities?.[stepIndex];
+    const jitIds = Array.isArray(stepAct?.jitMicroIds) ? stepAct.jitMicroIds : [];
+    if (!jitIds.length) return;
+    const nextMicroId = jitIds.find((mid) => !masteredConceptIds.includes(mid));
+    if (!nextMicroId) return;
+    const microConcept = (activePackage.concepts || []).find((c) => c.id === nextMicroId);
+    const microActs = Array.isArray(microConcept?.activities) && microConcept.activities.length > 0
+      ? microConcept.activities
+      : (activePackage.activities || []).filter((a) => a.conceptId === nextMicroId);
+    if (!microActs.length) return;
+    const enterBridge =
+      stepAct.jitEnterBridges?.[nextMicroId] ||
+      microConcept?.enterBridge ||
+      `Quick context pause before we continue — meet ${microConcept?.title || nextMicroId}.`;
+    const returnBridge =
+      stepAct.jitReturnBridges?.[nextMicroId] ||
+      microConcept?.returnBridge ||
+      `Context unlocked! Back to ${stepAct.title || 'the story'}.`;
+    setJitSession({
+      microId: nextMicroId,
+      microTitle: microConcept?.title || nextMicroId,
+      returnStepIndex: stepIndex,
+      returnTitle: stepAct.title || 'the story',
+      microActs,
+      microIdx: 0,
+      enterBridge,
+      returnBridge,
+    });
+    triggerAdaptiveShift({ text: enterBridge, tone: 'info', cue: 'unlock' });
+    recordEvent('jit_micro_started', { microId: nextMicroId, coreActivityId: stepAct.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, stepIndex, activePackage, remedialSession, jitSession, masteredConceptIds]);
 
   // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
   useEffect(() => {
@@ -793,7 +833,7 @@ export default function LiteApp() {
     const shouldPlayIntro =
       !remedialSession &&
       !currentActivity.isCatchupIntro &&
-      firstIdx === stepIndex &&
+      (jitSession ? jitSession.microIdx === 0 : firstIdx === stepIndex) &&
       Boolean(conceptObj?.introAudioUrl) &&
       typeof Audio !== 'undefined';
 
@@ -1196,6 +1236,32 @@ export default function LiteApp() {
       setStepIndex(returnStepIndex);
       triggerAdaptiveShift({
         text: `Refresher complete! Returning you to ${returnTitle}.`,
+        tone: 'up',
+        cue: 'unlock',
+      });
+      return;
+    }
+    if (jitSession) {
+      if (jitSession.microIdx + 1 < jitSession.microActs.length) {
+        setJitSession((prev) => (prev ? { ...prev, microIdx: prev.microIdx + 1 } : null));
+        setAffectTip('');
+        return;
+      }
+      const { microId, returnBridge } = jitSession;
+      if (!masteredConceptIds.includes(microId)) {
+        const nextMastered = [...masteredConceptIds, microId];
+        setMasteredConceptIds(nextMastered);
+        try {
+          globalThis.localStorage?.setItem('ct_lite_mastered_v1', JSON.stringify(nextMastered));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      recordEvent('jit_micro_completed', { microId, returnStepIndex: jitSession.returnStepIndex });
+      setJitSession(null);
+      setAffectTip('');
+      triggerAdaptiveShift({
+        text: returnBridge,
         tone: 'up',
         cue: 'unlock',
       });
@@ -2495,6 +2561,21 @@ export default function LiteApp() {
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
+                    </div>
+                  )}
+                  {jitSession && !remedialSession && (
+                    <div
+                      role="status"
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950"
+                    >
+                      <div>
+                        <span className="font-bold uppercase tracking-wide text-indigo-800">
+                          Quick Context · {jitSession.microTitle} ({jitSession.microIdx + 1}/{jitSession.microActs.length})
+                        </span>
+                        <span className="ml-1.5">
+                          Returning to <strong>{jitSession.returnTitle}</strong> right after.
+                        </span>
+                      </div>
                     </div>
                   )}
                   {remedialSession && (

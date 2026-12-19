@@ -53,7 +53,26 @@ describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => 
       }
     }
 
-    // 3. Concept intro audio bumpers (required on modules that ship narrated audio)
+    // 3. Validate Just-in-Time (JIT) micro-concept attachments
+    const conceptsById = new Map(concepts.map((c) => [c.id, c]));
+    for (const act of activities) {
+      for (const mid of act.jitMicroIds || []) {
+        const mc = conceptsById.get(mid);
+        expect(Boolean(mc), `${slug}: ${act.id} references missing jitMicroId "${mid}"`).toBe(true);
+        expect(mc?.nodeKind, `${slug}: jitMicroId "${mid}" must have nodeKind="micro"`).toBe('micro');
+      }
+    }
+    if (slug === 'wyndham') {
+      // Story must open directly on the core episode monologue, not front-loaded micro-concepts
+      expect(activities[0]?.id).toBe('ep-wyndham-street-monologue');
+      const ep1 = conceptsById.get('ep-wyndham-street');
+      const frontLoadedMicro = (ep1?.prerequisites || []).filter(
+        (pid) => conceptsById.get(pid)?.nodeKind === 'micro'
+      );
+      expect(frontLoadedMicro, 'wyndham: ep-wyndham-street must not front-load micro prerequisites').toEqual([]);
+    }
+
+    // 4. Concept intro audio bumpers (required on modules that ship narrated audio)
     const hasAnyStudioAudio = activities.some((a) => Boolean(a.audioUrl || a.questionAudioUrl));
     if (hasAnyStudioAudio) {
       const activeConceptIds = new Set(activities.map((a) => a.conceptId).filter(Boolean));
@@ -72,7 +91,7 @@ describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => 
       }
     }
 
-    // 4. Success criteria (when defined) must be achievable
+    // 5. Success criteria (when defined) must be achievable
     if (pkg.successCriteria) {
       const gradableCount = activities.filter((a) => a.type !== 'info').length;
       if (typeof pkg.successCriteria.requiredMediumCount === 'number') {
