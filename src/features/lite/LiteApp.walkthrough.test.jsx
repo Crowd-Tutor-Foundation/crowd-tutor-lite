@@ -101,5 +101,26 @@ describe('LiteApp end-to-end walkthrough (Entry -> Trailer -> Remedial -> Comple
     await waitFor(() => {
       expect(screen.getAllByText(/Moved up to medium core challenge!/i).length).toBeGreaterThanOrEqual(1);
     });
+    // Verify Mission Complete is NOT reached early while steps remain
+    expect(screen.queryByRole('heading', { name: /Mission Complete/i })).toBeNull();
+  });
+
+  it('enforces successCriteria and reaches Mission Complete only after all required stages finish', async () => {
+    render(<LiteApp />);
+    fireEvent.click(screen.getByRole('button', { name: /Play Downtown Guelph Demo/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /I Understand — Proceed/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Play Mission \(Trailer \+ Narration\)/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Start First Question/i }));
+
+    // Assert Continue is disabled / blocked on unanswered choice question
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i })); // catch-up brief -> London Ledgers
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /London Ledgers in the Bush/i })).toBeTruthy();
+    });
+    const continueBtn = screen.getByRole('button', { name: /Continue/i });
+    fireEvent.click(continueBtn);
+    // Still on London Ledgers (cannot skip required question or reach Mission Complete)
+    expect(screen.getByRole('heading', { name: /London Ledgers in the Bush/i })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Mission Complete/i })).toBeNull();
   });
 });
