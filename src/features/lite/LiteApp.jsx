@@ -1621,7 +1621,7 @@ export default function LiteApp() {
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {mobileDrawer === 'guide' && 'Glossary & Sources'}
-                {mobileDrawer === 'mode' && t('nav.mode', locale)}
+                {mobileDrawer === 'mode' && 'Instructional Modes'}
                 {mobileDrawer === 'difficulty' && t('nav.difficulty', locale)}
                 {mobileDrawer === 'emotions' && t('affect.title', locale)}
               </p>
