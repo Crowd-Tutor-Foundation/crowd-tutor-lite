@@ -35,7 +35,7 @@ export const GUELPH_FRANCHISE_DEMO = {
   "overviewTrailer": {
     "audioUrl": ep2TrailerAudio,
     "headline": "Why Gamble Everything on a European Fan in the Bush?",
-    "hookQuestion": "How did one unauthorized 1827 tree-felling spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
+    "hookQuestion": "It is April 23, 1827. Why does one unauthorized swing of an axe spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
     "teaserBeats": [
       "Walk Wyndham Street's daring radial spine from the Speed River to St. George's Square.",
       "Test your eye on the blind map before uncovering what London never approved.",
@@ -48,6 +48,62 @@ export const GUELPH_FRANCHISE_DEMO = {
     "estimatedMinutes": 12,
     "cliffhanger": "Step into April 23, 1827—the rain is falling, and the axe is already swinging."
   },
+  "successCriteria": {
+    "requiredMediumCount": 4,
+    "requiredHardCount": 0,
+    "requireAllConcepts": true,
+    "summary": "Complete the 4 foundation cards and all 6 Wyndham Street stages, mastering at least 4 activities at Medium ◆ or Hard ★."
+  },
+  "remedialActivities": [
+    {
+      "id": "rem-canada-ledger-vs-fan",
+      "conceptId": "ent-canada-company",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: Shareholder Ledgers vs. Civic Showpieces",
+      "narrationText": "It is 1826, and you are sitting inside the Canada Company's London boardroom. The directors are not architects or conservationists—they are financiers who owe dividends to shareholders. Every irregular angle or untouched riverlot slows down how fast clerks can price and sell acreage.",
+      "prompt": "With shareholders watching the bottom line, what kind of town plan keeps the London board happy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Fast, cheap, uniform rectangular lots that sell predictably on paper"
+        },
+        {
+          "id": "b",
+          "label": "Expensive custom European plazas that take extra months to survey"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Exactly—now return to the frontier camp and apply that ledger logic.",
+        "b": "Custom European plazas cost more and slow sales—the exact reason London directors resist them."
+      }
+    },
+    {
+      "id": "rem-wyndham-grid-vs-radial",
+      "conceptId": "ep-wyndham-street",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: The Folding Fan's Centre Rib",
+      "narrationText": "It is April 23, 1827, and rain is soaking Galt's parchment. Picture a handheld folding fan laid over the mud: St. George's Square is the pivot, and Wyndham Street is the thick centre rib pointing straight uphill from the Speed River—not a side lane, and not a square checkerboard.",
+      "prompt": "Which role does Wyndham Street play in Galt's soaked drawing?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The angled central spine connecting the Speed River through St. George's Square uphill"
+        },
+        {
+          "id": "b",
+          "label": "A ninety-degree grid street ordered by London's directors"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Got it—head back to the main question and lock in your answer.",
+        "b": "Remember: London wanted the ninety-degree grid, while Galt is staking an angled radial spine."
+      }
+    }
+  ],
   "dropboxUrl": null,
   "telemetryRecipients": [],
   "concepts": [
@@ -1421,8 +1477,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "London Ledgers in the Bush",
-      "narrationText": "In 1826, a group of wealthy London investors formed a private land company to buy millions of acres of dense forest in Upper Canada, today's Ontario. Their directors back in Britain wanted quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. When the ledger sheets arrived in the muddy frontier camps, though, the company's own field manager stared at a blank map and tossed the plain surveyor's ruler aside.",
-      "prompt": "Predict what the London directors cared about most when approving a new town plan:",
+      "narrationText": "It is 1826. Across the Atlantic, Britain is racing to clear and settle the forests of Upper Canada, today's Ontario, and a group of wealthy London investors has just formed a private land company to buy millions of acres. Back in Britain, the directors want quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. Out in the muddy frontier camps, though, the company's own field manager is staring at a blank map—and tossing the plain surveyor's ruler aside.",
+      "prompt": "Predict what the London directors care about most when approving a new town plan:",
       "options": [
         {
           "id": "a",
@@ -1438,6 +1494,14 @@ export const GUELPH_FRANCHISE_DEMO = {
         }
       ],
       "correctOptionId": "a",
+      "remedialByOptionId": {
+        "b": "rem-canada-ledger-vs-fan",
+        "c": "rem-canada-ledger-vs-fan"
+      },
+      "misconceptionLabelsByOptionId": {
+        "b": "Confusing London profit motives with civic prestige",
+        "c": "Assuming a land-sale firm wanted untouched reserves"
+      },
       "feedbackByOptionId": {
         "a": "Spot on. The British-backed Canada Company answered to shareholders who wanted orderly, low-cost land sales—setting up an inevitable clash with a field manager who craved grand design.",
         "b": "Not quite. The London board viewed Upper Canada through ledger books, prioritizing predictable, low-cost lot sales over expensive European showpieces.",
@@ -1450,7 +1514,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "If the Canada Company measured success in predictable lot sales, what tension would erupt when its superintendent built an angled European street fan?",
+      "prompt": "It is 1826, and the London board is tracking every acre in tidy ledgers. If the Canada Company measures success in predictable lot sales, what tension erupts when its superintendent builds an angled European street fan?",
       "options": [
         {
           "id": "a",
@@ -1478,8 +1542,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "April Stakes in the Cedar Bush",
-      "narrationText": "On April 23, 1827, a small survey crew hacked through thick maple and cedar forest to reach a stony bend along the Speed River in Upper Canada. Most frontier crews ignored the curve of the water and stamped straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watched their leader drive a stake into a gentle rise overlooking the river, as if pinning down the hub of a giant wheel.",
-      "prompt": "Predict what they were marking on that rise above the river:",
+      "narrationText": "It is April 23, 1827. Britain's frontier crews are pushing deeper into the Upper Canadian wilderness, and a small survey party has just hacked through thick maple and cedar to reach a stony bend along the Speed River. Most crews ignore the curve of the water and stamp straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watches their leader drive a stake into a gentle rise overlooking the river—as if pinning down the hub of a giant wheel.",
+      "prompt": "Predict what they are marking on that rise above the river:",
       "options": [
         {
           "id": "a",
@@ -1507,7 +1571,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "Why does placing St. George's Square on rising ground above the Speed River shape the streets built beside it?",
+      "prompt": "It is April 23, 1827, and the first stake is in the mud above the Speed River. Why does placing St. George's Square on rising ground above the river shape the streets built beside it?",
       "options": [
         {
           "id": "a",
@@ -1535,8 +1599,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "Stagecraft in the Mud",
-      "narrationText": "In the spring of 1827, a restless Scottish novelist stood ankle-deep in Upper Canadian mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expected a dutiful bureaucrat who would copy standard square-grid town maps and keep expenses down. Instead, the writer paced the felled maple trees like a theatre director, sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
-      "prompt": "Predict what this superintendent did before asking his London bosses for permission:",
+      "narrationText": "It is the spring of 1827. As Europe pours settlers into Upper Canada's dense timberlands, a restless Scottish novelist is standing ankle-deep in frontier mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expect a dutiful bureaucrat who will copy standard square-grid town maps and keep expenses down. Instead, the writer is pacing the felled maple trees like a theatre director—sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
+      "prompt": "Predict what this superintendent does before asking his London bosses for permission:",
       "options": [
         {
           "id": "a",
@@ -1564,7 +1628,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "Knowing John Galt thought like a storyteller courting British elites, why did he name a flagship avenue Wyndham Street?",
+      "prompt": "It is 1827, and John Galt is treating this frontier clearing like a stage for British elites. Knowing he thinks like a storyteller courting powerful patrons, why does he name a flagship avenue Wyndham Street?",
       "options": [
         {
           "id": "a",
@@ -1592,7 +1656,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "Throwing Out the Checkerboard",
-      "narrationText": "Across 1820s North America, new frontier towns almost always grew on a simple checkerboard grid of identical square blocks. Surveyors loved grids because any clerk could slice up lots quickly without worrying about hills, rivers, or grand views. In 1827, though, one brand-new town plan in Upper Canada threw out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
+      "narrationText": "It is 1827. Across North America, new frontier towns are growing on a simple checkerboard grid of identical square blocks—easy for any clerk to slice up without worrying about hills, rivers, or grand views. Here in Upper Canada, though, one brand-new town plan is throwing out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
       "prompt": "Predict the biggest practical headache created by swapping a checkerboard grid for a radial fan:",
       "options": [
         {
@@ -1621,7 +1685,7 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "When you walk up Wyndham Street toward St. George's Square, what core design idea from 1827 are you experiencing?",
+      "prompt": "It is 1827, and the angled spokes are being cut into the bush. As you walk up Wyndham Street toward St. George's Square, what core design idea are you experiencing?",
       "options": [
         {
           "id": "a",
@@ -1687,6 +1751,16 @@ export const GUELPH_FRANCHISE_DEMO = {
         }
       ],
       "correctOptionId": "opt-central-spine",
+      "remedialByOptionId": {
+        "opt-frontier-grid": "rem-wyndham-grid-vs-radial",
+        "opt-edge-boundary": "rem-wyndham-grid-vs-radial",
+        "opt-surveyor-tribute": "rem-wyndham-grid-vs-radial"
+      },
+      "misconceptionLabelsByOptionId": {
+        "opt-frontier-grid": "Confusing Galt's radial fan with London's grid",
+        "opt-edge-boundary": "Mistaking the central spine for a flat perimeter lane",
+        "opt-surveyor-tribute": "Mistaking an aristocratic shield for a temporary track"
+      },
       "feedbackByOptionId": {
         "opt-central-spine": "Exactly right. Wyndham Street is the angled central radial spine anchoring Galt's fan-shaped plan from the Speed River through St. George's Square toward the hilltop—and naming it after the 4th Earl of Egremont is Galt's calculated gamble to protect his unauthorized layout from London.",
         "opt-frontier-grid": "Not quite. Galt is explicitly rejecting the monotonous ninety-degree frontier grid, and London's Canada Company Court of Directors never approved this radial design.",

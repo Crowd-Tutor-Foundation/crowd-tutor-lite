@@ -215,6 +215,8 @@ export default function LiteApp() {
     }
   });
   const [prereqReturnConceptId, setPrereqReturnConceptId] = useState(null);
+  const [remedialSession, setRemedialSession] = useState(null); // { activityId, returnActivityId, returnStepIndex, returnTitle, misconceptionLabel }
+  const [pendingRemedial, setPendingRemedial] = useState({}); // { [actId]: { targetId, misconceptionLabel } }
   const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
   const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
   const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
@@ -730,7 +732,11 @@ export default function LiteApp() {
     setSavedPackagePreview(null);
   };
 
-  const baseActivity = activePackage?.activities?.[stepIndex] || null;
+  const baseActivity = remedialSession
+    ? (activePackage?.remedialActivities || []).find((a) => a.id === remedialSession.activityId) ||
+      (activePackage?.activities || []).find((a) => a.id === remedialSession.activityId) ||
+      null
+    : activePackage?.activities?.[stepIndex] || null;
   // Support both single-object AND multi-item array `byDifficulty` banks (Issue #16)
   const rawDifficultySlot = baseActivity?.byDifficulty?.[difficulty];
   const difficultyBank = Array.isArray(rawDifficultySlot) ? rawDifficultySlot : null;
@@ -756,7 +762,7 @@ export default function LiteApp() {
       const el = audioRef.current;
       if (el) {
         el.currentTime = 0;
-        el.play().catch(() => {
+        el.play()?.catch?.(() => {
           // Browser may require user gesture before unmuted autoplay
         });
       }
@@ -1086,7 +1092,6 @@ export default function LiteApp() {
     }
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => {
-      setAdaptiveToast(null);
       setPulsingDock(null);
     }, 3500);
   };
@@ -1139,6 +1144,21 @@ export default function LiteApp() {
       return;
     }
     setGateWarning('');
+    if (remedialSession) {
+      const { returnStepIndex, returnTitle } = remedialSession;
+      recordEvent('remedial_completed', {
+        activityId: currentActivity.id,
+        returnActivityId: remedialSession.returnActivityId,
+      });
+      setRemedialSession(null);
+      setStepIndex(returnStepIndex);
+      triggerAdaptiveShift({
+        text: `Refresher complete! Returning you to ${returnTitle}.`,
+        tone: 'up',
+        cue: 'unlock',
+      });
+      return;
+    }
     recordEvent('step_completed', {
       activityId: currentActivity.id,
       conceptId: currentActivity.conceptId,
@@ -1194,6 +1214,24 @@ export default function LiteApp() {
         if (idx !== -1) setStepIndex(idx);
         setGateWarning('Complete all concepts before finishing the mission.');
         return;
+      }
+      const criteria = activePackage?.successCriteria;
+      if (criteria) {
+        const diffVals = Object.values(completedDifficulties || {});
+        const medCount = diffVals.filter((d) => d === 'medium' || d === 'hard').length;
+        const hardCount = diffVals.filter((d) => d === 'hard').length;
+        if (criteria.requiredMediumCount && medCount < criteria.requiredMediumCount) {
+          setGateWarning(
+            `Success criteria not yet met: complete at least ${criteria.requiredMediumCount} activities at Medium ◆ or Hard ★ (${medCount}/${criteria.requiredMediumCount} completed).`
+          );
+          return;
+        }
+        if (criteria.requiredHardCount && hardCount < criteria.requiredHardCount) {
+          setGateWarning(
+            `Success criteria not yet met: complete at least ${criteria.requiredHardCount} activities at Hard ★ (${hardCount}/${criteria.requiredHardCount} completed).`
+          );
+          return;
+        }
       }
       recordEvent('session_completed', { packageId: activePackage.packageId });
       if (ltiLaunchId) {
@@ -2035,6 +2073,15 @@ export default function LiteApp() {
                   {activePackage.overviewTrailer.cliffhanger}
                 </p>
               )}
+              {activePackage.successCriteria && (
+                <div className="rounded-xl border border-teal-400/30 bg-teal-500/10 p-3.5 text-xs text-teal-100">
+                  <p className="font-bold uppercase tracking-wider text-teal-300">Mission Success Criteria</p>
+                  <p className="mt-1">
+                    {activePackage.successCriteria.summary ||
+                      `Complete all concepts${activePackage.successCriteria.requiredMediumCount ? ` with at least ${activePackage.successCriteria.requiredMediumCount} activities at Medium ◆ or Hard ★` : ''}.`}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2389,7 +2436,7 @@ export default function LiteApp() {
                     <div
                       role="status"
                       aria-live="polite"
-                      className={`mt-2.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`mt-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                         adaptiveToast.tone === 'up'
                           ? 'border-amber-300 bg-amber-50 text-amber-950'
                           : adaptiveToast.tone === 'down'
@@ -2397,7 +2444,41 @@ export default function LiteApp() {
                             : 'border-teal-200 bg-teal-50 text-teal-900'
                       }`}
                     >
-                      {adaptiveToast.text}
+                      <span>{adaptiveToast.text}</span>
+                      <button
+                        type="button"
+                        aria-label="Dismiss transition notice"
+                        onClick={() => setAdaptiveToast(null)}
+                        className="rounded p-0.5 opacity-70 hover:opacity-100"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                  {remedialSession && (
+                    <div
+                      role="status"
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+                    >
+                      <div>
+                        <span className="font-bold uppercase tracking-wide text-amber-800">
+                          Remedial Refresher ({remedialSession.misconceptionLabel})
+                        </span>
+                        <span className="ml-1.5">
+                          Complete this quick check to return to <strong>{remedialSession.returnTitle}</strong>.
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const retIdx = remedialSession.returnStepIndex;
+                          setRemedialSession(null);
+                          setStepIndex(retIdx);
+                        }}
+                        className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        Back to Question
+                      </button>
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -3040,6 +3121,25 @@ export default function LiteApp() {
                         ...prev,
                         [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
                       }));
+                      setPendingRemedial((prev) => {
+                        if (!prev[currentActivity.id]) return prev;
+                        const next = { ...prev };
+                        delete next[currentActivity.id];
+                        return next;
+                      });
+                    } else if (!remedialSession && currentActivity.remedialByOptionId?.[selectedId]) {
+                      const targetId = currentActivity.remedialByOptionId[selectedId];
+                      const misconceptionLabel =
+                        currentActivity.misconceptionLabelsByOptionId?.[selectedId] || 'Targeted Misconception';
+                      setPendingRemedial((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: { targetId, misconceptionLabel },
+                      }));
+                      recordEvent('misconception_remedial_offered', {
+                        activityId: currentActivity.id,
+                        selectedId,
+                        targetId,
+                      });
                     }
                     const fb =
                       currentActivity.feedbackByOptionId?.[selectedId] ||
@@ -3100,7 +3200,7 @@ export default function LiteApp() {
                         </button>
                       )}
                       {activeFbState && (
-                        <p
+                        <div
                           role="status"
                           aria-live="polite"
                           className={`rounded-lg border p-3 text-xs leading-relaxed ${
@@ -3109,8 +3209,32 @@ export default function LiteApp() {
                               : 'border-amber-200 bg-amber-50 text-amber-950'
                           }`}
                         >
-                          {feedbackText}
-                        </p>
+                          <p>{feedbackText}</p>
+                          {activeFbState === 'err' && pendingRemedial[currentActivity.id] && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const rem = pendingRemedial[currentActivity.id];
+                                if (!rem) return;
+                                setRemedialSession({
+                                  activityId: rem.targetId,
+                                  returnActivityId: currentActivity.id,
+                                  returnStepIndex: stepIndex,
+                                  returnTitle: currentActivity.title || 'the main question',
+                                  misconceptionLabel: rem.misconceptionLabel,
+                                });
+                                triggerAdaptiveShift({
+                                  text: `Entering remedial refresher: ${rem.misconceptionLabel}.`,
+                                  tone: 'down',
+                                  cue: 'shift_down',
+                                });
+                              }}
+                              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700"
+                            >
+                              Enter Remedial Refresher <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   );
@@ -3289,6 +3413,15 @@ export default function LiteApp() {
             <p className="mt-2 text-sm text-slate-600">
               You completed all {totalSteps} steps of <strong>{activePackage.title}</strong> ({events.length} anonymous local events recorded).
             </p>
+            {activePackage.successCriteria && (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
+                <p className="font-bold uppercase tracking-wider text-emerald-800">Success Criteria Verified</p>
+                <p className="mt-1">
+                  {activePackage.successCriteria.summary ||
+                    'All required concepts and mastery thresholds completed.'}
+                </p>
+              </div>
+            )}
             {exportStatus && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
                 {exportStatus}

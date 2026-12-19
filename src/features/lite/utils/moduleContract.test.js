@@ -1,0 +1,61 @@
+import { describe, it, expect } from 'vitest';
+import { DEMO_REGISTRY } from '../data/demoRegistry.js';
+import { validateMmmaapPackage } from '../schema/mmmaapPackage.js';
+
+describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => {
+  const entries = Object.entries(DEMO_REGISTRY);
+
+  it.each(entries)('%s passes schema validation and link integrity checks', (slug, entry) => {
+    const pkg = entry.pkg;
+    const validation = validateMmmaapPackage(pkg);
+    expect(validation.valid, `${slug}: ${validation.errors.join('; ')}`).toBe(true);
+
+    const concepts = Array.isArray(pkg.concepts) ? pkg.concepts : [];
+    const conceptIds = new Set(concepts.map((c) => c.id));
+    const activities = Array.isArray(pkg.activities) ? pkg.activities : [];
+    const remedial = Array.isArray(pkg.remedialActivities) ? pkg.remedialActivities : [];
+    const allById = new Map([...activities, ...remedial].map((a) => [a.id, a]));
+
+    // 1. All prerequisites and targetConceptId references resolve
+    for (const c of concepts) {
+      for (const pid of c.prerequisites || []) {
+        expect(conceptIds.has(pid), `${slug}: dangling prerequisite ${pid} on ${c.id}`).toBe(true);
+      }
+    }
+
+    // 2. Every choice/quiz has complete feedbackByOptionId and valid remedialByOptionId
+    for (const act of [...activities, ...remedial]) {
+      if (act.targetConceptId) {
+        expect(conceptIds.has(act.targetConceptId), `${slug}: dangling targetConceptId ${act.targetConceptId}`).toBe(true);
+      }
+      if (act.type === 'choice' || act.type === 'quiz') {
+        expect(Array.isArray(act.options) && act.options.length > 0, `${slug}: ${act.id} missing options`).toBe(true);
+        if (act.correctOptionId) {
+          const optIds = new Set(act.options.map((o) => o.id));
+          expect(optIds.has(act.correctOptionId), `${slug}: ${act.id} invalid correctOptionId`).toBe(true);
+          for (const opt of act.options) {
+            const fb = act.feedbackByOptionId?.[opt.id];
+            expect(Boolean(fb && String(fb).trim().length > 5), `${slug}: ${act.id} missing feedback for option ${opt.id}`).toBe(true);
+          }
+        }
+        for (const [optId, remId] of Object.entries(act.remedialByOptionId || {})) {
+          expect(allById.has(remId), `${slug}: ${act.id} option ${optId} points to missing remedial ${remId}`).toBe(true);
+        }
+      }
+      if (act.isMonologue) {
+        expect(Boolean(act.audioUrl || act.narrationText), `${slug}: monologue ${act.id} missing narration`).toBe(true);
+      }
+    }
+
+    // 3. Success criteria (when defined) must be achievable
+    if (pkg.successCriteria) {
+      const gradableCount = activities.filter((a) => a.type !== 'info').length;
+      if (typeof pkg.successCriteria.requiredMediumCount === 'number') {
+        expect(pkg.successCriteria.requiredMediumCount).toBeLessThanOrEqual(gradableCount);
+      }
+      if (typeof pkg.successCriteria.requiredHardCount === 'number') {
+        expect(pkg.successCriteria.requiredHardCount).toBeLessThanOrEqual(gradableCount);
+      }
+    }
+  });
+});
