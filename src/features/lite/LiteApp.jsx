@@ -2574,8 +2574,37 @@ export default function LiteApp() {
                         onEnded={() => {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
-                          if (autoRead && !(currentActivity.isMonologue && currentActivity.type === 'info')) {
-                            speakQuestionAndOptions(currentActivity);
+                          if (autoRead) {
+                            if (currentActivity.isMonologue && currentActivity.type === 'info') {
+                              if (currentActivity.calloutsAudioUrl && typeof Audio !== 'undefined') {
+                                stopSpeech();
+                                try {
+                                  const a = new Audio(currentActivity.calloutsAudioUrl);
+                                  questionAudioRef.current = a;
+                                  setIsSpeaking(true);
+                                  setSpeakingTarget('callouts');
+                                  a.onended = () => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  };
+                                  a.onerror = () => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  };
+                                  a.play()?.catch?.(() => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  });
+                                } catch {
+                                  // ignore autoplay errors
+                                }
+                              }
+                            } else {
+                              speakQuestionAndOptions(currentActivity);
+                            }
                           }
                         }}
                         className="h-8 max-w-full w-[210px]"
@@ -3111,11 +3140,48 @@ export default function LiteApp() {
                 )}
 
                 {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (
-                  <ul className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
-                    {currentActivity.callouts.map((line, i) => (
-                      <li key={i} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /><span>{line}</span></li>
-                    ))}
-                  </ul>
+                  <div className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
+                    {currentActivity.calloutsAudioUrl && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isSpeaking && speakingTarget === 'callouts') {
+                              stopSpeech();
+                              return;
+                            }
+                            stopSpeech();
+                            const a = new Audio(currentActivity.calloutsAudioUrl);
+                            questionAudioRef.current = a;
+                            setIsSpeaking(true);
+                            setSpeakingTarget('callouts');
+                            a.onended = () => {
+                              setIsSpeaking(false);
+                              setSpeakingTarget(null);
+                              questionAudioRef.current = null;
+                            };
+                            a.play()?.catch?.(() => {
+                              setIsSpeaking(false);
+                              setSpeakingTarget(null);
+                              questionAudioRef.current = null;
+                            });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-800 hover:bg-teal-50"
+                        >
+                          {isSpeaking && speakingTarget === 'callouts' ? (
+                            <><Square className="h-3 w-3 fill-current" /> Stop Notes</>
+                          ) : (
+                            <><Volume2 className="h-3.5 w-3.5" /> Read Notes</>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                    <ul className="space-y-2">
+                      {currentActivity.callouts.map((line, i) => (
+                        <li key={i} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /><span>{line}</span></li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (() => {
