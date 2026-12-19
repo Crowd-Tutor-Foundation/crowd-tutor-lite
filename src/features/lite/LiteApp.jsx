@@ -758,31 +758,73 @@ export default function LiteApp() {
   // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
   useEffect(() => {
     if (view !== 'runner' || !autoRead || !currentActivity) return;
-    if (currentActivity.audioUrl) {
-      const el = audioRef.current;
-      if (el) {
-        el.currentTime = 0;
-        el.play()?.catch?.(() => {
-          // Browser may require user gesture before unmuted autoplay
-        });
+    const playMainStepAudio = () => {
+      if (currentActivity.audioUrl) {
+        const el = audioRef.current;
+        if (el) {
+          el.currentTime = 0;
+          el.play()?.catch?.(() => {
+            // Browser may require user gesture before unmuted autoplay
+          });
+        }
+        return;
       }
-      return;
-    }
-    if (currentActivity.questionAudioUrl) {
-      speakQuestionAndOptions(currentActivity);
-      return;
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      const text = buildNarrationText(currentActivity);
-      if (!text) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.98;
-      u.onend = () => setIsSpeaking(false);
-      u.onerror = () => setIsSpeaking(false);
+      if (currentActivity.questionAudioUrl) {
+        speakQuestionAndOptions(currentActivity);
+        return;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const text = buildNarrationText(currentActivity);
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.98;
+        u.onend = () => setIsSpeaking(false);
+        u.onerror = () => setIsSpeaking(false);
+        setIsSpeaking(true);
+        window.speechSynthesis.speak(u);
+      }
+    };
+
+    const conceptObj = (activePackage?.concepts || []).find((c) => c.id === currentActivity.conceptId);
+    const firstIdx = (activePackage?.activities || []).findIndex(
+      (a) => a.conceptId === currentActivity.conceptId && !a.isCatchupIntro
+    );
+    const shouldPlayIntro =
+      !remedialSession &&
+      !currentActivity.isCatchupIntro &&
+      firstIdx === stepIndex &&
+      Boolean(conceptObj?.introAudioUrl) &&
+      typeof Audio !== 'undefined';
+
+    if (shouldPlayIntro) {
+      let cancelled = false;
+      const introAudio = new Audio(conceptObj.introAudioUrl);
+      questionAudioRef.current = introAudio;
       setIsSpeaking(true);
-      window.speechSynthesis.speak(u);
+      setSpeakingTarget('concept_intro');
+      const finishIntro = () => {
+        if (questionAudioRef.current === introAudio) questionAudioRef.current = null;
+        if (cancelled) return;
+        setIsSpeaking(false);
+        setSpeakingTarget(null);
+        playMainStepAudio();
+      };
+      introAudio.onended = finishIntro;
+      introAudio.onerror = finishIntro;
+      introAudio.play()?.catch?.(finishIntro);
+      return () => {
+        cancelled = true;
+        try {
+          introAudio.pause();
+        } catch {
+          // ignore pause errors
+        }
+        if (questionAudioRef.current === introAudio) questionAudioRef.current = null;
+      };
     }
+
+    playMainStepAudio();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex, view, autoRead, currentActivity?.id]);
   const totalSteps = activePackage?.activities?.length || 0;
@@ -2524,6 +2566,16 @@ export default function LiteApp() {
                       {currentActivity.isCatchupIntro ? 'Catch-Up Brief' : 'Opening Scene Monologue'}
                     </span>
                   )}
+                  {!remedialSession &&
+                    !currentActivity.isCatchupIntro &&
+                    currentConcept &&
+                    (activePackage?.activities || []).findIndex(
+                      (a) => a.conceptId === currentActivity.conceptId && !a.isCatchupIntro
+                    ) === stepIndex && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                        Now Entering: {currentConcept.title}
+                      </span>
+                    )}
                 </div>
                 </div>
               </div>

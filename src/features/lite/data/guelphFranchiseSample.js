@@ -17,6 +17,7 @@ import johnGaltA1Audio from '../assets/audio/john-galt-a1.mp3';
 import radialFanM1Audio from '../assets/audio/radial-fan-m1.mp3';
 import radialFanA1Audio from '../assets/audio/radial-fan-a1.mp3';
 import { EPISODE_1_AUDIO } from './episode1Audio.js';
+import { CONCEPT_INTRO_AUDIO } from './conceptIntroAudio.js';
 // Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
@@ -2816,6 +2817,12 @@ export const GUELPH_FRANCHISE_DEMO = {
     }
   ]
 };
+
+for (const c of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (CONCEPT_INTRO_AUDIO[c.id]) {
+    c.introAudioUrl = CONCEPT_INTRO_AUDIO[c.id];
+  }
+}
 
 for (const list of [GUELPH_FRANCHISE_DEMO.activities, GUELPH_FRANCHISE_DEMO.remedialActivities]) {
   for (const act of list || []) {
