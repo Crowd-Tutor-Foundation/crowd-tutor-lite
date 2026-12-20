@@ -2,8 +2,9 @@
 const AUDIO_BASE = "https://storage.googleapis.com/crowdtutor-media/audio";
 const a0 = `${AUDIO_BASE}/wyndham-catchup-intro.mp3`;
 const a1 = `${AUDIO_BASE}/wyndham-catchup-callouts.mp3`;
-const a2 = `${AUDIO_BASE}/wyndham-monologue.mp3`;
-const a3 = `${AUDIO_BASE}/wyndham-monologue-callouts.mp3`;
+const a2 = `${AUDIO_BASE}/wyndham-monologue-v2.mp3`;
+const a3 = `${AUDIO_BASE}/wyndham-monologue-callouts-v2.mp3`;
+const aWorldRush = `${AUDIO_BASE}/world-1820s-rush.mp3`;
 const a4 = `${AUDIO_BASE}/canada-company-m1.mp3`;
 const a5 = `${AUDIO_BASE}/canada-company-a1.mp3`;
 const a6 = `${AUDIO_BASE}/speed-river-m1.mp3`;
@@ -65,6 +66,9 @@ export const EPISODE_1_AUDIO = {
   "ep-wyndham-catchup-intro": {
     audioUrl: a0,
     calloutsAudioUrl: a1,
+  },
+  "world-1820s-bush-gamble-intro": {
+    audioUrl: aWorldRush,
   },
   "ep-wyndham-street-monologue": {
     audioUrl: a2,

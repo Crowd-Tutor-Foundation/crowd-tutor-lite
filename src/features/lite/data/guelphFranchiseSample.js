@@ -1,7 +1,7 @@
 const AUDIO_BASE = 'https://storage.googleapis.com/crowdtutor-media/audio';
 const ep2M1HookAudio = `${AUDIO_BASE}/ep2-m1-hook.mp3`;
-const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer.mp3`;
-const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue.mp3`;
+const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer-v2.mp3`;
+const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue-v2.mp3`;
 const wyndhamMeaningfulAudio = `${AUDIO_BASE}/wyndham-meaningful.mp3`;
 const wyndhamMotivationalAudio = `${AUDIO_BASE}/wyndham-motivational.mp3`;
 const wyndhamMultisensoryAudio = `${AUDIO_BASE}/wyndham-multisensory.mp3`;
@@ -37,19 +37,19 @@ export const GUELPH_FRANCHISE_DEMO = {
   "isDemo": true,
   "overviewTrailer": {
     "audioUrl": ep2TrailerAudio,
-    "headline": "Why Gamble Everything on a European Fan in the Bush?",
-    "hookQuestion": "It is April 23, 1827. Why does one unauthorized swing of an axe spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
+    "headline": "Grid or Gamble? Building a City from Scratch in the Mud",
+    "hookQuestion": "Imagine standing ankle-deep in cold mud inside a dense, rain-soaked forest in 1820s North America. Far away in Britain, investors have bought millions of wild acres here, expecting fast profits from neat, predictable rows of settler cabins. You have one afternoon, a soaked map, and a crew holding axes. Play it safe with a plain grid, or risk your career on a sweeping, European-style fan of streets? That single gamble in the mud will shape a town for centuries—and spark strange legends beneath its stones.",
     "teaserBeats": [
-      "Walk Wyndham Street's daring radial spine from the Speed River to St. George's Square.",
-      "Test your eye on the blind map before uncovering what London never approved.",
-      "Separate verified archives from local Prohibition smuggling rumours beneath the Albion."
+      "Step into a wild 1820s forest clearing before the town, streets, or legends even have names.",
+      "Test your eye on the blank river-bend map before uncovering the blueprint investors never approved.",
+      "Separate verified archives from underground legends beneath the town's old stone basements."
     ],
     "keyTakeaways": [
-      "Trace John Galt's 1827 fan blueprint and the power struggle behind Wyndham Street.",
+      "Discover why an ambitious town plan clashed with distant investors demanding fast, cheap lots.",
       "Distinguish confirmed historical evidence from unverified local legends."
     ],
     "estimatedMinutes": 12,
-    "cliffhanger": "Step into April 23, 1827—the rain is falling, and the axe is already swinging."
+    "cliffhanger": "First, take 30 seconds to step into the 1820s world—then grab an axe."
   },
   "successCriteria": {
     "requiredMediumCount": 4,
@@ -1792,12 +1792,12 @@ export const GUELPH_FRANCHISE_DEMO = {
       "type": "info",
       "isMonologue": true,
       "locale": "en-CA",
-      "title": "April 23, 1827: The St. George's Day Gamble",
-      "narrationText": "It is April 23, 1827. Britain is hungry for Upper Canadian timber and farmland, and in the pouring rain beside the Speed River, axes are biting into a towering maple. John Galt is defying London—pacing out an unauthorized radial boulevard and crescent Market Square.",
+      "title": "Grid or Gamble? Standing in the Mud",
+      "narrationText": "Now step into a pouring spring afternoon in that same forest clearing. Cold rain runs off your brim as axes bite into a towering maple beside a bend in the river. Back across the ocean, distant investors expect a straight, cheap checkerboard of lots. Yet the story-obsessed manager standing beside you refuses to draw a plain box—he wants a bold, radiating boulevard climbing toward a central town square.",
       "audioUrl": wyndhamMonologueAudio,
       "callouts": [
-        "Listen to the opening scene narration, or read along before stepping into the first question.",
-        "Notice how Galt's St. George's Day decision set up a clash between European civic ambition and London's demand for fast square lots."
+        "Notice the human tension before we introduce any names: fast, predictable profit versus an ambitious civic blueprint in the mud.",
+        "Next, we will fade in the real company, leader, and street geometry one piece at a time."
       ]
     },
     {
@@ -2869,18 +2869,22 @@ GUELPH_FRANCHISE_DEMO.activities = (GUELPH_FRANCHISE_DEMO.activities || []).filt
 );
 const JIT_ATTACHMENTS = {
   'ep-wyndham-street-meaningful': {
-    jitMicroIds: ['ent-canada-company', 'ent-john-galt'],
+    jitMicroIds: ['ent-canada-company', 'ent-john-galt', 'ent-radial-fan-plan'],
     jitEnterBridges: {
       'ent-canada-company':
         'Quick pause from the rain — before we answer, meet the London firm footing the bill: The Canada Company.',
       'ent-john-galt':
         'One more quick dossier — meet the novelist pacing these felled maples before making your call.',
+      'ent-radial-fan-plan':
+        'Before locking in your answer, take a quick look at the radial fan blueprint being staked in the mud.',
     },
     jitReturnBridges: {
       'ent-canada-company':
         'Back to April 23, 1827 — now that you know what London wants, step back into Wyndham Street.',
       'ent-john-galt':
         'Back to the mud on Wyndham Street — now make your call on Galt’s soaked blueprint.',
+      'ent-radial-fan-plan':
+        'Now that you see how the fan works, return to Wyndham Street and make your call.',
     },
   },
   'ep-wyndham-street-multisensory': {
@@ -2894,22 +2898,39 @@ const JIT_ATTACHMENTS = {
         'Back to Wyndham Street — now trace that angled spine on the aerial map.',
     },
   },
-  'ep-wyndham-street-active': {
-    jitMicroIds: ['ent-radial-fan-plan'],
-    jitEnterBridges: {
-      'ent-radial-fan-plan':
-        'Quick pause — let’s unpack the radial fan blueprint Galt is staking in the mud.',
-    },
-    jitReturnBridges: {
-      'ent-radial-fan-plan':
-        'Back to the rain-soaked survey line — lock in your recall answer.',
-    },
-  },
 };
 for (const act of GUELPH_FRANCHISE_DEMO.activities) {
   if (JIT_ATTACHMENTS[act.id]) {
     Object.assign(act, JIT_ATTACHMENTS[act.id]);
   }
+}
+
+// Slow-Fade World-Context Opening Micro-Concept (inserted before ep-wyndham-street-monologue)
+const WORLD_CONTEXT_CONCEPT = {
+  id: 'world-1820s-upper-canada-rush',
+  title: 'The 1820s Bush Gamble',
+  role: 'foundation',
+  introAudioUrl: CONCEPT_INTRO_AUDIO['world-1820s-upper-canada-rush'],
+  summary: 'Grounds newcomers in the 1820s British Atlantic land rush and dense Upper Canada forest before introducing specific names.',
+  activities: [],
+};
+const WORLD_CONTEXT_ACTIVITY = {
+  id: 'world-1820s-bush-gamble-intro',
+  conceptId: 'world-1820s-upper-canada-rush',
+  phase: 'meaningful',
+  type: 'info',
+  isMonologue: true,
+  locale: 'en-CA',
+  title: 'The 1820s Bush Gamble',
+  narrationText:
+    'In the late 1820s, Britain is flooded with restless veterans and families seeking new lives across the Atlantic. In Upper Canada—the dense, unmapped forest that will one day become Ontario—private land companies buy millions of acres to carve into cheap, predictable rectangular farm grids. Out here, trees are timber to be cleared, mud is the enemy, and every wasted day costs investors money.',
+  audioUrl: EPISODE_1_AUDIO['world-1820s-bush-gamble-intro']?.audioUrl,
+};
+if (!GUELPH_FRANCHISE_DEMO.concepts.some((c) => c.id === WORLD_CONTEXT_CONCEPT.id)) {
+  GUELPH_FRANCHISE_DEMO.concepts.unshift(WORLD_CONTEXT_CONCEPT);
+}
+if (!GUELPH_FRANCHISE_DEMO.activities.some((a) => a.id === WORLD_CONTEXT_ACTIVITY.id)) {
+  GUELPH_FRANCHISE_DEMO.activities.unshift(WORLD_CONTEXT_ACTIVITY);
 }
 
 // 3-Stage In-Browser NLP Peer Collaboration data for Episode 1 (`Talk It Over`)

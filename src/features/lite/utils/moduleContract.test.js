@@ -63,8 +63,9 @@ describe('Scalable Module Release Contract (all DEMO_REGISTRY packages)', () => 
       }
     }
     if (slug === 'wyndham') {
-      // Story must open directly on the core episode monologue, not front-loaded micro-concepts
-      expect(activities[0]?.id).toBe('ep-wyndham-street-monologue');
+      // Story opens with the slow-fade world-context grounding card, then the core episode monologue
+      expect(activities[0]?.id).toBe('world-1820s-bush-gamble-intro');
+      expect(activities[1]?.id).toBe('ep-wyndham-street-monologue');
       const ep1 = conceptsById.get('ep-wyndham-street');
       const frontLoadedMicro = (ep1?.prerequisites || []).filter(
         (pid) => conceptsById.get(pid)?.nodeKind === 'micro'

@@ -42,9 +42,15 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
     });
     fireEvent.click(screen.getByRole('button', { name: /Start First Question/i }));
 
-    // 2. Opens STRAIGHT into the core story monologue (NO front-loaded catch-up cards!)
+    // 2. Opens on the slow-fade world-context grounding card, then the core monologue
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /April 23, 1827: The St\. George's Day Gamble/i })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /The 1820s Bush Gamble/i })).toBeTruthy();
+      expect(screen.getAllByText(/Opening Scene Monologue/i).length).toBeGreaterThanOrEqual(1);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Grid or Gamble\? Standing in the Mud/i })).toBeTruthy();
       expect(screen.getAllByText(/Opening Scene Monologue/i).length).toBeGreaterThanOrEqual(1);
     });
     // Advance -> enters ep-wyndham-street-meaningful -> triggers JIT detour 1 (The Canada Company)
@@ -103,6 +109,19 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
     fireEvent.click(screen.getByRole('button', { name: /Check Answer/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
+    // 4b. Third JIT detour (Radial Fan Blueprint — moved earlier before Wyndham Street question)
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Throwing Out the Checkerboard/i })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByText(/Oddly angled wedge lots and tricky corners that complicate standard surveying/i));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Read the Pattern/i })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByText(/A European-inspired radial sightline pulling movement from the Speed River/i));
+    fireEvent.click(screen.getByRole('button', { name: /Check Answer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
     // 5. Returned smoothly to the core Wyndham Street question!
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Wyndham Street: The Fan's Centre Rib/i })).toBeTruthy();
@@ -113,7 +132,7 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
   it('blocks skipping required core questions and prevents premature Mission Complete', async () => {
     window.localStorage.setItem(
       'ct_lite_mastered_v1',
-      JSON.stringify(['ent-canada-company', 'ent-john-galt'])
+      JSON.stringify(['ent-canada-company', 'ent-john-galt', 'ent-radial-fan-plan'])
     );
     render(<LiteApp />);
     fireEvent.click(screen.getByRole('button', { name: /Play Downtown Guelph Demo/i }));
@@ -121,7 +140,8 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
     fireEvent.click(await screen.findByRole('button', { name: /Play Mission \(Trailer \+ Narration\)/i }));
     fireEvent.click(await screen.findByRole('button', { name: /Start First Question/i }));
 
-    // Already-mastered micro-concepts are skipped! Lands straight on core Wyndham question
+    // Step through slow-fade world context + core monologue -> skips already-mastered micro-concepts!
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Wyndham Street: The Fan's Centre Rib/i })).toBeTruthy();
