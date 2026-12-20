@@ -60,6 +60,7 @@ import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx'
 import MissionMapSheet from './components/MissionMapSheet.jsx';
 import TransitionToast from './components/TransitionToast.jsx';
 import PeerCollaborationWidget from './components/PeerCollaborationWidget.jsx';
+import RecallToolsWidget from './components/RecallToolsWidget.jsx';
 import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
 import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
@@ -3186,6 +3187,18 @@ export default function LiteApp() {
                   }
                   return (
                     <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      {currentActivity.simulationMeta?.role && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950">
+                          <span className="font-bold uppercase tracking-wide text-amber-800">
+                            Role: {currentActivity.simulationMeta.role}
+                          </span>
+                          {currentActivity.simulationMeta.stakes && (
+                            <p className="mt-0.5 leading-snug text-amber-900">
+                              Stakes: {currentActivity.simulationMeta.stakes}
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1 font-bold text-slate-700">
                           <GitBranch className="h-3.5 w-3.5 text-teal-600" />
@@ -3496,6 +3509,7 @@ export default function LiteApp() {
 
                   return (
                     <div className="mt-4 space-y-2">
+                      <RecallToolsWidget key={currentActivity.id} activity={currentActivity} />
                       {(currentActivity.options || []).map((opt, idx) => {
                         const isPicked = selectedId === opt.id;
                         const optClass = isPicked
