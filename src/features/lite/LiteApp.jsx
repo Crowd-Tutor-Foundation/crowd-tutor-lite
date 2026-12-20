@@ -2707,6 +2707,54 @@ export default function LiteApp() {
                     }
                     locale={locale}
                   />
+                  {(() => {
+                    const effectiveTag =
+                      currentActivity.legendOrMysteryTag !== undefined
+                        ? currentActivity.legendOrMysteryTag
+                        : currentActivity.type === 'geo_map' || currentActivity.type === 'map_label'
+                          ? null
+                          : (currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag);
+                    const dUrl =
+                      currentActivity.disputedAudioUrl ||
+                      currentConcept?.disputedAudioUrl ||
+                      currentEpisode?.disputedAudioUrl;
+                    const dNote =
+                      currentActivity.disputedNote ||
+                      currentConcept?.disputedNote ||
+                      currentEpisode?.disputedNote;
+                    if (effectiveTag !== 'disputed' || (!dUrl && !dNote)) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!dUrl) return;
+                          if (isSpeaking && speakingTarget === 'disputed_note') {
+                            stopSpeech();
+                            return;
+                          }
+                          stopSpeech();
+                          const a = new Audio(dUrl);
+                          questionAudioRef.current = a;
+                          setIsSpeaking(true);
+                          setSpeakingTarget('disputed_note');
+                          const done = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === a) questionAudioRef.current = null;
+                          };
+                          a.onended = done;
+                          a.onerror = done;
+                          a.play()?.catch?.(done);
+                        }}
+                        title={dNote || 'Hear why historians dispute this detail'}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                        data-testid="disputed-audio-btn"
+                      >
+                        <Volume2 className="h-3 w-3" />
+                        {isSpeaking && speakingTarget === 'disputed_note' ? 'Stop' : 'Why disputed?'}
+                      </button>
+                    );
+                  })()}
                   {currentActivity.isMonologue && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
                       <Volume2 className="h-3 w-3" />{' '}

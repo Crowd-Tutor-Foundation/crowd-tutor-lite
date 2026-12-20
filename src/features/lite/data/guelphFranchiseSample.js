@@ -3044,3 +3044,27 @@ for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
     }
   }
 }
+
+// Disputed-tag source-check TTS notes (brief Charon narration explaining what is disputed)
+const DISPUTED_AUDIO_NOTES = {
+  'ep-wyndham-street': {
+    disputedNote:
+      'Historians confirm the April 23, 1827 maple-felling ceremony, but dispute whether the radial street fan came from a handprint on a stump or a deliberate European-inspired blueprint.',
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-wyndham-street.mp3`,
+  },
+  'ep-speed-river-priory': {
+    disputedNote:
+      'Early archives confirm the Speed River crossing and settlement, while Charles Prior’s 1877 hand-on-the-stump origin story is disputed folklore.',
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-speed-river-priory.mp3`,
+  },
+};
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (DISPUTED_AUDIO_NOTES[concept.id]) {
+    Object.assign(concept, DISPUTED_AUDIO_NOTES[concept.id]);
+  }
+}
+for (const ep of GUELPH_FRANCHISE_DEMO.episodes || []) {
+  if (DISPUTED_AUDIO_NOTES[ep.id]) {
+    Object.assign(ep, DISPUTED_AUDIO_NOTES[ep.id]);
+  }
+}
