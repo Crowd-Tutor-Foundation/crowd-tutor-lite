@@ -58,6 +58,8 @@ import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
+import TransitionToast from './components/TransitionToast.jsx';
+import PeerCollaborationWidget from './components/PeerCollaborationWidget.jsx';
 import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
 import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
@@ -220,9 +222,38 @@ export default function LiteApp() {
   const [remedialSession, setRemedialSession] = useState(null); // { activityId, returnActivityId, returnStepIndex, returnTitle, misconceptionLabel }
   const [pendingRemedial, setPendingRemedial] = useState({}); // { [actId]: { targetId, misconceptionLabel } }
   const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
-  const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
+  const [adaptiveToast, setAdaptiveToast] = useState(null); // { id, text, tone, eyebrow, exiting }
   const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
   const toastTimerRef = useRef(null);
+  const toastClearRef = useRef(null);
+  const lastPriorityToastAtRef = useRef(0);
+  const showToast = ({ text, tone = 'info', eyebrow = null, priority = 'normal' }) => {
+    if (!text) return;
+    const now = Date.now();
+    if (priority === 'low' && now - lastPriorityToastAtRef.current < 1200) {
+      return;
+    }
+    if (priority === 'high') {
+      lastPriorityToastAtRef.current = now;
+    }
+    const id = now + Math.random();
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    if (toastClearRef.current) clearTimeout(toastClearRef.current);
+    setAdaptiveToast({ id, text, tone, eyebrow, exiting: false });
+    toastTimerRef.current = setTimeout(() => {
+      setPulsingDock(null);
+      setAdaptiveToast((prev) => (prev && prev.id === id ? { ...prev, exiting: true } : prev));
+      toastClearRef.current = setTimeout(() => {
+        setAdaptiveToast((prev) => (prev && prev.id === id ? null : prev));
+      }, 350);
+    }, 3500);
+  };
+  const dismissToast = () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    if (toastClearRef.current) clearTimeout(toastClearRef.current);
+    setAdaptiveToast(null);
+    setPulsingDock(null);
+  };
   const prevPhaseRef = useRef(null);
   const pendingReturnBridgeAudioRef = useRef(null);
   const pendingDiffAudioRef = useRef(null);
@@ -858,9 +889,22 @@ export default function LiteApp() {
     } else if (isNewCoreConcept && conceptObj?.introAudioUrl) {
       transitionUrl = conceptObj.introAudioUrl;
       transitionTarget = 'concept_intro';
+      showToast({
+        text: conceptObj.title || 'New Core Concept',
+        tone: 'concept',
+        eyebrow: 'New Chapter',
+        priority: 'low',
+      });
     } else if (phaseChanged && !currentActivity.isMonologue && TRANSITION_AUDIO.mode?.[currentActivity.phase]) {
       transitionUrl = TRANSITION_AUDIO.mode[currentActivity.phase];
       transitionTarget = 'mode_transition';
+      const modeLabel = t(`modes.${currentActivity.phase}.label`, locale);
+      showToast({
+        text: modeLabel && modeLabel !== `modes.${currentActivity.phase}.label` ? modeLabel : currentActivity.phase,
+        tone: 'mode',
+        eyebrow: 'Mode Switch',
+        priority: 'low',
+      });
     }
 
     if (transitionUrl && typeof Audio !== 'undefined') {
@@ -1191,8 +1235,18 @@ export default function LiteApp() {
     return true;
   };
 
-  const triggerAdaptiveShift = ({ text, tone = 'info', cue = 'unlock', targetDock = null, audioUrl = null, deferAudio = false }) => {
-    setAdaptiveToast({ text, tone });
+  const triggerAdaptiveShift = ({ text, tone = 'info', eyebrow = null, cue = 'unlock', targetDock = null, audioUrl = null, deferAudio = false }) => {
+    const resolvedEyebrow =
+      eyebrow ||
+      (cue === 'remedial'
+        ? 'Quick Refresher'
+        : tone === 'up'
+          ? 'Level Up'
+          : tone === 'down'
+            ? 'Warm-Up Shift'
+            : null);
+    const resolvedTone = cue === 'remedial' ? 'remedial' : tone;
+    showToast({ text, tone: resolvedTone, eyebrow: resolvedEyebrow, priority: 'high' });
     if (targetDock) setPulsingDock(targetDock);
     playSoundFx(cue);
     if (autoRead && audioUrl && !deferAudio && typeof Audio !== 'undefined') {
@@ -1205,10 +1259,6 @@ export default function LiteApp() {
     } else if (autoRead && !deferAudio && !audioUrl && text && !jitSession) {
       speakPlainText(text);
     }
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setPulsingDock(null);
-    }, 3500);
   };
 
   const recordAdaptiveOutcome = (isCorrect, activity) => {
@@ -2577,29 +2627,7 @@ export default function LiteApp() {
                       </div>
                     </div>
                   )}
-                  {adaptiveToast && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className={`mt-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                        adaptiveToast.tone === 'up'
-                          ? 'border-amber-300 bg-amber-50 text-amber-950'
-                          : adaptiveToast.tone === 'down'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                            : 'border-teal-200 bg-teal-50 text-teal-900'
-                      }`}
-                    >
-                      <span>{adaptiveToast.text}</span>
-                      <button
-                        type="button"
-                        aria-label="Dismiss transition notice"
-                        onClick={() => setAdaptiveToast(null)}
-                        className="rounded p-0.5 opacity-70 hover:opacity-100"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
+                  <TransitionToast toast={adaptiveToast} onDismiss={dismissToast} />
                   {jitSession && !remedialSession && (
                     <div
                       role="status"
@@ -3290,24 +3318,32 @@ export default function LiteApp() {
                 })()}
 
                 {/* LEGACY / GENERIC RENDERERS */}
-                {currentActivity.type === 'peer_commons' && (
-                  <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
-                      <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
-                    </p>
-                    <ul className="space-y-1 text-xs text-sky-950">
-                      {(currentActivity.rubric || []).map((r, i) => <li key={i}>• {r}</li>)}
-                    </ul>
-                    <textarea
-                      rows={3}
-                      aria-label={currentActivity.title || 'Peer Commons response'}
-                      value={responses[currentActivity.id] || ''}
-                      onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
-                      placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
-                      className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                {currentActivity.type === 'peer_commons' &&
+                  (Array.isArray(currentActivity.peerResponses) && currentActivity.peerResponses.length > 0 ? (
+                    <PeerCollaborationWidget
+                      key={currentActivity.id}
+                      activity={currentActivity}
+                      savedValue={responses[currentActivity.id] || ''}
+                      onComplete={(val) => handleAnswerChange(currentActivity.id, val)}
                     />
-                  </div>
-                )}
+                  ) : (
+                    <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
+                        <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
+                      </p>
+                      <ul className="space-y-1 text-xs text-sky-950">
+                        {(currentActivity.rubric || []).map((r, i) => <li key={i}>• {r}</li>)}
+                      </ul>
+                      <textarea
+                        rows={3}
+                        aria-label={currentActivity.title || 'Peer Commons response'}
+                        value={responses[currentActivity.id] || ''}
+                        onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
+                        placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                      />
+                    </div>
+                  ))}
 
                 {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (
                   <div className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">

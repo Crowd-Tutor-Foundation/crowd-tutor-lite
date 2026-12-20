@@ -1,21 +1,22 @@
-// Auto-generated en-US-Chirp3-HD-Charon transition cues (JIT bridges, Option B modes, difficulty shifts)
-import t0 from "../assets/audio/tr-jit-enter-canada.mp3";
-import t1 from "../assets/audio/tr-jit-enter-galt.mp3";
-import t2 from "../assets/audio/tr-jit-enter-river.mp3";
-import t3 from "../assets/audio/tr-jit-enter-fan.mp3";
-import t4 from "../assets/audio/tr-jit-return-canada.mp3";
-import t5 from "../assets/audio/tr-jit-return-galt.mp3";
-import t6 from "../assets/audio/tr-jit-return-river.mp3";
-import t7 from "../assets/audio/tr-jit-return-fan.mp3";
-import t8 from "../assets/audio/tr-mode-meaningful.mp3";
-import t9 from "../assets/audio/tr-mode-motivational.mp3";
-import t10 from "../assets/audio/tr-mode-multisensory.mp3";
-import t11 from "../assets/audio/tr-mode-active.mp3";
-import t12 from "../assets/audio/tr-mode-applied.mp3";
-import t13 from "../assets/audio/tr-mode-peer.mp3";
-import t14 from "../assets/audio/tr-diff-easy.mp3";
-import t15 from "../assets/audio/tr-diff-medium.mp3";
-import t16 from "../assets/audio/tr-diff-hard.mp3";
+// Spoken en-US-Chirp3-HD-Charon transition cues (served from GCS)
+const AUDIO_BASE = "https://storage.googleapis.com/crowdtutor-media/audio";
+const t0 = `${AUDIO_BASE}/tr-jit-enter-canada.mp3`;
+const t1 = `${AUDIO_BASE}/tr-jit-enter-galt.mp3`;
+const t2 = `${AUDIO_BASE}/tr-jit-enter-river.mp3`;
+const t3 = `${AUDIO_BASE}/tr-jit-enter-fan.mp3`;
+const t4 = `${AUDIO_BASE}/tr-jit-return-canada.mp3`;
+const t5 = `${AUDIO_BASE}/tr-jit-return-galt.mp3`;
+const t6 = `${AUDIO_BASE}/tr-jit-return-river.mp3`;
+const t7 = `${AUDIO_BASE}/tr-jit-return-fan.mp3`;
+const t8 = `${AUDIO_BASE}/tr-mode-meaningful.mp3`;
+const t9 = `${AUDIO_BASE}/tr-mode-motivational.mp3`;
+const t10 = `${AUDIO_BASE}/tr-mode-multisensory.mp3`;
+const t11 = `${AUDIO_BASE}/tr-mode-active.mp3`;
+const t12 = `${AUDIO_BASE}/tr-mode-applied.mp3`;
+const t13 = `${AUDIO_BASE}/tr-mode-peer.mp3`;
+const t14 = `${AUDIO_BASE}/tr-diff-easy.mp3`;
+const t15 = `${AUDIO_BASE}/tr-diff-medium.mp3`;
+const t16 = `${AUDIO_BASE}/tr-diff-hard.mp3`;
 
 export const TRANSITION_AUDIO = {
   jitEnter: {

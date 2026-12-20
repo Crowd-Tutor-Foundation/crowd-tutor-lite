@@ -1,9 +1,10 @@
-// Auto-generated en-US-Chirp3-HD-Charon spoken concept-intro bumpers
-import c0 from "../assets/audio/intro-canada-company.mp3";
-import c1 from "../assets/audio/intro-speed-river.mp3";
-import c2 from "../assets/audio/intro-john-galt.mp3";
-import c3 from "../assets/audio/intro-radial-fan.mp3";
-import c4 from "../assets/audio/intro-wyndham-street.mp3";
+// Spoken en-US-Chirp3-HD-Charon concept-intro bumpers (served from GCS)
+const AUDIO_BASE = "https://storage.googleapis.com/crowdtutor-media/audio";
+const c0 = `${AUDIO_BASE}/intro-canada-company.mp3`;
+const c1 = `${AUDIO_BASE}/intro-speed-river.mp3`;
+const c2 = `${AUDIO_BASE}/intro-john-galt.mp3`;
+const c3 = `${AUDIO_BASE}/intro-radial-fan.mp3`;
+const c4 = `${AUDIO_BASE}/intro-wyndham-street.mp3`;
 
 export const CONCEPT_INTRO_AUDIO = {
   "ent-canada-company": c0,

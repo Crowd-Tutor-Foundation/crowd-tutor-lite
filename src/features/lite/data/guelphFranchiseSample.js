@@ -1,21 +1,22 @@
-import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
-import ep2TrailerAudio from '../assets/audio/ep2-trailer.mp3';
-import wyndhamMonologueAudio from '../assets/audio/wyndham-monologue.mp3';
-import wyndhamMeaningfulAudio from '../assets/audio/wyndham-meaningful.mp3';
-import wyndhamMotivationalAudio from '../assets/audio/wyndham-motivational.mp3';
-import wyndhamMultisensoryAudio from '../assets/audio/wyndham-multisensory.mp3';
-import wyndhamActiveAudio from '../assets/audio/wyndham-active.mp3';
-import wyndhamAppliedAudio from '../assets/audio/wyndham-applied.mp3';
-import wyndhamPeerAudio from '../assets/audio/wyndham-peer.mp3';
-import wyndhamCatchupIntroAudio from '../assets/audio/wyndham-catchup-intro.mp3';
-import canadaCompanyM1Audio from '../assets/audio/canada-company-m1.mp3';
-import canadaCompanyA1Audio from '../assets/audio/canada-company-a1.mp3';
-import speedRiverM1Audio from '../assets/audio/speed-river-m1.mp3';
-import speedRiverA1Audio from '../assets/audio/speed-river-a1.mp3';
-import johnGaltM1Audio from '../assets/audio/john-galt-m1.mp3';
-import johnGaltA1Audio from '../assets/audio/john-galt-a1.mp3';
-import radialFanM1Audio from '../assets/audio/radial-fan-m1.mp3';
-import radialFanA1Audio from '../assets/audio/radial-fan-a1.mp3';
+const AUDIO_BASE = 'https://storage.googleapis.com/crowdtutor-media/audio';
+const ep2M1HookAudio = `${AUDIO_BASE}/ep2-m1-hook.mp3`;
+const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer.mp3`;
+const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue.mp3`;
+const wyndhamMeaningfulAudio = `${AUDIO_BASE}/wyndham-meaningful.mp3`;
+const wyndhamMotivationalAudio = `${AUDIO_BASE}/wyndham-motivational.mp3`;
+const wyndhamMultisensoryAudio = `${AUDIO_BASE}/wyndham-multisensory.mp3`;
+const wyndhamActiveAudio = `${AUDIO_BASE}/wyndham-active.mp3`;
+const wyndhamAppliedAudio = `${AUDIO_BASE}/wyndham-applied.mp3`;
+const wyndhamPeerAudio = `${AUDIO_BASE}/wyndham-peer.mp3`;
+const wyndhamCatchupIntroAudio = `${AUDIO_BASE}/wyndham-catchup-intro.mp3`;
+const canadaCompanyM1Audio = `${AUDIO_BASE}/canada-company-m1.mp3`;
+const canadaCompanyA1Audio = `${AUDIO_BASE}/canada-company-a1.mp3`;
+const speedRiverM1Audio = `${AUDIO_BASE}/speed-river-m1.mp3`;
+const speedRiverA1Audio = `${AUDIO_BASE}/speed-river-a1.mp3`;
+const johnGaltM1Audio = `${AUDIO_BASE}/john-galt-m1.mp3`;
+const johnGaltA1Audio = `${AUDIO_BASE}/john-galt-a1.mp3`;
+const radialFanM1Audio = `${AUDIO_BASE}/radial-fan-m1.mp3`;
+const radialFanA1Audio = `${AUDIO_BASE}/radial-fan-a1.mp3`;
 import { EPISODE_1_AUDIO } from './episode1Audio.js';
 import { CONCEPT_INTRO_AUDIO } from './conceptIntroAudio.js';
 // Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
@@ -2908,5 +2909,83 @@ const JIT_ATTACHMENTS = {
 for (const act of GUELPH_FRANCHISE_DEMO.activities) {
   if (JIT_ATTACHMENTS[act.id]) {
     Object.assign(act, JIT_ATTACHMENTS[act.id]);
+  }
+}
+
+// 3-Stage In-Browser NLP Peer Collaboration data for Episode 1 (`Talk It Over`)
+const PEER_COLLAB_UPGRADES = {
+  'ep-wyndham-street-peer': {
+    minInitialChars: 40,
+    minSynthesisChars: 50,
+    themeClusters: [
+      {
+        id: 'terrain_spine',
+        label: 'River Slope & Central Spine',
+        keywords: ['slope', 'hill', 'ridge', 'river', 'speed river', 'spine', 'wyndham', 'geometry', 'bend', 'fan', 'radial'],
+      },
+      {
+        id: 'london_ledgers',
+        label: 'London Ledgers & Shareholder Speed',
+        keywords: ['london', 'ledger', 'shareholder', 'investor', 'profit', 'dividend', 'cheap', 'grid', 'rectangle', 'rectangular', 'fast', 'cost'],
+      },
+      {
+        id: 'settler_morale',
+        label: 'Settler Survival & Civic Identity',
+        keywords: ['settler', 'morale', 'home', 'future', 'landmark', 'civic', 'square', 'pride', 'community', 'arrival', 'hope', 'permanent'],
+      },
+      {
+        id: 'indigenous_context',
+        label: 'Indigenous Land & Colonial Displacement',
+        keywords: ['indigenous', 'displacement', 'crown', 'treaty', 'stewardship', 'already', 'before', 'first nations', 'haudenosaunee', 'anishinaabe', 'mississaugas'],
+      },
+      {
+        id: 'aristocratic_shield',
+        label: 'Royal Branding & Political Cover',
+        keywords: ['royal', 'guelph', 'king', 'name', 'branding', 'european', 'shield', 'authority', 'politics', 'political', 'defy', 'fired'],
+      },
+    ],
+    peerResponses: [
+      {
+        id: 'peer-priya',
+        name: 'Priya N.',
+        role: 'Urban Geography',
+        themes: ['terrain_spine', 'settler_morale'],
+        text: 'Even before politics, the Speed River bend and the climb up to the limestone ridge made a rigid checkerboard feel unnatural. Putting Wyndham Street on an angled spine gave exhausted settlers an instant visual anchor from the crossing up to a shared square.',
+      },
+      {
+        id: 'peer-devon',
+        name: 'Devon K.',
+        role: 'Economic History',
+        themes: ['london_ledgers'],
+        text: 'From a shareholder’s desk in London, Galt’s gamble looks reckless. Straight rectangular lots are faster to survey, easier to price in a ledger, and quicker to sell—when cash is tight, a civic showpiece can sink a whole settlement before winter.',
+      },
+      {
+        id: 'peer-amara',
+        name: 'Amara T.',
+        role: 'Indigenous Studies',
+        themes: ['indigenous_context', 'london_ledgers'],
+        text: 'Whether the lines were radial fans or cheap London rectangles, both plans treated a living watershed as a blank page on a ledger. The real debate should also ask whose prior presence and stewardship were erased so investors could claim a fresh start.',
+      },
+      {
+        id: 'peer-liam',
+        name: 'Liam R.',
+        role: 'Political History',
+        themes: ['aristocratic_shield', 'settler_morale'],
+        text: 'Naming the clearing Guelph after the royal house wasn’t just flattery—it was Galt’s political shield. A dramatic European fan signaled to British officials and incoming families alike that this wasn’t a temporary logging camp, it was a permanent seat of authority.',
+      },
+    ],
+  },
+};
+
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (PEER_COLLAB_UPGRADES[act.id]) {
+    Object.assign(act, PEER_COLLAB_UPGRADES[act.id]);
+  }
+}
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  for (const act of concept.activities || []) {
+    if (PEER_COLLAB_UPGRADES[act.id]) {
+      Object.assign(act, PEER_COLLAB_UPGRADES[act.id]);
+    }
   }
 }
