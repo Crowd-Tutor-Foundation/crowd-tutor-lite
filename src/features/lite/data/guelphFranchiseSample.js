@@ -3010,3 +3010,37 @@ for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
     }
   }
 }
+
+// Updated MMMAAP Framework metadata for Episode 1 `Remember` (active) & `Try It Out` (applied)
+const EP1_MODE_UPGRADES = {
+  'ep-wyndham-street-active': {
+    recallFormat: 'delayed_cue_mcq',
+    hideCueOnRecall: true,
+    sequenceSteps: [
+      'Anchor at the Speed River crossing',
+      'Line the angled central spine (Wyndham Street) up the slope',
+      'Pin the hub at St. George’s Square',
+      'Swing flanking corridors (Carden, Woolwich) and cross-axis (Macdonell)',
+    ],
+  },
+  'ep-wyndham-street-applied': {
+    simulationMeta: {
+      role: 'Field Superintendent (April 23, 1827)',
+      stakes: 'Lock the unapproved radial spine before dusk and London’s dispatch without breaking an exhausted crew.',
+      stageCount: 2,
+      iterationPrompt: 'If a decision fails, repair the exact geometric or political misconception and re-commit your order.',
+    },
+  },
+};
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (EP1_MODE_UPGRADES[act.id]) {
+    Object.assign(act, EP1_MODE_UPGRADES[act.id]);
+  }
+}
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  for (const act of concept.activities || []) {
+    if (EP1_MODE_UPGRADES[act.id]) {
+      Object.assign(act, EP1_MODE_UPGRADES[act.id]);
+    }
+  }
+}
