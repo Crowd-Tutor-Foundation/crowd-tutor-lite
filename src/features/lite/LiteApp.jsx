@@ -58,6 +58,7 @@ import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
+import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
 import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
 import ExplorationRadarWidget from './components/ExplorationRadarWidget.jsx';
@@ -222,6 +223,9 @@ export default function LiteApp() {
   const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
   const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
   const toastTimerRef = useRef(null);
+  const prevPhaseRef = useRef(null);
+  const pendingReturnBridgeAudioRef = useRef(null);
+  const pendingDiffAudioRef = useRef(null);
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
   const [correctStreak, setCorrectStreak] = useState(0);
@@ -830,19 +834,41 @@ export default function LiteApp() {
     const firstIdx = (activePackage?.activities || []).findIndex(
       (a) => a.conceptId === currentActivity.conceptId && !a.isCatchupIntro
     );
-    const shouldPlayIntro =
+    const isJitEntry = Boolean(jitSession && jitSession.microIdx === 0 && !remedialSession);
+    const isNewCoreConcept =
+      !jitSession &&
       !remedialSession &&
       !currentActivity.isCatchupIntro &&
-      (jitSession ? jitSession.microIdx === 0 : firstIdx === stepIndex) &&
-      Boolean(conceptObj?.introAudioUrl) &&
-      typeof Audio !== 'undefined';
+      firstIdx === stepIndex;
+    const prevPhase = prevPhaseRef.current;
+    const phaseChanged = Boolean(prevPhase && currentActivity.phase && prevPhase !== currentActivity.phase);
+    prevPhaseRef.current = currentActivity.phase || null;
 
-    if (shouldPlayIntro) {
+    // Single priority-ordered transition cue (at most ONE plays, zero overlap):
+    // 1. JIT enter bridge -> 2. JIT return bridge -> 3. Core concept intro -> 4. Mode change
+    let transitionUrl = null;
+    let transitionTarget = 'transition';
+    if (isJitEntry && TRANSITION_AUDIO.jitEnter?.[jitSession.microId]) {
+      transitionUrl = TRANSITION_AUDIO.jitEnter[jitSession.microId];
+      transitionTarget = 'concept_intro';
+    } else if (!jitSession && !remedialSession && pendingReturnBridgeAudioRef.current) {
+      transitionUrl = pendingReturnBridgeAudioRef.current;
+      pendingReturnBridgeAudioRef.current = null;
+      transitionTarget = 'concept_intro';
+    } else if (isNewCoreConcept && conceptObj?.introAudioUrl) {
+      transitionUrl = conceptObj.introAudioUrl;
+      transitionTarget = 'concept_intro';
+    } else if (phaseChanged && !currentActivity.isMonologue && TRANSITION_AUDIO.mode?.[currentActivity.phase]) {
+      transitionUrl = TRANSITION_AUDIO.mode[currentActivity.phase];
+      transitionTarget = 'mode_transition';
+    }
+
+    if (transitionUrl && typeof Audio !== 'undefined') {
       let cancelled = false;
-      const introAudio = new Audio(conceptObj.introAudioUrl);
+      const introAudio = new Audio(transitionUrl);
       questionAudioRef.current = introAudio;
       setIsSpeaking(true);
-      setSpeakingTarget('concept_intro');
+      setSpeakingTarget(transitionTarget);
       const finishIntro = () => {
         if (questionAudioRef.current === introAudio) questionAudioRef.current = null;
         if (cancelled) return;
@@ -1165,11 +1191,18 @@ export default function LiteApp() {
     return true;
   };
 
-  const triggerAdaptiveShift = ({ text, tone = 'info', cue = 'unlock', targetDock = null }) => {
+  const triggerAdaptiveShift = ({ text, tone = 'info', cue = 'unlock', targetDock = null, audioUrl = null, deferAudio = false }) => {
     setAdaptiveToast({ text, tone });
     if (targetDock) setPulsingDock(targetDock);
     playSoundFx(cue);
-    if (autoRead && text) {
+    if (autoRead && audioUrl && !deferAudio && typeof Audio !== 'undefined') {
+      try {
+        const a = new Audio(audioUrl);
+        a.play()?.catch?.(() => {});
+      } catch {
+        // ignore audio errors
+      }
+    } else if (autoRead && !deferAudio && !audioUrl && text && !jitSession) {
       speakPlainText(text);
     }
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -1193,7 +1226,8 @@ export default function LiteApp() {
         setCorrectStreak(0);
         const msg = `${shape} Moved up to ${nextDiff} ${nextDiff === 'hard' ? 'capstone' : 'core challenge'}!`;
         setAffectTip(msg);
-        triggerAdaptiveShift({ text: msg, tone: 'up', cue: 'shift_up', targetDock: 'difficulty' });
+        pendingDiffAudioRef.current = TRANSITION_AUDIO.difficulty?.[nextDiff] || null;
+        triggerAdaptiveShift({ text: msg, tone: 'up', cue: 'shift_up', targetDock: 'difficulty', deferAudio: true });
         recordEvent('difficulty_auto_promoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       } else {
         setCorrectStreak(nextStreak);
@@ -1207,7 +1241,8 @@ export default function LiteApp() {
         setDifficulty(nextDiff);
         const msg = `${shape} Shifted to ${nextDiff} warm-up — building solid footing first.`;
         setAffectTip(msg);
-        triggerAdaptiveShift({ text: msg, tone: 'down', cue: 'shift_down', targetDock: 'difficulty' });
+        pendingDiffAudioRef.current = TRANSITION_AUDIO.difficulty?.[nextDiff] || null;
+        triggerAdaptiveShift({ text: msg, tone: 'down', cue: 'shift_down', targetDock: 'difficulty', deferAudio: true });
         recordEvent('difficulty_auto_demoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       }
     }
@@ -1258,12 +1293,14 @@ export default function LiteApp() {
         }
       }
       recordEvent('jit_micro_completed', { microId, returnStepIndex: jitSession.returnStepIndex });
+      pendingReturnBridgeAudioRef.current = TRANSITION_AUDIO.jitReturn?.[microId] || null;
       setJitSession(null);
       setAffectTip('');
       triggerAdaptiveShift({
         text: returnBridge,
         tone: 'up',
         cue: 'unlock',
+        deferAudio: true,
       });
       return;
     }
@@ -3354,6 +3391,31 @@ export default function LiteApp() {
                         : currentActivity.feedbackIncorrect || currentActivity.hint) ||
                       (isOk ? 'Correct!' : 'Not quite — try another option.');
                     const fbAudio = currentActivity.feedbackAudioByOptionId?.[selectedId];
+                    const playQueuedDiffAudio = () => {
+                      const diffUrl = pendingDiffAudioRef.current;
+                      pendingDiffAudioRef.current = null;
+                      if (autoRead && diffUrl && typeof Audio !== 'undefined') {
+                        try {
+                          const da = new Audio(diffUrl);
+                          questionAudioRef.current = da;
+                          setIsSpeaking(true);
+                          setSpeakingTarget('difficulty');
+                          da.onended = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === da) questionAudioRef.current = null;
+                          };
+                          da.onerror = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === da) questionAudioRef.current = null;
+                          };
+                          da.play()?.catch?.(() => {});
+                        } catch {
+                          // ignore audio errors
+                        }
+                      }
+                    };
                     if (autoRead && fbAudio && typeof Audio !== 'undefined') {
                       stopSpeech();
                       try {
@@ -3365,16 +3427,19 @@ export default function LiteApp() {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
                           questionAudioRef.current = null;
+                          playQueuedDiffAudio();
                         };
                         a.onerror = () => {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
                           questionAudioRef.current = null;
+                          playQueuedDiffAudio();
                         };
                         a.play()?.catch?.(() => {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
                           questionAudioRef.current = null;
+                          playQueuedDiffAudio();
                         });
                       } catch {
                         if (fb) speakPlainText(fb);
