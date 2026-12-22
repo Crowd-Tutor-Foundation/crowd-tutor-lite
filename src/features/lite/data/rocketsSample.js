@@ -267,29 +267,34 @@ export const ROCKETS_GRADE4_DEMO = {
       title: 'Climb to Space! Altitude Explorer',
       audioUrl: `${AUDIO_BASE}/rockets-altitude-gemini.mp3`,
       prompt: 'Slide through the sky from the launch pad to orbit—find the exact height where official space begins (the Kármán Line)!',
-      targetIndex: 3,
+      targetEventId: 'alt-space',
       events: [
         {
+          id: 'alt-pad',
           year: '0 km',
           label: 'Launch Pad',
           summary: 'Engines roar to life and push harder than Earth’s gravity.',
         },
         {
+          id: 'alt-jet',
           year: '10 km',
           label: 'Airliner Sky',
           summary: 'About as high as passenger jets fly—there is still plenty of air here.',
         },
         {
+          id: 'alt-strat',
           year: '35 km',
           label: 'Stratosphere',
           summary: 'The sky turns dark blue and weather balloons float gently around you.',
         },
         {
+          id: 'alt-space',
           year: '100 km',
           label: 'Kármán Line (Space!)',
           summary: 'Official edge of space! Air is too thin for airplane wings—only rockets work here.',
         },
         {
+          id: 'alt-orbit',
           year: '408 km',
           label: 'Low Earth Orbit',
           summary: 'Home of the International Space Station, zooming sideways around Earth!',

@@ -42,7 +42,7 @@ export const DEMO_REGISTRY = {
  * Resolve an optional hidden/targeted demo slug from `?demo=<slug>` or `#/demo/<slug>`.
  * Defaults to the primary `wyndham` demo when no matching slug is present.
  */
-export function resolveFeaturedDemo(search = '', hash = '') {
+export function resolveFeaturedDemo(search = '', hash = '', pathname = '') {
   try {
     const params = new URLSearchParams(search || '');
     const querySlug = (params.get('demo') || '').trim().toLowerCase();
@@ -53,6 +53,13 @@ export function resolveFeaturedDemo(search = '', hash = '') {
     const hashSlug = hashMatch ? hashMatch[1].toLowerCase() : '';
     if (hashSlug && DEMO_REGISTRY[hashSlug]) {
       return DEMO_REGISTRY[hashSlug];
+    }
+    const pathSlug = String(pathname || '')
+      .replace(/^\/+|\/+$/g, '')
+      .split('/')[0]
+      .toLowerCase();
+    if (pathSlug && DEMO_REGISTRY[pathSlug]) {
+      return DEMO_REGISTRY[pathSlug];
     }
   } catch {
     // Fall back to default featured demo

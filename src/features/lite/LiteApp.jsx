@@ -514,7 +514,7 @@ export default function LiteApp() {
   const featuredDemo = useMemo(() => {
     if (remoteDemo) return remoteDemo;
     return typeof window !== 'undefined'
-      ? resolveFeaturedDemo(window.location.search, window.location.hash)
+      ? resolveFeaturedDemo(window.location.search, window.location.hash, window.location.pathname)
       : resolveFeaturedDemo('', '');
   }, [remoteDemo]);
 
@@ -1536,7 +1536,7 @@ export default function LiteApp() {
       }
       const demoParam = (url.searchParams.get('demo') || '').trim().toLowerCase();
       if (demoParam) {
-        const resolved = resolveFeaturedDemo(url.search, url.hash);
+        const resolved = resolveFeaturedDemo(url.search, url.hash, url.pathname);
         if (resolved.slug === demoParam) {
           await launchFeaturedDemo(resolved.pkg);
           return;
