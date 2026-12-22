@@ -1124,9 +1124,10 @@ export default function LiteApp() {
 
   const speakQuestionAndOptions = (activity) => {
     stopSpeech();
-    if (activity?.questionAudioUrl && typeof Audio !== 'undefined') {
+    const studioUrl = activity?.questionAudioUrl || activity?.audioUrl;
+    if (studioUrl && typeof Audio !== 'undefined') {
       try {
-        const audio = new Audio(activity.questionAudioUrl);
+        const audio = new Audio(studioUrl);
         questionAudioRef.current = audio;
         setIsSpeaking(true);
         setSpeakingTarget('question');
@@ -1140,14 +1141,14 @@ export default function LiteApp() {
           setSpeakingTarget(null);
           questionAudioRef.current = null;
         };
-        audio.play().catch(() => {
+        audio.play()?.catch?.(() => {
           setIsSpeaking(false);
           setSpeakingTarget(null);
           questionAudioRef.current = null;
         });
         return;
       } catch {
-        // Fall back to browser SpeechSynthesis
+        // Fall back to browser SpeechSynthesis only if studio MP3 fails to construct
       }
     }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -1259,7 +1260,7 @@ export default function LiteApp() {
       } catch {
         // ignore audio errors
       }
-    } else if (autoRead && !deferAudio && !audioUrl && text && !jitSession) {
+    } else if (autoRead && !deferAudio && !audioUrl && text && !jitSession && !currentActivity?.audioUrl && !currentActivity?.questionAudioUrl) {
       speakPlainText(text);
     }
   };
@@ -2907,8 +2908,7 @@ export default function LiteApp() {
                     </p>
                   )}
 
-                {/* Question-Level Audio Control (right beside the active question!) */}
-                {!(currentActivity.isMonologue && currentActivity.type === 'info' && currentActivity.audioUrl) && (
+                {/* Question-Level Audio Control (right beside every active question!) */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
@@ -2919,16 +2919,16 @@ export default function LiteApp() {
                         ? 'border-amber-500 bg-amber-50 text-amber-950'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
-                    title="Read the active question and answer options aloud"
+                    title="Replay the active question and answer options aloud"
+                    data-testid="replay-question-audio-btn"
                   >
                     {isSpeaking && speakingTarget === 'question' ? (
-                      <><Square className="h-3 w-3 fill-current" /> Stop Q &amp; Options</>
+                      <><Square className="h-3 w-3 fill-current" /> Stop Audio</>
                     ) : (
-                      <><Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options</>
+                      <><Volume2 className="h-3.5 w-3.5" /> {currentActivity.isMonologue && currentActivity.type === 'info' ? 'Replay Narration' : 'Read Q & Options'}</>
                     )}
                   </button>
                 </div>
-                )}
 
                 {/* Issue #16: Multi-Item Difficulty Bank Switcher (Q1 / Q2 / Q3) */}
                 {difficultyBank && difficultyBank.length > 1 && (

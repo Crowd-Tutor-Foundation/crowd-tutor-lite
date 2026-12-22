@@ -104,6 +104,11 @@ export const ROCKETS_GRADE4_DEMO = {
       title: 'Spot the Secret Push',
       imageUrl: rocketBalloonThrust,
       questionAudioUrl: `${AUDIO_BASE}/rockets-balloon-choice-gemini.mp3`,
+      feedbackAudioByOptionId: {
+        a: `${AUDIO_BASE}/fb-rockets-balloon-a-gemini.mp3`,
+        b: `${AUDIO_BASE}/fb-rockets-balloon-b-gemini.mp3`,
+        c: `${AUDIO_BASE}/fb-rockets-balloon-c-gemini.mp3`,
+      },
       narrationText:
         'Look at the balloon on the left and the rocket on the right. When a rocket launches off the pad, it shoots roaring fire straight down toward the ground.',
       prompt: 'What actually pushes the rocket UP into the sky?',
@@ -134,6 +139,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'multisensory',
       type: 'video_concept_map',
       title: 'Watch: How Do Rockets Fly?',
+      audioUrl: `${AUDIO_BASE}/rockets-video-scishow-gemini.mp3`,
       prompt: 'Watch this SciShow Kids clip and sort each force idea as it appears!',
       videoId: 'Lti6a_YYQl0',
       dyads: [
@@ -216,6 +222,11 @@ export const ROCKETS_GRADE4_DEMO = {
       type: 'quiz',
       title: 'Remember: Rocket Parts & Launch Order',
       questionAudioUrl: `${AUDIO_BASE}/rockets-remember-gemini.mp3`,
+      feedbackAudioByOptionId: {
+        a: `${AUDIO_BASE}/fb-rockets-remember-a-gemini.mp3`,
+        b: `${AUDIO_BASE}/fb-rockets-remember-b-gemini.mp3`,
+        c: `${AUDIO_BASE}/fb-rockets-remember-c-gemini.mp3`,
+      },
       elaborativeCue:
         'Top to bottom, think of a pencil wearing a backpack: Nose Cone tip slices air → Payload carries cargo → Giant Tanks feed fuel + oxygen → Engine blasts gas down → Fins keep it straight.',
       hideCueOnRecall: true,
@@ -291,6 +302,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'multisensory',
       type: 'video_concept_map',
       title: 'Watch: How Rockets Reach Orbit',
+      audioUrl: `${AUDIO_BASE}/rockets-video-abc-gemini.mp3`,
       prompt: 'Watch this short Science ABC explainer to see why rockets curve sideways to stay in space!',
       videoId: 'jI-HeXhsUIg',
       dyads: [
@@ -423,6 +435,11 @@ export const ROCKETS_GRADE4_DEMO = {
       type: 'quiz',
       title: 'Launch-Pad Science Check',
       questionAudioUrl: `${AUDIO_BASE}/rockets-grade4-quiz-gemini.mp3`,
+      feedbackAudioByOptionId: {
+        a: `${AUDIO_BASE}/fb-rockets-g4-a-gemini.mp3`,
+        b: `${AUDIO_BASE}/fb-rockets-g4-b-gemini.mp3`,
+        c: `${AUDIO_BASE}/fb-rockets-g4-c-gemini.mp3`,
+      },
       prompt: 'Why do engineers flood the launch pad with thousands of litres of water right before a rocket lifts off?',
       options: [
         {
