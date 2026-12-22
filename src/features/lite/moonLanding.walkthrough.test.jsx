@@ -32,4 +32,15 @@ describe('moon-landing slug walkthrough', () => {
       expect(screen.getByRole('heading', { name: /Welcome to the Archive Desk/i })).toBeTruthy();
     });
   });
+
+  it('auto-resumes moon-landing at saved stepIndex after a page refresh', async () => {
+    window.sessionStorage.setItem(
+      'ct_lite_resume_v1',
+      JSON.stringify({ packageId: 'moon-landing-forensics-demo', view: 'runner', stepIndex: 1 })
+    );
+    render(<LiteApp />);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Space Race Readiness: USSR vs\. USA/i })).toBeTruthy();
+    });
+  });
 });

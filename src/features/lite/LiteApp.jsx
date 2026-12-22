@@ -49,7 +49,7 @@ import {
 } from './utils/scaffoldTree.js';
 import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
-import { resolveFeaturedDemo } from './data/demoRegistry.js';
+import { DEMO_REGISTRY, resolveFeaturedDemo } from './data/demoRegistry.js';
 import { GUELPH_RADAR_TRAIL } from './data/guelphRadarTrail.js';
 import BlindMapWidget from './components/BlindMapWidget.jsx';
 import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
@@ -150,11 +150,18 @@ function sortPackageActivities(pkg) {
   return { ...pkg, activities: sortedActivities };
 }
 
+function findRegisteredDemoByPackageId(packageId) {
+  if (!packageId) return null;
+  const hit = Object.values(DEMO_REGISTRY).find((d) => d.pkg?.packageId === packageId);
+  return hit?.pkg || null;
+}
+
 export default function LiteApp() {
   const [view, setView] = useState(() => {
     try {
       const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
-      if (saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId && saved?.view && saved.view !== 'entry') {
+      const matched = findRegisteredDemoByPackageId(saved?.packageId);
+      if (matched && saved?.view && saved.view !== 'entry') {
         return saved.view;
       }
       return 'entry';
@@ -165,9 +172,8 @@ export default function LiteApp() {
   const [activePackage, setActivePackage] = useState(() => {
     try {
       const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
-      return saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId
-        ? sortPackageActivities(GUELPH_FRANCHISE_DEMO)
-        : null;
+      const matched = findRegisteredDemoByPackageId(saved?.packageId);
+      return matched ? sortPackageActivities(matched) : null;
     } catch {
       return null;
     }
