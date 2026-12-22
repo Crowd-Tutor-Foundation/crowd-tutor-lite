@@ -65,6 +65,12 @@ export const ROCKETS_GRADE4_DEMO = {
       role: 'core',
       summary: 'Beating gravity, dropping empty stages, and climbing past the 100 km line to space.',
     },
+    {
+      id: 'grade4-science-connections',
+      title: '4. Grade 4 Science Connections (SK · MB · ON)',
+      role: 'core',
+      summary: 'How rockets connect directly to Light, Sound, Rocks & Minerals, Habitats, and Pulleys & Gears!',
+    },
   ],
   activities: [
     {
@@ -378,6 +384,50 @@ export const ROCKETS_GRADE4_DEMO = {
           text: 'Dropping boosters is smart, AND if we land them safely back on Earth so we can reuse them again, launches save money and make less space trash!',
         },
       ],
+    },
+    {
+      id: 'rockets-sk-mb-on-bridge',
+      conceptId: 'grade4-science-connections',
+      phase: 'meaningful',
+      type: 'info',
+      title: 'Rockets Meet Grade 4 Science!',
+      narrationText:
+        'A single rocket launch sneaks almost every Grade 4 science topic right onto the launch pad! Brilliant white-orange exhaust creates intense artificial light, and sunlight reflects off shiny solar panels in orbit. Launch engines are SO loud their vibrations could shake a rocket apart—so engineers spray huge waterfalls of water under the pad to muffle the sound waves. Once you reach empty space, there is no air left to vibrate, so it turns completely silent. Even the rocket body comes from rocks and minerals: lightweight aluminum mined from bauxite ore and heat-shield ceramic tiles made from silica sand. Launch-tower winches even use pulleys and gears to lift rockets into place, while Earth-watching satellites help protect coastal wildlife habitats and forests below!',
+      callouts: [
+        'Light (LI4 / MB C2 / ON): Artificial exhaust light, sunlight reflecting off solar panels, and shaded vs. transparent visors.',
+        'Sound (SO4 / MB C3 / ON): Water deluge muffles launch vibrations—and empty space is completely silent!',
+        'Rocks & Minerals (RM4 / MB C4 / ON): Aluminum from bauxite ore, silica ceramic heat-shield tiles, and rovers studying Moon/Mars rocks.',
+        'Habitats (HC4 / MB C1 / ON): Wildlife-safe launch pads and satellites tracking forests, fires, and oceans.',
+        'Pulleys & Gears (ON Grade 4 Bonus): Launch-tower cranes, winches, and steering gears that tilt rocket nozzles.',
+      ],
+    },
+    {
+      id: 'rockets-sk-mb-on-quiz',
+      conceptId: 'grade4-science-connections',
+      phase: 'active',
+      type: 'quiz',
+      title: 'Launch-Pad Science Check',
+      prompt: 'Why do engineers flood the launch pad with thousands of litres of water right before a rocket lifts off?',
+      options: [
+        {
+          id: 'a',
+          label: 'To absorb and muffle giant sound vibrations so they do not bounce back and damage the rocket.',
+        },
+        {
+          id: 'b',
+          label: 'To cool the clouds in outer space before the rocket arrives.',
+        },
+        {
+          id: 'c',
+          label: 'Because rockets need puddles to splash into like airplanes on a lake.',
+        },
+      ],
+      correctOptionId: 'a',
+      feedbackByOptionId: {
+        a: 'Spot on! Sound is made of vibrations travelling through air. Launch noise is powerful enough to damage the rocket, so a waterfall of water absorbs those sound waves.',
+        b: 'Outer space is already freezing cold and has no clouds—the water stays right on the launch pad to dampen sound vibrations!',
+        c: 'Rockets take off straight up from dry concrete pads—the water is there as a giant sound muffler, not a lake!',
+      },
     },
   ],
 };
