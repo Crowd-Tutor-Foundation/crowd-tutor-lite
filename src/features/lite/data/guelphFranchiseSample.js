@@ -1,7 +1,7 @@
 const AUDIO_BASE = 'https://storage.googleapis.com/crowdtutor-media/audio';
 const ep2M1HookAudio = `${AUDIO_BASE}/ep2-m1-hook.mp3`;
-const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer-v2.mp3`;
-const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue-v2.mp3`;
+const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer-gemini.mp3`;
+const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue-gemini.mp3`;
 const wyndhamMeaningfulAudio = `${AUDIO_BASE}/wyndham-meaningful.mp3`;
 const wyndhamMotivationalAudio = `${AUDIO_BASE}/wyndham-motivational.mp3`;
 const wyndhamMultisensoryAudio = `${AUDIO_BASE}/wyndham-multisensory.mp3`;
@@ -3050,12 +3050,12 @@ const DISPUTED_AUDIO_NOTES = {
   'ep-wyndham-street': {
     disputedNote:
       'Historians confirm the April 23, 1827 maple-felling ceremony, but dispute whether the radial street fan came from a handprint on a stump or a deliberate European-inspired blueprint.',
-    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-wyndham-street.mp3`,
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-wyndham-street-gemini.mp3`,
   },
   'ep-speed-river-priory': {
     disputedNote:
       'Early archives confirm the Speed River crossing and settlement, while Charles Prior’s 1877 hand-on-the-stump origin story is disputed folklore.',
-    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-speed-river-priory.mp3`,
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-speed-river-priory-gemini.mp3`,
   },
 };
 for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {

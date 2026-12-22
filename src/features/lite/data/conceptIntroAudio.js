@@ -5,7 +5,7 @@ const c1 = `${AUDIO_BASE}/intro-speed-river.mp3`;
 const c2 = `${AUDIO_BASE}/intro-john-galt.mp3`;
 const c3 = `${AUDIO_BASE}/intro-radial-fan.mp3`;
 const c4 = `${AUDIO_BASE}/intro-wyndham-street.mp3`;
-const c5 = `${AUDIO_BASE}/intro-world-1820s-rush.mp3`;
+const c5 = `${AUDIO_BASE}/intro-world-1820s-rush-gemini.mp3`;
 
 export const CONCEPT_INTRO_AUDIO = {
   "world-1820s-upper-canada-rush": c5,

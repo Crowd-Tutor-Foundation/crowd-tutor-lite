@@ -2,6 +2,8 @@ import rocketHeroLaunch from '../assets/rockets/rocket-hero-launch.jpg';
 import rocketCutawayParts from '../assets/rockets/rocket-cutaway-parts.jpg';
 import rocketBalloonThrust from '../assets/rockets/rocket-balloon-thrust.jpg';
 
+const AUDIO_BASE = 'https://storage.googleapis.com/crowdtutor-media/audio';
+
 /**
  * Grade 4 Showcase Demo: Rockets — What They Are, How They're Made & Reaching Space.
  * Accessible via `?demo=rockets` or `#/demo/rockets`.
@@ -22,6 +24,7 @@ export const ROCKETS_GRADE4_DEMO = {
   isDemo: true,
   overviewTrailer: {
     imageUrl: rocketHeroLaunch,
+    audioUrl: `${AUDIO_BASE}/rockets-trailer-gemini.mp3`,
     headline: 'How Can a Giant Tube Beat Gravity All the Way to Space?',
     hookQuestion:
       'Have you ever let go of a blown-up balloon and watched it zoom wildly around the room? Believe it or not, giant space rockets use that exact same trick to climb 100 kilometres straight up into the stars!',
@@ -51,24 +54,28 @@ export const ROCKETS_GRADE4_DEMO = {
       id: 'what-is-a-rocket',
       title: '1. What Is a Rocket?',
       role: 'core',
+      introAudioUrl: `${AUDIO_BASE}/intro-rocket-what-gemini.mp3`,
       summary: 'How rockets push super-hot gas downward to zoom upward (just like a balloon!).',
     },
     {
       id: 'how-rockets-are-made',
       title: '2. How Are Rockets Made?',
       role: 'core',
+      introAudioUrl: `${AUDIO_BASE}/intro-rocket-made-gemini.mp3`,
       summary: 'Inside the 5 main parts of a space rocket and why most of it is fuel tanks.',
     },
     {
       id: 'reaching-space',
       title: '3. How Do Rockets Get to Space?',
       role: 'core',
+      introAudioUrl: `${AUDIO_BASE}/intro-rocket-space-gemini.mp3`,
       summary: 'Beating gravity, dropping empty stages, and climbing past the 100 km line to space.',
     },
     {
       id: 'grade4-science-connections',
       title: '4. Grade 4 Science Connections (SK · MB · ON)',
       role: 'core',
+      introAudioUrl: `${AUDIO_BASE}/intro-rocket-g4-gemini.mp3`,
       summary: 'How rockets connect directly to Light, Sound, Rocks & Minerals, Habitats, and Pulleys & Gears!',
     },
   ],
@@ -81,6 +88,7 @@ export const ROCKETS_GRADE4_DEMO = {
       isMonologue: true,
       title: 'The Balloon Trick',
       imageUrl: rocketHeroLaunch,
+      audioUrl: `${AUDIO_BASE}/rockets-intro-balloon-gemini.mp3`,
       narrationText:
         'Imagine standing on a grassy hill holding a big blue balloon. You pinch the end shut so the air stays trapped inside. The second you let go—WHOOSH! Air shoots backward out the opening, and the balloon rockets forward through the sky. A space rocket is really just a super-strong metal tube doing that same push trick with hot glowing gas instead of plain air.',
       callouts: [
@@ -95,6 +103,7 @@ export const ROCKETS_GRADE4_DEMO = {
       type: 'choice',
       title: 'Spot the Secret Push',
       imageUrl: rocketBalloonThrust,
+      questionAudioUrl: `${AUDIO_BASE}/rockets-balloon-choice-gemini.mp3`,
       narrationText:
         'Look at the balloon on the left and the rocket on the right. When a rocket launches off the pad, it shoots roaring fire straight down toward the ground.',
       prompt: 'What actually pushes the rocket UP into the sky?',
@@ -165,6 +174,7 @@ export const ROCKETS_GRADE4_DEMO = {
       type: 'rocket_anatomy',
       title: 'Build & Label a Rocket',
       imageUrl: rocketCutawayParts,
+      audioUrl: `${AUDIO_BASE}/rockets-anatomy-gemini.mp3`,
       prompt: 'Tap each glowing number on the rocket cutaway and match it to the right rocket part!',
       parts: [
         {
@@ -205,6 +215,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'active',
       type: 'quiz',
       title: 'Remember: Rocket Parts & Launch Order',
+      questionAudioUrl: `${AUDIO_BASE}/rockets-remember-gemini.mp3`,
       elaborativeCue:
         'Top to bottom, think of a pencil wearing a backpack: Nose Cone tip slices air → Payload carries cargo → Giant Tanks feed fuel + oxygen → Engine blasts gas down → Fins keep it straight.',
       hideCueOnRecall: true,
@@ -243,6 +254,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'meaningful',
       type: 'timeline_scrubber',
       title: 'Climb to Space! Altitude Explorer',
+      audioUrl: `${AUDIO_BASE}/rockets-altitude-gemini.mp3`,
       prompt: 'Slide through the sky from the launch pad to orbit—find the exact height where official space begins (the Kármán Line)!',
       targetIndex: 3,
       events: [
@@ -307,6 +319,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'applied',
       type: 'thrust_sim',
       title: 'Mission Control: Launch to Space!',
+      audioUrl: `${AUDIO_BASE}/rockets-sim-gemini.mp3`,
       prompt:
         'You are the Grade 4 Launch Director! Adjust Engine Thrust, Payload Weight, and Booster Staging to cross the 100 km Kármán Line.',
       simulationMeta: {
@@ -322,6 +335,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'peer',
       type: 'peer_commons',
       title: 'Talk It Over: Would You Drop the Booster?',
+      questionAudioUrl: `${AUDIO_BASE}/rockets-peer-gemini.mp3`,
       prompt:
         'If you were designing a rocket for a class mission to space, what is the single smartest way to make sure it reaches 100 km—bigger engines, lighter cargo, or dropping empty stages?',
       rubric: [
@@ -391,6 +405,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'meaningful',
       type: 'info',
       title: 'Rockets Meet Grade 4 Science!',
+      audioUrl: `${AUDIO_BASE}/rockets-grade4-bridge-gemini.mp3`,
       narrationText:
         'A single rocket launch sneaks almost every Grade 4 science topic right onto the launch pad! Brilliant white-orange exhaust creates intense artificial light, and sunlight reflects off shiny solar panels in orbit. Launch engines are SO loud their vibrations could shake a rocket apart—so engineers spray huge waterfalls of water under the pad to muffle the sound waves. Once you reach empty space, there is no air left to vibrate, so it turns completely silent. Even the rocket body comes from rocks and minerals: lightweight aluminum mined from bauxite ore and heat-shield ceramic tiles made from silica sand. Launch-tower winches even use pulleys and gears to lift rockets into place, while Earth-watching satellites help protect coastal wildlife habitats and forests below!',
       callouts: [
@@ -407,6 +422,7 @@ export const ROCKETS_GRADE4_DEMO = {
       phase: 'active',
       type: 'quiz',
       title: 'Launch-Pad Science Check',
+      questionAudioUrl: `${AUDIO_BASE}/rockets-grade4-quiz-gemini.mp3`,
       prompt: 'Why do engineers flood the launch pad with thousands of litres of water right before a rocket lifts off?',
       options: [
         {
