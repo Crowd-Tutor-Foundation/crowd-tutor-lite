@@ -1,6 +1,7 @@
 import { GUELPH_FRANCHISE_DEMO } from './guelphFranchiseSample.js';
 import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
 import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
+import { MOON_LANDING_DEMO } from './moonLandingSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -26,6 +27,14 @@ export const DEMO_REGISTRY = {
       'Discover what rockets are, label all 5 main parts on a cutaway diagram, watch verified science clips, and launch your own satellite to space in the Thrust Simulator!',
     ctaLabel: 'Play Rockets Demo (Grade 4)',
     pkg: ROCKETS_GRADE4_DEMO,
+  },
+  'moon-landing': {
+    slug: 'moon-landing',
+    badge: 'Cold War Thriller · Media Literacy & Forensics',
+    description:
+      'Step into the Archive Desk to investigate the Space Race, 1960s engineering limits, the 1976 hoax spark, viral photo claims, and why smart people still doubt official stories.',
+    ctaLabel: 'Play Moon Landing Investigation',
+    pkg: MOON_LANDING_DEMO,
   },
 };
 

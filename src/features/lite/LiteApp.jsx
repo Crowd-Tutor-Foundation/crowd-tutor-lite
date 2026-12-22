@@ -63,6 +63,7 @@ import PeerCollaborationWidget from './components/PeerCollaborationWidget.jsx';
 import RecallToolsWidget from './components/RecallToolsWidget.jsx';
 import RocketAnatomyWidget from './components/RocketAnatomyWidget.jsx';
 import LaunchThrustSimWidget from './components/LaunchThrustSimWidget.jsx';
+import MoonPhotoForensicsLab from './components/MoonPhotoForensicsLab.jsx';
 import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
 import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
@@ -1233,7 +1234,7 @@ export default function LiteApp() {
     if (act.type === 'peer_commons') {
       return String(responses[act.id] || '').trim().length >= 5;
     }
-    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber' || act.type === 'rocket_anatomy' || act.type === 'thrust_sim') {
+    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber' || act.type === 'rocket_anatomy' || act.type === 'thrust_sim' || act.type === 'moon_forensics') {
       return Boolean(widgetStatus[act.id]);
     }
     return true;
@@ -2977,6 +2978,22 @@ export default function LiteApp() {
                       }));
                       setGateWarning('');
                       recordEvent('rocket_anatomy_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
+                )}
+
+                {currentActivity.type === 'moon_forensics' && (
+                  <MoonPhotoForensicsLab
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    onComplete={(payload) => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('moon_forensics_complete', { activityId: currentActivity.id, ...payload });
                     }}
                   />
                 )}
