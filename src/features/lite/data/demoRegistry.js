@@ -1,5 +1,6 @@
 import { GUELPH_FRANCHISE_DEMO } from './guelphFranchiseSample.js';
 import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
+import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -17,6 +18,14 @@ export const DEMO_REGISTRY = {
       'Practice Wise Mind, STOP, TIPP, Check the Facts, and DEAR MAN in everyday high-stress moments—with audio read-aloud, zero judgment, and gentle step-down support.',
     ctaLabel: 'Play DBT Skills Demo',
     pkg: DBT_SKILLS_DEMO,
+  },
+  rockets: {
+    slug: 'rockets',
+    badge: 'Grade 4 Space Science · Interactive Imagineer Demo',
+    description:
+      'Discover what rockets are, label all 5 main parts on a cutaway diagram, watch verified science clips, and launch your own satellite to space in the Thrust Simulator!',
+    ctaLabel: 'Play Rockets Demo (Grade 4)',
+    pkg: ROCKETS_GRADE4_DEMO,
   },
 };
 
