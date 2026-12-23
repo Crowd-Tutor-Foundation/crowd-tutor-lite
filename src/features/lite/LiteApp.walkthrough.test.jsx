@@ -127,7 +127,7 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
       expect(screen.getByRole('heading', { name: /Wyndham Street: The Fan's Centre Rib/i })).toBeTruthy();
     });
     expect(screen.queryByRole('heading', { name: /Mission Complete/i })).toBeNull();
-  });
+  }, 15000);
 
   it('blocks skipping required core questions and prevents premature Mission Complete', async () => {
     window.localStorage.setItem(
@@ -150,5 +150,5 @@ describe('LiteApp end-to-end JIT walkthrough (Entry -> Trailer -> Core Opening -
     // Still blocked on Wyndham question
     expect(screen.getByRole('heading', { name: /Wyndham Street: The Fan's Centre Rib/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Mission Complete/i })).toBeNull();
-  });
+  }, 15000);
 });

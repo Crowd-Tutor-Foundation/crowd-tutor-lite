@@ -17,13 +17,27 @@ describe('Audio stitching & MP3 coverage contract', () => {
     if (!hasAnyAudio) continue;
 
     // For `wyndham`, only Episode 1 (`ep-wyndham-street` + `world-1820s-upper-canada-rush`) is voiced right now;
-    // Episodes 2-4 are un-voiced drafts. For `rockets` (and all new demos), EVERY activity is gated.
+    // for `moon-landing`, the original 9 core activities are voiced while the new Concept Architect expansion
+    // drafts are pending audio approval. For `rockets` (and new demos), EVERY activity is gated.
+    const MOON_VOICED_IDS = new Set([
+      'moon-ep1-cold-open',
+      'moon-ep1-timeline',
+      'moon-ep1-limits-quiz',
+      'moon-ep2-soviet-silence',
+      'moon-ep2-applied-verification',
+      'moon-ep3-kaysing-origin',
+      'moon-ep4-photo-lab',
+      'moon-ep4-fact-legend',
+      'moon-ep4-peer-empathy',
+    ]);
     const scopeActs =
       slug === 'wyndham'
         ? activities.filter(
             (a) => a.conceptId === 'ep-wyndham-street' || a.conceptId === 'world-1820s-upper-canada-rush'
           )
-        : activities;
+        : slug === 'moon-landing'
+          ? activities.filter((a) => MOON_VOICED_IDS.has(a.id))
+          : activities;
 
     it(`${slug}: every scoped activity has a studio MP3 (no silent browser TTS fallback)`, () => {
       const missing = scopeActs

@@ -40,7 +40,7 @@ describe('moon-landing slug walkthrough', () => {
     );
     render(<LiteApp />);
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Space Race Readiness: USSR vs\. USA/i })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Why Risk Billions on a 1960s Moon Shot\?/i })).toBeTruthy();
     });
   });
 });

@@ -475,3 +475,504 @@ export const MOON_LANDING_DEMO = {
     },
   ],
 };
+
+// --- CONCEPT ARCHITECT EXPANSION: 4 Micro-Concepts (JIT), Full 6-Mode Coverage & 4-Level Axiom Trees ---
+const MOON_MICRO_CONCEPTS = [
+  {
+    id: 'micro-apollo-agc',
+    nodeKind: 'micro',
+    title: 'The 72 KB Apollo Computer',
+    summary: 'How hand-woven rope memory and ground mainframes guided Apollo despite tiny onboard RAM.',
+    enterBridge: 'Quick context pause — zoom inside Apollo’s 72 KB guidance computer before comparing 1960s limits.',
+    returnBridge: 'Context unlocked! Back to the 1960s limits check.',
+    activities: [
+      {
+        id: 'micro-apollo-agc-info',
+        conceptId: 'micro-apollo-agc',
+        phase: 'meaningful',
+        type: 'info',
+        title: 'Dossier: Tiny Computer, Huge Mission Control',
+        narrationText:
+          'Apollo’s onboard Guidance Computer had roughly 72 KB of read-only memory woven by hand through magnetic cores—smaller than a single smartphone photo. It worked because it only solved narrow, critical navigation math while giant room-sized computers in Houston crunched the heavy trajectory numbers.',
+        sources: [{ title: 'NASA Apollo Guidance Computer', url: 'https://www.nasa.gov/' }],
+      },
+    ],
+  },
+  {
+    id: 'micro-retroreflectors',
+    nodeKind: 'micro',
+    title: 'Lunar Laser Mirrors',
+    summary: 'Physical mirror arrays placed on the Moon that observatories worldwide still bounce lasers off today.',
+    enterBridge: 'Quick context pause — see what Apollo crews physically bolted onto the lunar dust.',
+    returnBridge: 'Context unlocked! Back to checking independent evidence.',
+    activities: [
+      {
+        id: 'micro-retroreflectors-info',
+        conceptId: 'micro-retroreflectors',
+        phase: 'meaningful',
+        type: 'info',
+        title: 'Dossier: Mirrors Anyone With a Laser Can Test',
+        narrationText:
+          'Astronauts placed quartz corner-cube mirrors called retroreflectors at Apollo landing sites. Astronomers in multiple countries still fire laser pulses at those exact spots and time the ~2.5-second round trip to measure the Moon drifting away by ~3.8 cm per year.',
+        sources: [{ title: 'NASA Lunar Laser Ranging', url: 'https://science.nasa.gov/moon/' }],
+      },
+    ],
+  },
+  {
+    id: 'micro-watergate-trust',
+    nodeKind: 'micro',
+    title: '1970s Institutional Distrust',
+    summary: 'Why Watergate, the Pentagon Papers, and Vietnam primed the public to suspect official narratives.',
+    enterBridge: 'Quick context pause — check the 1970s political climate before meeting Bill Kaysing.',
+    returnBridge: 'Context unlocked! Back to the 1976 spark.',
+    activities: [
+      {
+        id: 'micro-watergate-trust-info',
+        conceptId: 'micro-watergate-trust',
+        phase: 'meaningful',
+        type: 'info',
+        title: 'Dossier: When Official Stories Broke',
+        narrationText:
+          'In 1971 the Pentagon Papers revealed hidden war records, and by 1974 Watergate forced a U.S. president to resign. Public trust in government fell sharply—creating fertile soil for theories claiming NASA could also have staged a triumph.',
+        sources: [{ title: 'Smithsonian Air & Space Museum', url: 'https://airandspace.si.edu/' }],
+      },
+    ],
+  },
+  {
+    id: 'micro-camera-exposure',
+    nodeKind: 'micro',
+    title: 'Why Daylight Hides Stars',
+    summary: 'Basic camera exposure physics explaining pitch-black skies with no visible stars in Apollo photos.',
+    enterBridge: 'Quick context pause — look through a 1969 Hasselblad lens before entering the Forensics Lab.',
+    returnBridge: 'Context unlocked! Back to the Photo Forensics Lab.',
+    activities: [
+      {
+        id: 'micro-camera-exposure-info',
+        conceptId: 'micro-camera-exposure',
+        phase: 'meaningful',
+        type: 'info',
+        title: 'Dossier: Bright Foreground, Dark Background',
+        narrationText:
+          'Even on the Moon, astronauts walked in blinding lunar morning sunlight. To avoid turning bright white spacesuits into washed-out blobs, camera shutters stayed fast—capturing sunlit dust cleanly while letting faint starlight vanish into black.',
+        sources: [{ title: 'Royal Museums Greenwich', url: 'https://www.rmg.co.uk/' }],
+      },
+    ],
+  },
+];
+
+MOON_LANDING_DEMO.concepts.push(...MOON_MICRO_CONCEPTS);
+
+// Attach JIT micro-concepts cleanly onto the exact core activities that need them
+const MOON_JIT_LINKS = {
+  'moon-ep1-limits-quiz': ['micro-apollo-agc'],
+  'moon-ep2-applied-verification': ['micro-retroreflectors'],
+  'moon-ep3-kaysing-origin': ['micro-watergate-trust'],
+  'moon-ep4-photo-lab': ['micro-camera-exposure'],
+};
+for (const act of MOON_LANDING_DEMO.activities) {
+  if (MOON_JIT_LINKS[act.id]) act.jitMicroIds = MOON_JIT_LINKS[act.id];
+}
+
+// Fill remaining MMMAAP modes so EVERY core concept covers all 6 modes (meaningful, motivational, multisensory, active, applied, peer)
+const MOON_EXPANSION_ACTIVITIES = [
+  // Ep 1 missing: motivational, applied, peer
+  {
+    id: 'moon-ep1-motivational',
+    conceptId: 'ep-space-race-gambit',
+    phase: 'motivational',
+    type: 'choice',
+    title: 'Why Risk Billions on a 1960s Moon Shot?',
+    prompt: 'In 1961, after the Soviets put the first human in space, why did the U.S. bet roughly 4% of its federal budget on reaching the Moon?',
+    options: [
+      { id: 'a', label: 'Global prestige and proving technological leadership during the Cold War.' },
+      { id: 'b', label: 'To mine cheap gold on the lunar surface within two years.' },
+      { id: 'c', label: 'Because Earth had already run out of farmland by 1962.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Right—both superpowers treated space as a peaceful proxy proving whose science, industry, and system led the future.',
+      b: 'Lunar mining was not economically viable in the 1960s; the driver was geopolitical credibility.',
+      c: 'Food supply was not the driver—Cold War deterrence and prestige pushed the sprint.',
+    },
+    sources: [{ title: 'NASA History Division', url: 'https://www.nasa.gov/history/' }],
+  },
+  {
+    id: 'moon-ep1-applied',
+    conceptId: 'ep-space-race-gambit',
+    phase: 'applied',
+    type: 'choice',
+    title: 'Mission Triage: Fix Safety or Hit Deadline?',
+    prompt: 'After the 1967 Apollo 1 pad fire, leadership faces immense pressure to meet 1969. What is the defensible engineering decision?',
+    options: [
+      { id: 'a', label: 'Pause launches to redesign hatches, wiring, and oxygen mix—even if the schedule slips.' },
+      { id: 'b', label: 'Launch the exact same capsule sooner before reporters notice.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Correct—NASA spent ~18 months redesigning the cabin, which directly enabled safe landings later.',
+      b: 'Ignoring known oxygen-fire hazards would almost certainly cause another catastrophe.',
+    },
+    sources: [{ title: 'NASA Apollo 1 Review', url: 'https://www.nasa.gov/' }],
+  },
+  {
+    id: 'moon-ep1-peer',
+    conceptId: 'ep-space-race-gambit',
+    phase: 'peer',
+    type: 'peer_commons',
+    title: 'Talk It Over: Courage or Reckless Race?',
+    prompt: 'Was racing to the Moon in just eight years with 1960s computers inspiring human ambition—or dangerously reckless?',
+    rubric: ['Name one real risk/limit', 'Explain one lasting benefit', 'Reference a peer in Stage 3'],
+    minInitialChars: 35,
+    minSynthesisChars: 45,
+    themeClusters: [
+      { id: 'risk_safety', label: 'Real Safety Risks', keywords: ['risk', 'fire', 'apollo 1', 'danger', 'computer', 'reckless'] },
+      { id: 'ambition_science', label: 'Science & Inspiration', keywords: ['inspire', 'science', 'breakthrough', 'dream', 'progress', 'technology'] },
+      { id: 'budget_cost', label: 'Cost & Priorities', keywords: ['budget', 'money', 'cost', 'poverty', 'earth', 'tax'] },
+      { id: 'cold_war', label: 'Cold War Stakes', keywords: ['cold war', 'soviet', 'russia', 'peaceful', 'race', 'prestige'] },
+    ],
+    peerResponses: [
+      { id: 'mp1-a', name: 'Dr. Elena Vance', role: 'Archivist', themes: ['ambition_science', 'cold_war'], text: 'Channeling superpower rivalry into science instead of weapons was a remarkable achievement that accelerated computing and medicine.' },
+      { id: 'mp1-b', name: 'Marcus Delgado', role: 'Producer', themes: ['risk_safety', 'budget_cost'], text: 'Spending 4% of the federal budget while pushing crews onto tiny computers carried steep human and financial costs we shouldn’t romanticize.' },
+      { id: 'mp1-c', name: 'Sergei Volkov', role: 'Historian', themes: ['cold_war', 'risk_safety'], text: 'Both nations rushed hard—Soviet crews faced tragedies too. Competition sped breakthroughs up, yet also invited fatal shortcuts.' },
+      { id: 'mp1-d', name: 'Nadia K.', role: 'Student', themes: ['budget_cost', 'ambition_science'], text: 'Even critics admit the cameras, materials, and satellite weather tools born from Apollo still pay off for people on Earth today.' },
+    ],
+  },
+  // Ep 2 missing: motivational, multisensory, active, peer
+  {
+    id: 'moon-ep2-motivational',
+    conceptId: 'ep-sea-of-tranquility',
+    phase: 'motivational',
+    type: 'choice',
+    title: 'How Do You Keep 400,000 People Silent?',
+    prompt: 'If Apollo 11 had been faked on a stage, what would be the hardest human problem to solve?',
+    options: [
+      { id: 'a', label: 'Preventing any whistleblower among ~400,000 workers and rival Soviet analysts from leaking proof for 50+ years.' },
+      { id: 'b', label: 'Finding a tall enough ladder in Hollywood.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Spot on—even tiny political secrets leak in months; a massive multi-decade hoax across rival nations defies real human history.',
+      b: 'Hardware props are easy; keeping hundreds of thousands of engineers and foreign enemies quiet is the impossible part.',
+    },
+    sources: [{ title: 'Royal Museums Greenwich', url: 'https://www.rmg.co.uk/' }],
+  },
+  {
+    id: 'moon-ep2-multisensory',
+    conceptId: 'ep-sea-of-tranquility',
+    phase: 'multisensory',
+    type: 'info',
+    title: 'Tracking Stations Around the Planet',
+    narrationText:
+      'In July 1969, Apollo’s signal didn’t flow solely into Houston. Massive dish antennas in Parkes (Australia), Madrid, Goldstone, Jodrell Bank (UK), and Bochum (West Germany) locked onto the moving spacecraft above the horizon as Earth rotated.',
+    sources: [{ title: 'Parkes Observatory History', url: 'https://www.csiro.au/' }],
+  },
+  {
+    id: 'moon-ep2-active',
+    conceptId: 'ep-sea-of-tranquility',
+    phase: 'active',
+    type: 'quiz',
+    title: 'Remember: Independent Verification Signals',
+    elaborativeCue: 'Think "3 R’s": Radio dishes worldwide, Rocks shared globally, Retroreflectors bouncing lasers today.',
+    hideCueOnRecall: true,
+    prompt: 'Which tool from the 3 R’s can an observatory STILL actively test tonight with a laser beam?',
+    options: [
+      { id: 'a', label: 'Retroreflector mirrors left at Apollo landing sites.' },
+      { id: 'b', label: 'The original 1969 live TV tape reel.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Correct—laser ranging stations bounce pulses off Apollo mirrors regularly.',
+      b: 'Video tapes record the past, whereas mirrors let scientists take brand-new measurements today.',
+    },
+    sources: [{ title: 'NASA Lunar Science', url: 'https://science.nasa.gov/moon/' }],
+  },
+  {
+    id: 'moon-ep2-peer',
+    conceptId: 'ep-sea-of-tranquility',
+    phase: 'peer',
+    type: 'peer_commons',
+    title: 'Talk It Over: Who Counts as a Trustworthy Witness?',
+    prompt: 'If a friend says "I won’t believe NASA alone," what makes a witness or measurement genuinely independent?',
+    rubric: ['Give one criterion for independence', 'Cite a 1969 example', 'Connect to a peer view'],
+    minInitialChars: 35,
+    minSynthesisChars: 45,
+    themeClusters: [
+      { id: 'motive', label: 'Opposing Motive (Rivals)', keywords: ['rival', 'soviet', 'moscow', 'motive', 'enemy', 'russia'] },
+      { id: 'repeatable', label: 'Repeatable Test', keywords: ['laser', 'repeat', 'measure', 'mirror', 'test', 'again'] },
+      { id: 'multiple_sources', label: 'Multiple Global Dishes', keywords: ['australia', 'parkes', 'germany', 'bochum', 'uk', 'multiple'] },
+    ],
+    peerResponses: [
+      { id: 'mp2-a', name: 'Sergei Volkov', role: 'Historian', themes: ['motive'], text: 'A rival who gains everything by exposing you—yet confirms you succeeded—carries far more weight than your own press release.' },
+      { id: 'mp2-b', name: 'Dr. Elena Vance', role: 'Archivist', themes: ['repeatable'], text: 'The gold standard is repeatability: anyone with the right laser and telescope can measure the retroreflectors tonight.' },
+      { id: 'mp2-c', name: 'Priya S.', role: 'Student', themes: ['multiple_sources'], text: 'When separate stations on different continents measure the same angle and Doppler shift, faking one feed stops working.' },
+      { id: 'mp2-d', name: 'Marcus Delgado', role: 'Producer', themes: ['motive', 'multiple_sources'], text: 'Independent foreign observatories plus physical rocks checked in multiple labs answer the "NASA only" objection fairly.' },
+    ],
+  },
+  // Ep 3 missing: motivational, multisensory, active, applied, peer
+  {
+    id: 'moon-ep3-motivational',
+    conceptId: 'ep-birth-of-a-doubt',
+    phase: 'motivational',
+    type: 'choice',
+    title: 'Why Did Doubt Grow *After* Apollo Ended?',
+    prompt: 'Why did Moon hoax polls stay tiny in 1969, then climb years later in the 1970s and 1990s?',
+    options: [
+      { id: 'a', label: 'Fewer living witnesses, rising institutional distrust, movies, and viral TV specials filled the gap.' },
+      { id: 'b', label: 'New physics in 1976 proved rockets cannot leave Earth.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Exact—cultural memory fades while distrust and dramatic storytelling multiply.',
+      b: 'Spacecraft and satellites kept launching smoothly throughout the 1970s and every decade since.',
+    },
+    sources: [{ title: 'Smithsonian Air & Space', url: 'https://airandspace.si.edu/' }],
+  },
+  {
+    id: 'moon-ep3-multisensory',
+    conceptId: 'ep-birth-of-a-doubt',
+    phase: 'multisensory',
+    type: 'info',
+    title: 'How One Booklet Became a Viral Myth',
+    narrationText:
+      'Trace the media ripple: a self-published 1976 booklet (Bill Kaysing) → a 1978 Hollywood thriller (Capricorn One) → a 2001 primetime TV special → endless short clips online. Each retelling stripped away caveats and amplified mystery.',
+    sources: [{ title: 'NASA History Office', url: 'https://www.nasa.gov/history/' }],
+  },
+  {
+    id: 'moon-ep3-active',
+    conceptId: 'ep-birth-of-a-doubt',
+    phase: 'active',
+    type: 'quiz',
+    title: 'Remember: Trace the Hoax Origin',
+    elaborativeCue: 'Think "W → K → C": Watergate distrust → Kaysing’s 1976 booklet → Capricorn One (1978) movie.',
+    hideCueOnRecall: true,
+    sequenceSteps: [
+      'Pentagon Papers & Watergate erode trust in official claims (1971–1974)',
+      'Bill Kaysing self-publishes "We Never Went to the Moon" (1976)',
+      'Hollywood thriller "Capricorn One" popularizes a faked-landing visual (1978)',
+      'TV specials and social algorithms amplify short clips decades later',
+    ],
+    prompt: 'Which 1976 author is widely credited with launching the modern Moon Landing hoax movement?',
+    options: [
+      { id: 'a', label: 'Bill Kaysing, a former Rocketdyne technical writer.' },
+      { id: 'b', label: 'Buzz Aldrin, during a lunar press tour.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Right—Kaysing had worked as a technical writer years earlier, though not as a propulsion engineer on Apollo’s Saturn V.',
+      b: 'Aldrin consistently affirmed the landings and defended the mission record.',
+    },
+    sources: [{ title: 'Smithsonian Air & Space', url: 'https://airandspace.si.edu/' }],
+  },
+  {
+    id: 'moon-ep3-applied',
+    conceptId: 'ep-birth-of-a-doubt',
+    phase: 'applied',
+    type: 'choice',
+    title: 'Media Literacy Check: Credentials vs. Claims',
+    prompt: 'A viral video says "An ex-insider proves it was fake!" What is the smartest FIRST question to ask?',
+    options: [
+      { id: 'a', label: 'What exact role did they hold, what primary evidence do they cite, and can independent experts replicate it?' },
+      { id: 'b', label: 'How many likes and scary music cues does the video have?' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Sharp verification—check specific role, date of employment, primary data, and independent corroboration.',
+      b: 'Engagement metrics and dramatic editing measure attention, never factual accuracy.',
+    },
+    sources: [{ title: 'Library of Congress', url: 'https://www.loc.gov/' }],
+  },
+  {
+    id: 'moon-ep3-peer',
+    conceptId: 'ep-birth-of-a-doubt',
+    phase: 'peer',
+    type: 'peer_commons',
+    title: 'Talk It Over: Healthy Skepticism vs. Cynicism',
+    prompt: 'Where is the line between healthy skepticism (asking good questions) and cynicism (dismissing all evidence)?',
+    rubric: ['Define healthy skepticism', 'Contrast it with cynicism', 'Build on a peer view'],
+    minInitialChars: 35,
+    minSynthesisChars: 45,
+    themeClusters: [
+      { id: 'falsifiable', label: 'Open to Evidence', keywords: ['evidence', 'change', 'mind', 'open', 'test', 'proof'] },
+      { id: 'distrust', label: 'Distrust After Cover-Ups', keywords: ['watergate', 'lied', 'trust', 'distrust', 'government', 'power'] },
+      { id: 'moving_goalposts', label: 'Moving Goalposts', keywords: ['goalpost', 'dismiss', 'never', 'nothing', 'always', 'cynic'] },
+    ],
+    peerResponses: [
+      { id: 'mp3-a', name: 'Dr. Elena Vance', role: 'Archivist', themes: ['falsifiable'], text: 'Healthy skeptics can name what evidence would change their mind. Cynics keep moving the goalposts no matter what appears.' },
+      { id: 'mp3-b', name: 'Marcus Delgado', role: 'Producer', themes: ['distrust'], text: 'Past scandals earned a bit of questioning—so asking for receipts is actually good citizenship.' },
+      { id: 'mp3-c', name: 'Priya S.', role: 'Student', themes: ['moving_goalposts'], text: 'If someone says every photo, rock, and rival radar track is secretly fake too, the theory stops being testable.' },
+      { id: 'mp3-d', name: 'Sergei Volkov', role: 'Historian', themes: ['falsifiable', 'distrust'], text: 'Real historians stay skeptical by comparing *multiple* flawed sources rather than trusting or rejecting everything blindly.' },
+    ],
+  },
+  // Ep 4 missing: meaningful, motivational, applied
+  {
+    id: 'moon-ep4-meaningful',
+    conceptId: 'ep-forensics-and-empathy',
+    phase: 'meaningful',
+    type: 'info',
+    title: 'Reading Photos Like a Scientist, Not a Movie Critic',
+    narrationText:
+      'Most viral Moon doubts start with everyday intuition—flags wave in wind, night skies show stars, shadows run parallel. Our brains expect Earth’s rules, so vacuum lighting and camera physics feel "wrong" at first glance.',
+    sources: [{ title: 'Apollo Lunar Surface Journal', url: 'https://www.nasa.gov/history/alsj/' }],
+  },
+  {
+    id: 'moon-ep4-motivational',
+    conceptId: 'ep-forensics-and-empathy',
+    phase: 'motivational',
+    type: 'choice',
+    title: 'Why Do Our Eyes Get Fooled?',
+    prompt: 'Why does a real photograph taken on the Moon sometimes look "fake" to human eyes on Earth?',
+    options: [
+      { id: 'a', label: 'No air haze, harsh single-source sunlight, and fast daytime camera exposures break our Earth intuition.' },
+      { id: 'b', label: 'Because cameras stop obeying optics in space.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Yes! On Earth, atmosphere scatters light and softens shadows; lunar vacuum looks stark and unfamiliar.',
+      b: 'Optics work identically in space—our everyday expectations are simply trained by Earth’s atmosphere.',
+    },
+    sources: [{ title: 'Royal Museums Greenwich', url: 'https://www.rmg.co.uk/' }],
+  },
+  {
+    id: 'moon-ep4-applied',
+    conceptId: 'ep-forensics-and-empathy',
+    phase: 'applied',
+    type: 'choice',
+    title: 'Verify a Brand-New Viral Space Clip',
+    prompt: 'Tomorrow a TikTok clip claims a new lunar rover photo is CGI because the sky has no stars. What is your fastest check?',
+    options: [
+      { id: 'a', label: 'Check the sunlit surface exposure and trace the image back to the original high-res mission archive.' },
+      { id: 'b', label: 'Immediately share it as proof of a cover-up.' },
+    ],
+    correctOptionId: 'a',
+    feedbackByOptionId: {
+      a: 'Awesome—exposure physics + original archive lineage settle the claim in seconds.',
+      b: 'Sharing unverified claims amplifies noise; always trace back to the primary source first.',
+    },
+    sources: [{ title: 'NASA Image & Video Library', url: 'https://images.nasa.gov/' }],
+  },
+];
+
+MOON_LANDING_DEMO.activities.push(...MOON_EXPANSION_ACTIVITIES);
+
+// Upgrade `moon-ep4-fact-legend` items with 4-level progressive axiom-branching reasoning trees & inline grounded sources
+const flAct = MOON_LANDING_DEMO.activities.find((a) => a.id === 'moon-ep4-fact-legend');
+if (flAct && Array.isArray(flAct.items)) {
+  const trees = {
+    'fl-1': {
+      sources: [{ title: 'NASA Apollo Fact Sheet', url: 'https://www.nasa.gov/history/' }],
+      reasoningTree: {
+        prompt: 'Level 1: Did ~400,000 people really work on Apollo, or just a tiny secret lab?',
+        options: [
+          {
+            id: 'f1-tiny',
+            label: 'It feels more likely a tiny secret room ran the whole mission.',
+            feedback: 'Good instinct to test scale—building Saturn V rockets, spacesuits, and global dishes required factories across dozens of states.',
+            sources: [{ title: 'Smithsonian NASM', url: 'https://airandspace.si.edu/' }],
+            next: {
+              prompt: 'Level 2: What paper trail would a nationwide project leave behind?',
+              options: [
+                {
+                  id: 'f1-paper',
+                  label: 'Payrolls, university contracts, factory tooling, and museum artifacts.',
+                  feedback: 'Exactly—thousands of independent companies and universities hold verifiable archival contracts.',
+                  next: {
+                    prompt: 'Level 3: How does that massive workforce affect a hoax hypothesis?',
+                    options: [
+                      {
+                        id: 'f1-leak',
+                        label: 'Keeping ~400,000 people silent for 50+ years with zero physical whistleblowers is historically implausible.',
+                        resolves: true,
+                        axiom: 'Axiom: Extraordinary conspiracies scale inversely with secrecy—the larger the workforce and archival footprint, the harder total silence becomes.',
+                        sources: [{ title: 'NASA History Division', url: 'https://www.nasa.gov/history/' }],
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'f1-confirm',
+            label: 'Verified Fact — payrolls, contractor archives, and hardware span ~400,000 workers.',
+            resolves: true,
+            axiom: 'Axiom: Cross-referenced payrolls, contractor records, and physical hardware confirm human scale independently of press releases.',
+            sources: [{ title: 'NASA History Division', url: 'https://www.nasa.gov/history/' }],
+          },
+        ],
+      },
+    },
+    'fl-2': {
+      sources: [{ title: 'NASA Van Allen Probes', url: 'https://science.nasa.gov/' }],
+      reasoningTree: {
+        prompt: 'Level 1: Were the Van Allen radiation belts an instant death wall?',
+        options: [
+          {
+            id: 'f2-wall',
+            label: 'It sounds lethal—radiation sounds impossible to survive.',
+            feedback: 'Radiation IS dangerous over long stays! So let’s ask how long Apollo spent inside those belts.',
+            next: {
+              prompt: 'Level 2: How did Apollo flight planners handle the belts?',
+              options: [
+                {
+                  id: 'f2-fast',
+                  label: 'They flew fast (~1 hour) through the thinnest outer edges with aluminium shielding.',
+                  feedback: 'Correct—speed and trajectory cut exposure dramatically.',
+                  sources: [{ title: 'NASA Dosimetry Summary', url: 'https://science.nasa.gov/' }],
+                  next: {
+                    prompt: 'Level 3: What did astronauts’ onboard radiation badges actually measure?',
+                    options: [
+                      {
+                        id: 'f2-dose',
+                        label: 'A small dose comparable to a routine medical CT scan—well below lethal thresholds.',
+                        resolves: true,
+                        axiom: 'Axiom: Radiation harm equals dose rate × exposure time × shielding—blanket claims of "instant death" ignore the numbers.',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'f2-legend',
+            label: 'Unverified Legend — fast transit through thinner edges kept exposure low.',
+            resolves: true,
+            axiom: 'Axiom: Always replace scary qualitative labels ("deadly wall") with quantitative dosage, duration, and shielding measurements.',
+          },
+        ],
+      },
+    },
+    'fl-3': {
+      sources: [{ title: 'Apollo Lunar Surface Journal', url: 'https://www.nasa.gov/history/alsj/' }],
+      reasoningTree: {
+        prompt: 'Level 1: What should we conclude from one blurry, low-resolution 1969 film frame?',
+        options: [
+          {
+            id: 'f3-jump',
+            label: 'Declare immediately that it proves a stage prop or hidden object.',
+            feedback: 'Pause—heavy compression, dust specks, and copy generation loss frequently mimic strange shapes.',
+            next: {
+              prompt: 'Level 2: What is the strongest next forensic step?',
+              options: [
+                {
+                  id: 'f3-orig',
+                  label: 'Inspect the original high-resolution master scan and adjacent video frames.',
+                  resolves: true,
+                  axiom: 'Axiom: Disputed artifacts demand primary high-resolution inspection before inferring extraordinary causes.',
+                  sources: [{ title: 'NASA Images Archive', url: 'https://images.nasa.gov/' }],
+                },
+              ],
+            },
+          },
+          {
+            id: 'f3-disp',
+            label: 'Disputed until checked against the original high-res film scan.',
+            resolves: true,
+            axiom: 'Axiom: Humble uncertainty ("disputed pending primary scan") beats premature certainty on either side.',
+          },
+        ],
+      },
+    },
+  };
+  flAct.items = flAct.items.map((it) => (trees[it.id] ? { ...it, ...trees[it.id] } : it));
+}
