@@ -21,4 +21,14 @@ describe('Concept hierarchy, micro-concept, and MMMAAP depth audit', () => {
     // Every core concept in moon-landing must cover all 6 MMMAAP modes
     expect(report.conceptsMissingModes).toEqual([]);
   });
+
+  it('mcdonalds has 5 core concepts, 5 micro-concepts, JIT links, and full 6-mode MMMAAP coverage', () => {
+    const report = auditModuleDepth(DEMO_REGISTRY.mcdonalds.pkg);
+    expect(report.coreCount).toBeGreaterThanOrEqual(5);
+    expect(report.microCount).toBeGreaterThanOrEqual(5);
+    expect(report.jitAttachmentCount).toBeGreaterThanOrEqual(5);
+    expect(report.invalidJitCount).toBe(0);
+    expect(report.sourcedActivitiesCount).toBeGreaterThanOrEqual(4);
+    expect(report.conceptsMissingModes).toEqual([]);
+  });
 });

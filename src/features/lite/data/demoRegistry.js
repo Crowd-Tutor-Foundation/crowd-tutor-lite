@@ -2,6 +2,7 @@ import { GUELPH_FRANCHISE_DEMO } from './guelphFranchiseSample.js';
 import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
 import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
 import { MOON_LANDING_DEMO } from './moonLandingSample.js';
+import { MCDONALDS_ONBOARDING_DEMO } from './mcdonaldsSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -35,6 +36,14 @@ export const DEMO_REGISTRY = {
       'Step into the Archive Desk to investigate the Space Race, 1960s engineering limits, the 1976 hoax spark, viral photo claims, and why smart people still doubt official stories.',
     ctaLabel: 'Play Moon Landing Investigation',
     pkg: MOON_LANDING_DEMO,
+  },
+  mcdonalds: {
+    slug: 'mcdonalds',
+    badge: 'New-Hire Onboarding · First Friday Rush',
+    description:
+      'Step into your first Friday shift: lock down food safety & allergen protocols, master burger assembly & drive-thru rhythm, beat the Lunch Rush Simulator, and practice calm guest recovery.',
+    ctaLabel: 'Play First Friday Rush (Crew Training)',
+    pkg: MCDONALDS_ONBOARDING_DEMO,
   },
 };
 
