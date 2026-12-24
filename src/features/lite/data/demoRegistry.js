@@ -48,10 +48,10 @@ export const DEMO_REGISTRY = {
   },
   'red-meat': {
     slug: 'red-meat',
-    badge: 'Ethics, Science & Family Dialogue · Both Sides Steelmanned',
+    badge: 'International Task Force · Sustainability, Health & Ethics',
     description:
-      'Step into an awkward Sunday dinner to examine global sustainability, family tradition vs. critical thinking, the Mediterranean diet, pig & cow intelligence, and pasture-raised counterarguments.',
-    ctaLabel: 'Play The Plate at the Table',
+      'Serve on a global commission hearing five contested dockets: land/water math, cultural backlash, the Mediterranean diet, pig & cow cognition, and pasture-raised counterarguments.',
+    ctaLabel: 'Play Commission on the Future Plate',
     pkg: RED_MEAT_ETHICS_DEMO,
   },
 };
