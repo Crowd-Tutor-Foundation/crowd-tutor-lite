@@ -1,5 +1,8 @@
 import { GUELPH_FRANCHISE_DEMO } from './guelphFranchiseSample.js';
 import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
+import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
+import { MOON_LANDING_DEMO } from './moonLandingSample.js';
+import { MCDONALDS_ONBOARDING_DEMO } from './mcdonaldsSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -18,13 +21,37 @@ export const DEMO_REGISTRY = {
     ctaLabel: 'Play DBT Skills Demo',
     pkg: DBT_SKILLS_DEMO,
   },
+  rockets: {
+    slug: 'rockets',
+    badge: 'Grade 4 Space Science · Interactive Imagineer Demo',
+    description:
+      'Discover what rockets are, label all 5 main parts on a cutaway diagram, watch verified science clips, and launch your own satellite to space in the Thrust Simulator!',
+    ctaLabel: 'Play Rockets Demo (Grade 4)',
+    pkg: ROCKETS_GRADE4_DEMO,
+  },
+  'moon-landing': {
+    slug: 'moon-landing',
+    badge: 'Cold War Thriller · Media Literacy & Forensics',
+    description:
+      'Step into the Archive Desk to investigate the Space Race, 1960s engineering limits, the 1976 hoax spark, viral photo claims, and why smart people still doubt official stories.',
+    ctaLabel: 'Play Moon Landing Investigation',
+    pkg: MOON_LANDING_DEMO,
+  },
+  mcdonalds: {
+    slug: 'mcdonalds',
+    badge: 'New-Hire Onboarding · First Friday Rush',
+    description:
+      'Step into your first Friday shift: lock down food safety & allergen protocols, master burger assembly & drive-thru rhythm, beat the Lunch Rush Simulator, and practice calm guest recovery.',
+    ctaLabel: 'Play First Friday Rush (Crew Training)',
+    pkg: MCDONALDS_ONBOARDING_DEMO,
+  },
 };
 
 /**
  * Resolve an optional hidden/targeted demo slug from `?demo=<slug>` or `#/demo/<slug>`.
  * Defaults to the primary `wyndham` demo when no matching slug is present.
  */
-export function resolveFeaturedDemo(search = '', hash = '') {
+export function resolveFeaturedDemo(search = '', hash = '', pathname = '') {
   try {
     const params = new URLSearchParams(search || '');
     const querySlug = (params.get('demo') || '').trim().toLowerCase();
@@ -35,6 +62,13 @@ export function resolveFeaturedDemo(search = '', hash = '') {
     const hashSlug = hashMatch ? hashMatch[1].toLowerCase() : '';
     if (hashSlug && DEMO_REGISTRY[hashSlug]) {
       return DEMO_REGISTRY[hashSlug];
+    }
+    const pathSlug = String(pathname || '')
+      .replace(/^\/+|\/+$/g, '')
+      .split('/')[0]
+      .toLowerCase();
+    if (pathSlug && DEMO_REGISTRY[pathSlug]) {
+      return DEMO_REGISTRY[pathSlug];
     }
   } catch {
     // Fall back to default featured demo

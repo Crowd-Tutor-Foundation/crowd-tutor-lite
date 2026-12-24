@@ -49,7 +49,7 @@ import {
 } from './utils/scaffoldTree.js';
 import { t, DEFAULT_LOCALE } from './i18n/index.js';
 import { GUELPH_FRANCHISE_DEMO } from './data/guelphFranchiseSample.js';
-import { resolveFeaturedDemo } from './data/demoRegistry.js';
+import { DEMO_REGISTRY, resolveFeaturedDemo } from './data/demoRegistry.js';
 import { GUELPH_RADAR_TRAIL } from './data/guelphRadarTrail.js';
 import BlindMapWidget from './components/BlindMapWidget.jsx';
 import ScaffoldMiniMap from './components/ScaffoldMiniMap.jsx';
@@ -58,6 +58,14 @@ import TimelineScrubberWidget from './components/TimelineScrubberWidget.jsx';
 import GeoMapCanvasWidget from './components/GeoMapCanvasWidget.jsx';
 import VideoConceptMapperWidget from './components/VideoConceptMapperWidget.jsx';
 import MissionMapSheet from './components/MissionMapSheet.jsx';
+import TransitionToast from './components/TransitionToast.jsx';
+import PeerCollaborationWidget from './components/PeerCollaborationWidget.jsx';
+import RecallToolsWidget from './components/RecallToolsWidget.jsx';
+import RocketAnatomyWidget from './components/RocketAnatomyWidget.jsx';
+import LaunchThrustSimWidget from './components/LaunchThrustSimWidget.jsx';
+import MoonPhotoForensicsLab from './components/MoonPhotoForensicsLab.jsx';
+import RushHourStationSim from './components/RushHourStationSim.jsx';
+import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
 import invitationLeaf from './assets/brand/invitation_leaf_transparent.png';
 import ExplorationRadarWidget from './components/ExplorationRadarWidget.jsx';
@@ -143,11 +151,18 @@ function sortPackageActivities(pkg) {
   return { ...pkg, activities: sortedActivities };
 }
 
+function findRegisteredDemoByPackageId(packageId) {
+  if (!packageId) return null;
+  const hit = Object.values(DEMO_REGISTRY).find((d) => d.pkg?.packageId === packageId);
+  return hit?.pkg || null;
+}
+
 export default function LiteApp() {
   const [view, setView] = useState(() => {
     try {
       const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
-      if (saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId && saved?.view && saved.view !== 'entry') {
+      const matched = findRegisteredDemoByPackageId(saved?.packageId);
+      if (matched && saved?.view && saved.view !== 'entry') {
         return saved.view;
       }
       return 'entry';
@@ -158,9 +173,8 @@ export default function LiteApp() {
   const [activePackage, setActivePackage] = useState(() => {
     try {
       const saved = JSON.parse(globalThis.sessionStorage?.getItem('ct_lite_resume_v1') || 'null');
-      return saved?.packageId === GUELPH_FRANCHISE_DEMO.packageId
-        ? sortPackageActivities(GUELPH_FRANCHISE_DEMO)
-        : null;
+      const matched = findRegisteredDemoByPackageId(saved?.packageId);
+      return matched ? sortPackageActivities(matched) : null;
     } catch {
       return null;
     }
@@ -215,10 +229,45 @@ export default function LiteApp() {
     }
   });
   const [prereqReturnConceptId, setPrereqReturnConceptId] = useState(null);
+  const [jitSession, setJitSession] = useState(null); // { microId, returnStepIndex, returnTitle, microActs, microIdx, enterBridge, returnBridge }
+  const [remedialSession, setRemedialSession] = useState(null); // { activityId, returnActivityId, returnStepIndex, returnTitle, misconceptionLabel }
+  const [pendingRemedial, setPendingRemedial] = useState({}); // { [actId]: { targetId, misconceptionLabel } }
   const [sfxMutedState, setSfxMutedState] = useState(() => isSfxMuted());
-  const [adaptiveToast, setAdaptiveToast] = useState(null); // { text, tone, targetDock }
+  const [adaptiveToast, setAdaptiveToast] = useState(null); // { id, text, tone, eyebrow, exiting }
   const [pulsingDock, setPulsingDock] = useState(null); // 'concepts' | 'mode' | 'difficulty' | null
   const toastTimerRef = useRef(null);
+  const toastClearRef = useRef(null);
+  const lastPriorityToastAtRef = useRef(0);
+  const showToast = ({ text, tone = 'info', eyebrow = null, priority = 'normal' }) => {
+    if (!text) return;
+    const now = Date.now();
+    if (priority === 'low' && now - lastPriorityToastAtRef.current < 1200) {
+      return;
+    }
+    if (priority === 'high') {
+      lastPriorityToastAtRef.current = now;
+    }
+    const id = now + Math.random();
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    if (toastClearRef.current) clearTimeout(toastClearRef.current);
+    setAdaptiveToast({ id, text, tone, eyebrow, exiting: false });
+    toastTimerRef.current = setTimeout(() => {
+      setPulsingDock(null);
+      setAdaptiveToast((prev) => (prev && prev.id === id ? { ...prev, exiting: true } : prev));
+      toastClearRef.current = setTimeout(() => {
+        setAdaptiveToast((prev) => (prev && prev.id === id ? null : prev));
+      }, 350);
+    }, 3500);
+  };
+  const dismissToast = () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    if (toastClearRef.current) clearTimeout(toastClearRef.current);
+    setAdaptiveToast(null);
+    setPulsingDock(null);
+  };
+  const prevPhaseRef = useRef(null);
+  const pendingReturnBridgeAudioRef = useRef(null);
+  const pendingDiffAudioRef = useRef(null);
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
   const [correctStreak, setCorrectStreak] = useState(0);
@@ -472,7 +521,7 @@ export default function LiteApp() {
   const featuredDemo = useMemo(() => {
     if (remoteDemo) return remoteDemo;
     return typeof window !== 'undefined'
-      ? resolveFeaturedDemo(window.location.search, window.location.hash)
+      ? resolveFeaturedDemo(window.location.search, window.location.hash, window.location.pathname)
       : resolveFeaturedDemo('', '');
   }, [remoteDemo]);
 
@@ -730,7 +779,13 @@ export default function LiteApp() {
     setSavedPackagePreview(null);
   };
 
-  const baseActivity = activePackage?.activities?.[stepIndex] || null;
+  const baseActivity = remedialSession
+    ? (activePackage?.remedialActivities || []).find((a) => a.id === remedialSession.activityId) ||
+      (activePackage?.activities || []).find((a) => a.id === remedialSession.activityId) ||
+      null
+    : jitSession
+      ? jitSession.microActs[jitSession.microIdx] || null
+      : activePackage?.activities?.[stepIndex] || null;
   // Support both single-object AND multi-item array `byDifficulty` banks (Issue #16)
   const rawDifficultySlot = baseActivity?.byDifficulty?.[difficulty];
   const difficultyBank = Array.isArray(rawDifficultySlot) ? rawDifficultySlot : null;
@@ -749,34 +804,148 @@ export default function LiteApp() {
     setBankItemIndex(0);
   }, [stepIndex, difficulty]);
 
+  // Just-in-Time (JIT) micro-concept trigger: pause at the core question that needs
+  // an unmastered micro-concept, run its short dossier detour, then return smoothly.
+  useEffect(() => {
+    if (view !== 'runner' || remedialSession || jitSession || !activePackage) return;
+    const stepAct = activePackage.activities?.[stepIndex];
+    const jitIds = Array.isArray(stepAct?.jitMicroIds) ? stepAct.jitMicroIds : [];
+    if (!jitIds.length) return;
+    const nextMicroId = jitIds.find((mid) => !masteredConceptIds.includes(mid));
+    if (!nextMicroId) return;
+    const microConcept = (activePackage.concepts || []).find((c) => c.id === nextMicroId);
+    const microActs = Array.isArray(microConcept?.activities) && microConcept.activities.length > 0
+      ? microConcept.activities
+      : (activePackage.activities || []).filter((a) => a.conceptId === nextMicroId);
+    if (!microActs.length) return;
+    const enterBridge =
+      stepAct.jitEnterBridges?.[nextMicroId] ||
+      microConcept?.enterBridge ||
+      `Quick context pause before we continue — meet ${microConcept?.title || nextMicroId}.`;
+    const returnBridge =
+      stepAct.jitReturnBridges?.[nextMicroId] ||
+      microConcept?.returnBridge ||
+      `Context unlocked! Back to ${stepAct.title || 'the story'}.`;
+    setJitSession({
+      microId: nextMicroId,
+      microTitle: microConcept?.title || nextMicroId,
+      returnStepIndex: stepIndex,
+      returnTitle: stepAct.title || 'the story',
+      microActs,
+      microIdx: 0,
+      enterBridge,
+      returnBridge,
+    });
+    triggerAdaptiveShift({ text: enterBridge, tone: 'info', cue: 'unlock' });
+    recordEvent('jit_micro_started', { microId: nextMicroId, coreActivityId: stepAct.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, stepIndex, activePackage, remedialSession, jitSession, masteredConceptIds]);
+
   // Auto-Read: automatically play studio MP3 (or fallback browser TTS) on each step when enabled
   useEffect(() => {
     if (view !== 'runner' || !autoRead || !currentActivity) return;
-    if (currentActivity.audioUrl) {
-      const el = audioRef.current;
-      if (el) {
-        el.currentTime = 0;
-        el.play().catch(() => {
-          // Browser may require user gesture before unmuted autoplay
-        });
+    const playMainStepAudio = () => {
+      if (currentActivity.audioUrl) {
+        const el = audioRef.current;
+        if (el) {
+          el.currentTime = 0;
+          el.play()?.catch?.(() => {
+            // Browser may require user gesture before unmuted autoplay
+          });
+        }
+        return;
       }
-      return;
+      if (currentActivity.questionAudioUrl) {
+        speakQuestionAndOptions(currentActivity);
+        return;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const text = buildNarrationText(currentActivity);
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.98;
+        u.onend = () => setIsSpeaking(false);
+        u.onerror = () => setIsSpeaking(false);
+        setIsSpeaking(true);
+        window.speechSynthesis.speak(u);
+      }
+    };
+
+    const conceptObj = (activePackage?.concepts || []).find((c) => c.id === currentActivity.conceptId);
+    const firstIdx = (activePackage?.activities || []).findIndex(
+      (a) => a.conceptId === currentActivity.conceptId && !a.isCatchupIntro
+    );
+    const isJitEntry = Boolean(jitSession && jitSession.microIdx === 0 && !remedialSession);
+    const isNewCoreConcept =
+      !jitSession &&
+      !remedialSession &&
+      !currentActivity.isCatchupIntro &&
+      firstIdx === stepIndex;
+    const prevPhase = prevPhaseRef.current;
+    const phaseChanged = Boolean(prevPhase && currentActivity.phase && prevPhase !== currentActivity.phase);
+    prevPhaseRef.current = currentActivity.phase || null;
+
+    // Single priority-ordered transition cue (at most ONE plays, zero overlap):
+    // 1. JIT enter bridge -> 2. JIT return bridge -> 3. Core concept intro -> 4. Mode change
+    let transitionUrl = null;
+    let transitionTarget = 'transition';
+    if (isJitEntry && TRANSITION_AUDIO.jitEnter?.[jitSession.microId]) {
+      transitionUrl = TRANSITION_AUDIO.jitEnter[jitSession.microId];
+      transitionTarget = 'concept_intro';
+    } else if (!jitSession && !remedialSession && pendingReturnBridgeAudioRef.current) {
+      transitionUrl = pendingReturnBridgeAudioRef.current;
+      pendingReturnBridgeAudioRef.current = null;
+      transitionTarget = 'concept_intro';
+    } else if (isNewCoreConcept && conceptObj?.introAudioUrl) {
+      transitionUrl = conceptObj.introAudioUrl;
+      transitionTarget = 'concept_intro';
+      showToast({
+        text: conceptObj.title || 'New Core Concept',
+        tone: 'concept',
+        eyebrow: 'New Chapter',
+        priority: 'low',
+      });
+    } else if (phaseChanged && !currentActivity.isMonologue && TRANSITION_AUDIO.mode?.[currentActivity.phase]) {
+      transitionUrl = TRANSITION_AUDIO.mode[currentActivity.phase];
+      transitionTarget = 'mode_transition';
+      const modeLabel = t(`modes.${currentActivity.phase}.label`, locale);
+      showToast({
+        text: modeLabel && modeLabel !== `modes.${currentActivity.phase}.label` ? modeLabel : currentActivity.phase,
+        tone: 'mode',
+        eyebrow: 'Mode Switch',
+        priority: 'low',
+      });
     }
-    if (currentActivity.questionAudioUrl) {
-      speakQuestionAndOptions(currentActivity);
-      return;
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      const text = buildNarrationText(currentActivity);
-      if (!text) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.98;
-      u.onend = () => setIsSpeaking(false);
-      u.onerror = () => setIsSpeaking(false);
+
+    if (transitionUrl && typeof Audio !== 'undefined') {
+      let cancelled = false;
+      const introAudio = new Audio(transitionUrl);
+      questionAudioRef.current = introAudio;
       setIsSpeaking(true);
-      window.speechSynthesis.speak(u);
+      setSpeakingTarget(transitionTarget);
+      const finishIntro = () => {
+        if (questionAudioRef.current === introAudio) questionAudioRef.current = null;
+        if (cancelled) return;
+        setIsSpeaking(false);
+        setSpeakingTarget(null);
+        playMainStepAudio();
+      };
+      introAudio.onended = finishIntro;
+      introAudio.onerror = finishIntro;
+      introAudio.play()?.catch?.(finishIntro);
+      return () => {
+        cancelled = true;
+        try {
+          introAudio.pause();
+        } catch {
+          // ignore pause errors
+        }
+        if (questionAudioRef.current === introAudio) questionAudioRef.current = null;
+      };
     }
+
+    playMainStepAudio();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex, view, autoRead, currentActivity?.id]);
   const totalSteps = activePackage?.activities?.length || 0;
@@ -963,9 +1132,10 @@ export default function LiteApp() {
 
   const speakQuestionAndOptions = (activity) => {
     stopSpeech();
-    if (activity?.questionAudioUrl && typeof Audio !== 'undefined') {
+    const studioUrl = activity?.questionAudioUrl || activity?.audioUrl;
+    if (studioUrl && typeof Audio !== 'undefined') {
       try {
-        const audio = new Audio(activity.questionAudioUrl);
+        const audio = new Audio(studioUrl);
         questionAudioRef.current = audio;
         setIsSpeaking(true);
         setSpeakingTarget('question');
@@ -979,14 +1149,14 @@ export default function LiteApp() {
           setSpeakingTarget(null);
           questionAudioRef.current = null;
         };
-        audio.play().catch(() => {
+        audio.play()?.catch?.(() => {
           setIsSpeaking(false);
           setSpeakingTarget(null);
           questionAudioRef.current = null;
         });
         return;
       } catch {
-        // Fall back to browser SpeechSynthesis
+        // Fall back to browser SpeechSynthesis only if studio MP3 fails to construct
       }
     }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -1071,24 +1241,36 @@ export default function LiteApp() {
     if (act.type === 'peer_commons') {
       return String(responses[act.id] || '').trim().length >= 5;
     }
-    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber') {
+    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber' || act.type === 'rocket_anatomy' || act.type === 'thrust_sim' || act.type === 'moon_forensics' || act.type === 'rush_sim') {
       return Boolean(widgetStatus[act.id]);
     }
     return true;
   };
 
-  const triggerAdaptiveShift = ({ text, tone = 'info', cue = 'unlock', targetDock = null }) => {
-    setAdaptiveToast({ text, tone });
+  const triggerAdaptiveShift = ({ text, tone = 'info', eyebrow = null, cue = 'unlock', targetDock = null, audioUrl = null, deferAudio = false }) => {
+    const resolvedEyebrow =
+      eyebrow ||
+      (cue === 'remedial'
+        ? 'Quick Refresher'
+        : tone === 'up'
+          ? 'Level Up'
+          : tone === 'down'
+            ? 'Warm-Up Shift'
+            : null);
+    const resolvedTone = cue === 'remedial' ? 'remedial' : tone;
+    showToast({ text, tone: resolvedTone, eyebrow: resolvedEyebrow, priority: 'high' });
     if (targetDock) setPulsingDock(targetDock);
     playSoundFx(cue);
-    if (autoRead && text) {
+    if (autoRead && audioUrl && !deferAudio && typeof Audio !== 'undefined') {
+      try {
+        const a = new Audio(audioUrl);
+        a.play()?.catch?.(() => {});
+      } catch {
+        // ignore audio errors
+      }
+    } else if (autoRead && !deferAudio && !audioUrl && text && !jitSession && !currentActivity?.audioUrl && !currentActivity?.questionAudioUrl) {
       speakPlainText(text);
     }
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setAdaptiveToast(null);
-      setPulsingDock(null);
-    }, 3500);
   };
 
   const recordAdaptiveOutcome = (isCorrect, activity) => {
@@ -1106,7 +1288,8 @@ export default function LiteApp() {
         setCorrectStreak(0);
         const msg = `${shape} Moved up to ${nextDiff} ${nextDiff === 'hard' ? 'capstone' : 'core challenge'}!`;
         setAffectTip(msg);
-        triggerAdaptiveShift({ text: msg, tone: 'up', cue: 'shift_up', targetDock: 'difficulty' });
+        pendingDiffAudioRef.current = TRANSITION_AUDIO.difficulty?.[nextDiff] || null;
+        triggerAdaptiveShift({ text: msg, tone: 'up', cue: 'shift_up', targetDock: 'difficulty', deferAudio: true });
         recordEvent('difficulty_auto_promoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       } else {
         setCorrectStreak(nextStreak);
@@ -1120,7 +1303,8 @@ export default function LiteApp() {
         setDifficulty(nextDiff);
         const msg = `${shape} Shifted to ${nextDiff} warm-up — building solid footing first.`;
         setAffectTip(msg);
-        triggerAdaptiveShift({ text: msg, tone: 'down', cue: 'shift_down', targetDock: 'difficulty' });
+        pendingDiffAudioRef.current = TRANSITION_AUDIO.difficulty?.[nextDiff] || null;
+        triggerAdaptiveShift({ text: msg, tone: 'down', cue: 'shift_down', targetDock: 'difficulty', deferAudio: true });
         recordEvent('difficulty_auto_demoted', { from: difficulty, to: nextDiff, activityId: activity?.id });
       }
     }
@@ -1139,6 +1323,49 @@ export default function LiteApp() {
       return;
     }
     setGateWarning('');
+    if (remedialSession) {
+      const { returnStepIndex, returnTitle } = remedialSession;
+      recordEvent('remedial_completed', {
+        activityId: currentActivity.id,
+        returnActivityId: remedialSession.returnActivityId,
+      });
+      setRemedialSession(null);
+      setStepIndex(returnStepIndex);
+      triggerAdaptiveShift({
+        text: `Refresher complete! Returning you to ${returnTitle}.`,
+        tone: 'up',
+        cue: 'unlock',
+      });
+      return;
+    }
+    if (jitSession) {
+      if (jitSession.microIdx + 1 < jitSession.microActs.length) {
+        setJitSession((prev) => (prev ? { ...prev, microIdx: prev.microIdx + 1 } : null));
+        setAffectTip('');
+        return;
+      }
+      const { microId, returnBridge } = jitSession;
+      if (!masteredConceptIds.includes(microId)) {
+        const nextMastered = [...masteredConceptIds, microId];
+        setMasteredConceptIds(nextMastered);
+        try {
+          globalThis.localStorage?.setItem('ct_lite_mastered_v1', JSON.stringify(nextMastered));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      recordEvent('jit_micro_completed', { microId, returnStepIndex: jitSession.returnStepIndex });
+      pendingReturnBridgeAudioRef.current = TRANSITION_AUDIO.jitReturn?.[microId] || null;
+      setJitSession(null);
+      setAffectTip('');
+      triggerAdaptiveShift({
+        text: returnBridge,
+        tone: 'up',
+        cue: 'unlock',
+        deferAudio: true,
+      });
+      return;
+    }
     recordEvent('step_completed', {
       activityId: currentActivity.id,
       conceptId: currentActivity.conceptId,
@@ -1194,6 +1421,24 @@ export default function LiteApp() {
         if (idx !== -1) setStepIndex(idx);
         setGateWarning('Complete all concepts before finishing the mission.');
         return;
+      }
+      const criteria = activePackage?.successCriteria;
+      if (criteria) {
+        const diffVals = Object.values(completedDifficulties || {});
+        const medCount = diffVals.filter((d) => d === 'medium' || d === 'hard').length;
+        const hardCount = diffVals.filter((d) => d === 'hard').length;
+        if (criteria.requiredMediumCount && medCount < criteria.requiredMediumCount) {
+          setGateWarning(
+            `Success criteria not yet met: complete at least ${criteria.requiredMediumCount} activities at Medium ◆ or Hard ★ (${medCount}/${criteria.requiredMediumCount} completed).`
+          );
+          return;
+        }
+        if (criteria.requiredHardCount && hardCount < criteria.requiredHardCount) {
+          setGateWarning(
+            `Success criteria not yet met: complete at least ${criteria.requiredHardCount} activities at Hard ★ (${hardCount}/${criteria.requiredHardCount} completed).`
+          );
+          return;
+        }
       }
       recordEvent('session_completed', { packageId: activePackage.packageId });
       if (ltiLaunchId) {
@@ -1298,7 +1543,7 @@ export default function LiteApp() {
       }
       const demoParam = (url.searchParams.get('demo') || '').trim().toLowerCase();
       if (demoParam) {
-        const resolved = resolveFeaturedDemo(url.search, url.hash);
+        const resolved = resolveFeaturedDemo(url.search, url.hash, url.pathname);
         if (resolved.slug === demoParam) {
           await launchFeaturedDemo(resolved.pkg);
           return;
@@ -1583,7 +1828,7 @@ export default function LiteApp() {
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {mobileDrawer === 'guide' && 'Glossary & Sources'}
-                {mobileDrawer === 'mode' && t('nav.mode', locale)}
+                {mobileDrawer === 'mode' && 'Instructional Modes'}
                 {mobileDrawer === 'difficulty' && t('nav.difficulty', locale)}
                 {mobileDrawer === 'emotions' && t('affect.title', locale)}
               </p>
@@ -2035,6 +2280,15 @@ export default function LiteApp() {
                   {activePackage.overviewTrailer.cliffhanger}
                 </p>
               )}
+              {activePackage.successCriteria && (
+                <div className="rounded-xl border border-teal-400/30 bg-teal-500/10 p-3.5 text-xs text-teal-100">
+                  <p className="font-bold uppercase tracking-wider text-teal-300">Mission Success Criteria</p>
+                  <p className="mt-1">
+                    {activePackage.successCriteria.summary ||
+                      `Complete all concepts${activePackage.successCriteria.requiredMediumCount ? ` with at least ${activePackage.successCriteria.requiredMediumCount} activities at Medium ◆ or Hard ★` : ''}.`}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2385,19 +2639,46 @@ export default function LiteApp() {
                       </div>
                     </div>
                   )}
-                  {adaptiveToast && (
+                  <TransitionToast toast={adaptiveToast} onDismiss={dismissToast} />
+                  {jitSession && !remedialSession && (
                     <div
                       role="status"
-                      aria-live="polite"
-                      className={`mt-2.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                        adaptiveToast.tone === 'up'
-                          ? 'border-amber-300 bg-amber-50 text-amber-950'
-                          : adaptiveToast.tone === 'down'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                            : 'border-teal-200 bg-teal-50 text-teal-900'
-                      }`}
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950"
                     >
-                      {adaptiveToast.text}
+                      <div>
+                        <span className="font-bold uppercase tracking-wide text-indigo-800">
+                          Quick Context · {jitSession.microTitle} ({jitSession.microIdx + 1}/{jitSession.microActs.length})
+                        </span>
+                        <span className="ml-1.5">
+                          Returning to <strong>{jitSession.returnTitle}</strong> right after.
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  {remedialSession && (
+                    <div
+                      role="status"
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+                    >
+                      <div>
+                        <span className="font-bold uppercase tracking-wide text-amber-800">
+                          Remedial Refresher ({remedialSession.misconceptionLabel})
+                        </span>
+                        <span className="ml-1.5">
+                          Complete this quick check to return to <strong>{remedialSession.returnTitle}</strong>.
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const retIdx = remedialSession.returnStepIndex;
+                          setRemedialSession(null);
+                          setStepIndex(retIdx);
+                        }}
+                        className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        Back to Question
+                      </button>
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -2437,12 +2718,70 @@ export default function LiteApp() {
                     }
                     locale={locale}
                   />
+                  {(() => {
+                    const effectiveTag =
+                      currentActivity.legendOrMysteryTag !== undefined
+                        ? currentActivity.legendOrMysteryTag
+                        : currentActivity.type === 'geo_map' || currentActivity.type === 'map_label'
+                          ? null
+                          : (currentEpisode?.legendOrMysteryTag || currentConcept?.legendOrMysteryTag);
+                    const dUrl =
+                      currentActivity.disputedAudioUrl ||
+                      currentConcept?.disputedAudioUrl ||
+                      currentEpisode?.disputedAudioUrl;
+                    const dNote =
+                      currentActivity.disputedNote ||
+                      currentConcept?.disputedNote ||
+                      currentEpisode?.disputedNote;
+                    if (effectiveTag !== 'disputed' || (!dUrl && !dNote)) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!dUrl) return;
+                          if (isSpeaking && speakingTarget === 'disputed_note') {
+                            stopSpeech();
+                            return;
+                          }
+                          stopSpeech();
+                          const a = new Audio(dUrl);
+                          questionAudioRef.current = a;
+                          setIsSpeaking(true);
+                          setSpeakingTarget('disputed_note');
+                          const done = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === a) questionAudioRef.current = null;
+                          };
+                          a.onended = done;
+                          a.onerror = done;
+                          a.play()?.catch?.(done);
+                        }}
+                        title={dNote || 'Hear why historians dispute this detail'}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                        data-testid="disputed-audio-btn"
+                      >
+                        <Volume2 className="h-3 w-3" />
+                        {isSpeaking && speakingTarget === 'disputed_note' ? 'Stop' : 'Why disputed?'}
+                      </button>
+                    );
+                  })()}
                   {currentActivity.isMonologue && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
                       <Volume2 className="h-3 w-3" />{' '}
                       {currentActivity.isCatchupIntro ? 'Catch-Up Brief' : 'Opening Scene Monologue'}
                     </span>
                   )}
+                  {!remedialSession &&
+                    !currentActivity.isCatchupIntro &&
+                    currentConcept &&
+                    (activePackage?.activities || []).findIndex(
+                      (a) => a.conceptId === currentActivity.conceptId && !a.isCatchupIntro
+                    ) === stepIndex && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                        Now Entering: {currentConcept.title}
+                      </span>
+                    )}
                 </div>
                 </div>
               </div>
@@ -2494,7 +2833,36 @@ export default function LiteApp() {
                           setIsSpeaking(false);
                           setSpeakingTarget(null);
                           if (autoRead) {
-                            speakQuestionAndOptions(currentActivity);
+                            if (currentActivity.isMonologue && currentActivity.type === 'info') {
+                              if (currentActivity.calloutsAudioUrl && typeof Audio !== 'undefined') {
+                                stopSpeech();
+                                try {
+                                  const a = new Audio(currentActivity.calloutsAudioUrl);
+                                  questionAudioRef.current = a;
+                                  setIsSpeaking(true);
+                                  setSpeakingTarget('callouts');
+                                  a.onended = () => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  };
+                                  a.onerror = () => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  };
+                                  a.play()?.catch?.(() => {
+                                    setIsSpeaking(false);
+                                    setSpeakingTarget(null);
+                                    questionAudioRef.current = null;
+                                  });
+                                } catch {
+                                  // ignore autoplay errors
+                                }
+                              }
+                            } else {
+                              speakQuestionAndOptions(currentActivity);
+                            }
                           }
                         }}
                         className="h-8 max-w-full w-[210px]"
@@ -2528,6 +2896,11 @@ export default function LiteApp() {
 
                 {currentActivity.prompt &&
                   !(
+                    currentActivity.narrationText &&
+                    bankItemIndex === 0 &&
+                    currentActivity.narrationText.trim() === currentActivity.prompt.trim()
+                  ) &&
+                  !(
                     currentActivity.type === 'scaffold_tree' &&
                     currentActivity.rootQuestion?.prompt &&
                     currentActivity.rootQuestion.prompt.trim() === currentActivity.prompt.trim()
@@ -2543,7 +2916,7 @@ export default function LiteApp() {
                     </p>
                   )}
 
-                {/* Question-Level Audio Control (right beside the active question!) */}
+                {/* Question-Level Audio Control (right beside every active question!) */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
@@ -2554,12 +2927,13 @@ export default function LiteApp() {
                         ? 'border-amber-500 bg-amber-50 text-amber-950'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
-                    title="Read the active question and answer options aloud"
+                    title="Replay the active question and answer options aloud"
+                    data-testid="replay-question-audio-btn"
                   >
                     {isSpeaking && speakingTarget === 'question' ? (
-                      <><Square className="h-3 w-3 fill-current" /> Stop Q &amp; Options</>
+                      <><Square className="h-3 w-3 fill-current" /> Stop Audio</>
                     ) : (
-                      <><Volume2 className="h-3.5 w-3.5" /> Read Q &amp; Options</>
+                      <><Volume2 className="h-3.5 w-3.5" /> {currentActivity.isMonologue && currentActivity.type === 'info' ? 'Replay Narration' : 'Read Q & Options'}</>
                     )}
                   </button>
                 </div>
@@ -2586,6 +2960,81 @@ export default function LiteApp() {
                       </button>
                     ))}
                   </div>
+                )}
+
+                {/* BESPOKE IMAGINEER WIDGETS (Grade 4 Rockets Showcase) */}
+                {currentActivity.imageUrl && currentActivity.type !== 'rocket_anatomy' && (
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
+                    <img
+                      src={currentActivity.imageUrl}
+                      alt={currentActivity.title || 'Lesson illustration'}
+                      className="max-h-72 w-full object-cover"
+                    />
+                  </div>
+                )}
+
+                {currentActivity.type === 'rocket_anatomy' && (
+                  <RocketAnatomyWidget
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    onComplete={(payload) => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('rocket_anatomy_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
+                )}
+
+                {currentActivity.type === 'rush_sim' && (
+                  <RushHourStationSim
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    onComplete={(payload) => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('rush_sim_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
+                )}
+
+                {currentActivity.type === 'moon_forensics' && (
+                  <MoonPhotoForensicsLab
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    onComplete={(payload) => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('moon_forensics_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
+                )}
+
+                {currentActivity.type === 'thrust_sim' && (
+                  <LaunchThrustSimWidget
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    onComplete={(payload) => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('thrust_sim_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
                 )}
 
                 {/* BESPOKE INTERACTIVE GEO-MAP (Aerial/Satellite + Drawing + Narrated Camera Tour) */}
@@ -2871,6 +3320,18 @@ export default function LiteApp() {
                   }
                   return (
                     <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      {currentActivity.simulationMeta?.role && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950">
+                          <span className="font-bold uppercase tracking-wide text-amber-800">
+                            Role: {currentActivity.simulationMeta.role}
+                          </span>
+                          {currentActivity.simulationMeta.stakes && (
+                            <p className="mt-0.5 leading-snug text-amber-900">
+                              Stakes: {currentActivity.simulationMeta.stakes}
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1 font-bold text-slate-700">
                           <GitBranch className="h-3.5 w-3.5 text-teal-600" />
@@ -3003,31 +3464,76 @@ export default function LiteApp() {
                 })()}
 
                 {/* LEGACY / GENERIC RENDERERS */}
-                {currentActivity.type === 'peer_commons' && (
-                  <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
-                      <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
-                    </p>
-                    <ul className="space-y-1 text-xs text-sky-950">
-                      {(currentActivity.rubric || []).map((r, i) => <li key={i}>• {r}</li>)}
-                    </ul>
-                    <textarea
-                      rows={3}
-                      aria-label={currentActivity.title || 'Peer Commons response'}
-                      value={responses[currentActivity.id] || ''}
-                      onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
-                      placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
-                      className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                {currentActivity.type === 'peer_commons' &&
+                  (Array.isArray(currentActivity.peerResponses) && currentActivity.peerResponses.length > 0 ? (
+                    <PeerCollaborationWidget
+                      key={currentActivity.id}
+                      activity={currentActivity}
+                      savedValue={responses[currentActivity.id] || ''}
+                      onComplete={(val) => handleAnswerChange(currentActivity.id, val)}
                     />
-                  </div>
-                )}
+                  ) : (
+                    <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-900">
+                        <Users className="h-3.5 w-3.5" /> Transactive Build-On Rubric
+                      </p>
+                      <ul className="space-y-1 text-xs text-sky-950">
+                        {(currentActivity.rubric || []).map((r, i) => <li key={i}>• {r}</li>)}
+                      </ul>
+                      <textarea
+                        rows={3}
+                        aria-label={currentActivity.title || 'Peer Commons response'}
+                        value={responses[currentActivity.id] || ''}
+                        onChange={(e) => handleAnswerChange(currentActivity.id, e.target.value)}
+                        placeholder={currentActivity.placeholder || 'Write your takeaway or build-on...'}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm"
+                      />
+                    </div>
+                  ))}
 
                 {currentActivity.type === 'info' && Array.isArray(currentActivity.callouts) && (
-                  <ul className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
-                    {currentActivity.callouts.map((line, i) => (
-                      <li key={i} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /><span>{line}</span></li>
-                    ))}
-                  </ul>
+                  <div className="mt-4 space-y-2 rounded-xl border border-teal-100 bg-teal-50/50 p-4 text-sm text-teal-900">
+                    {currentActivity.calloutsAudioUrl && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isSpeaking && speakingTarget === 'callouts') {
+                              stopSpeech();
+                              return;
+                            }
+                            stopSpeech();
+                            const a = new Audio(currentActivity.calloutsAudioUrl);
+                            questionAudioRef.current = a;
+                            setIsSpeaking(true);
+                            setSpeakingTarget('callouts');
+                            a.onended = () => {
+                              setIsSpeaking(false);
+                              setSpeakingTarget(null);
+                              questionAudioRef.current = null;
+                            };
+                            a.play()?.catch?.(() => {
+                              setIsSpeaking(false);
+                              setSpeakingTarget(null);
+                              questionAudioRef.current = null;
+                            });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-800 hover:bg-teal-50"
+                        >
+                          {isSpeaking && speakingTarget === 'callouts' ? (
+                            <><Square className="h-3 w-3 fill-current" /> Stop Notes</>
+                          ) : (
+                            <><Volume2 className="h-3.5 w-3.5" /> Read Notes</>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                    <ul className="space-y-2">
+                      {currentActivity.callouts.map((line, i) => (
+                        <li key={i} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /><span>{line}</span></li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 {(currentActivity.type === 'choice' || currentActivity.type === 'quiz') && (() => {
@@ -3040,6 +3546,25 @@ export default function LiteApp() {
                         ...prev,
                         [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
                       }));
+                      setPendingRemedial((prev) => {
+                        if (!prev[currentActivity.id]) return prev;
+                        const next = { ...prev };
+                        delete next[currentActivity.id];
+                        return next;
+                      });
+                    } else if (!remedialSession && currentActivity.remedialByOptionId?.[selectedId]) {
+                      const targetId = currentActivity.remedialByOptionId[selectedId];
+                      const misconceptionLabel =
+                        currentActivity.misconceptionLabelsByOptionId?.[selectedId] || 'Targeted Misconception';
+                      setPendingRemedial((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: { targetId, misconceptionLabel },
+                      }));
+                      recordEvent('misconception_remedial_offered', {
+                        activityId: currentActivity.id,
+                        selectedId,
+                        targetId,
+                      });
                     }
                     const fb =
                       currentActivity.feedbackByOptionId?.[selectedId] ||
@@ -3047,7 +3572,63 @@ export default function LiteApp() {
                         ? currentActivity.feedbackCorrect || currentActivity.explanation
                         : currentActivity.feedbackIncorrect || currentActivity.hint) ||
                       (isOk ? 'Correct!' : 'Not quite — try another option.');
-                    if (autoRead && fb) speakPlainText(fb);
+                    const fbAudio = currentActivity.feedbackAudioByOptionId?.[selectedId];
+                    const playQueuedDiffAudio = () => {
+                      const diffUrl = pendingDiffAudioRef.current;
+                      pendingDiffAudioRef.current = null;
+                      if (autoRead && diffUrl && typeof Audio !== 'undefined') {
+                        try {
+                          const da = new Audio(diffUrl);
+                          questionAudioRef.current = da;
+                          setIsSpeaking(true);
+                          setSpeakingTarget('difficulty');
+                          da.onended = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === da) questionAudioRef.current = null;
+                          };
+                          da.onerror = () => {
+                            setIsSpeaking(false);
+                            setSpeakingTarget(null);
+                            if (questionAudioRef.current === da) questionAudioRef.current = null;
+                          };
+                          da.play()?.catch?.(() => {});
+                        } catch {
+                          // ignore audio errors
+                        }
+                      }
+                    };
+                    if (autoRead && fbAudio && typeof Audio !== 'undefined') {
+                      stopSpeech();
+                      try {
+                        const a = new Audio(fbAudio);
+                        questionAudioRef.current = a;
+                        setIsSpeaking(true);
+                        setSpeakingTarget('feedback');
+                        a.onended = () => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                          playQueuedDiffAudio();
+                        };
+                        a.onerror = () => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                          playQueuedDiffAudio();
+                        };
+                        a.play()?.catch?.(() => {
+                          setIsSpeaking(false);
+                          setSpeakingTarget(null);
+                          questionAudioRef.current = null;
+                          playQueuedDiffAudio();
+                        });
+                      } catch {
+                        if (fb) speakPlainText(fb);
+                      }
+                    } else if (autoRead && fb) {
+                      speakPlainText(fb);
+                    }
                   };
 
                   const activeFbState = quizFeedback[currentActivity.id];
@@ -3061,6 +3642,7 @@ export default function LiteApp() {
 
                   return (
                     <div className="mt-4 space-y-2">
+                      <RecallToolsWidget key={currentActivity.id} activity={currentActivity} />
                       {(currentActivity.options || []).map((opt, idx) => {
                         const isPicked = selectedId === opt.id;
                         const optClass = isPicked
@@ -3100,7 +3682,7 @@ export default function LiteApp() {
                         </button>
                       )}
                       {activeFbState && (
-                        <p
+                        <div
                           role="status"
                           aria-live="polite"
                           className={`rounded-lg border p-3 text-xs leading-relaxed ${
@@ -3109,8 +3691,32 @@ export default function LiteApp() {
                               : 'border-amber-200 bg-amber-50 text-amber-950'
                           }`}
                         >
-                          {feedbackText}
-                        </p>
+                          <p>{feedbackText}</p>
+                          {activeFbState === 'err' && pendingRemedial[currentActivity.id] && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const rem = pendingRemedial[currentActivity.id];
+                                if (!rem) return;
+                                setRemedialSession({
+                                  activityId: rem.targetId,
+                                  returnActivityId: currentActivity.id,
+                                  returnStepIndex: stepIndex,
+                                  returnTitle: currentActivity.title || 'the main question',
+                                  misconceptionLabel: rem.misconceptionLabel,
+                                });
+                                triggerAdaptiveShift({
+                                  text: `Entering remedial refresher: ${rem.misconceptionLabel}.`,
+                                  tone: 'down',
+                                  cue: 'shift_down',
+                                });
+                              }}
+                              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700"
+                            >
+                              Enter Remedial Refresher <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   );
@@ -3289,6 +3895,15 @@ export default function LiteApp() {
             <p className="mt-2 text-sm text-slate-600">
               You completed all {totalSteps} steps of <strong>{activePackage.title}</strong> ({events.length} anonymous local events recorded).
             </p>
+            {activePackage.successCriteria && (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
+                <p className="font-bold uppercase tracking-wider text-emerald-800">Success Criteria Verified</p>
+                <p className="mt-1">
+                  {activePackage.successCriteria.summary ||
+                    'All required concepts and mastery thresholds completed.'}
+                </p>
+              </div>
+            )}
             {exportStatus && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
                 {exportStatus}

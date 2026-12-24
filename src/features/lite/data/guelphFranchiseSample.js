@@ -1,21 +1,24 @@
-import ep2M1HookAudio from '../assets/audio/ep2-m1-hook.mp3';
-import ep2TrailerAudio from '../assets/audio/ep2-trailer.mp3';
-import wyndhamMonologueAudio from '../assets/audio/wyndham-monologue.mp3';
-import wyndhamMeaningfulAudio from '../assets/audio/wyndham-meaningful.mp3';
-import wyndhamMotivationalAudio from '../assets/audio/wyndham-motivational.mp3';
-import wyndhamMultisensoryAudio from '../assets/audio/wyndham-multisensory.mp3';
-import wyndhamActiveAudio from '../assets/audio/wyndham-active.mp3';
-import wyndhamAppliedAudio from '../assets/audio/wyndham-applied.mp3';
-import wyndhamPeerAudio from '../assets/audio/wyndham-peer.mp3';
-import wyndhamCatchupIntroAudio from '../assets/audio/wyndham-catchup-intro.mp3';
-import canadaCompanyM1Audio from '../assets/audio/canada-company-m1.mp3';
-import canadaCompanyA1Audio from '../assets/audio/canada-company-a1.mp3';
-import speedRiverM1Audio from '../assets/audio/speed-river-m1.mp3';
-import speedRiverA1Audio from '../assets/audio/speed-river-a1.mp3';
-import johnGaltM1Audio from '../assets/audio/john-galt-m1.mp3';
-import johnGaltA1Audio from '../assets/audio/john-galt-a1.mp3';
-import radialFanM1Audio from '../assets/audio/radial-fan-m1.mp3';
-import radialFanA1Audio from '../assets/audio/radial-fan-a1.mp3';
+const AUDIO_BASE = 'https://storage.googleapis.com/crowdtutor-media/audio';
+const ep2M1HookAudio = `${AUDIO_BASE}/ep2-m1-hook.mp3`;
+const ep2TrailerAudio = `${AUDIO_BASE}/ep2-trailer-gemini.mp3`;
+const wyndhamMonologueAudio = `${AUDIO_BASE}/wyndham-monologue-gemini.mp3`;
+const wyndhamMeaningfulAudio = `${AUDIO_BASE}/wyndham-meaningful.mp3`;
+const wyndhamMotivationalAudio = `${AUDIO_BASE}/wyndham-motivational.mp3`;
+const wyndhamMultisensoryAudio = `${AUDIO_BASE}/wyndham-multisensory.mp3`;
+const wyndhamActiveAudio = `${AUDIO_BASE}/wyndham-active.mp3`;
+const wyndhamAppliedAudio = `${AUDIO_BASE}/wyndham-applied.mp3`;
+const wyndhamPeerAudio = `${AUDIO_BASE}/wyndham-peer.mp3`;
+const wyndhamCatchupIntroAudio = `${AUDIO_BASE}/wyndham-catchup-intro.mp3`;
+const canadaCompanyM1Audio = `${AUDIO_BASE}/canada-company-m1.mp3`;
+const canadaCompanyA1Audio = `${AUDIO_BASE}/canada-company-a1.mp3`;
+const speedRiverM1Audio = `${AUDIO_BASE}/speed-river-m1.mp3`;
+const speedRiverA1Audio = `${AUDIO_BASE}/speed-river-a1.mp3`;
+const johnGaltM1Audio = `${AUDIO_BASE}/john-galt-m1.mp3`;
+const johnGaltA1Audio = `${AUDIO_BASE}/john-galt-a1.mp3`;
+const radialFanM1Audio = `${AUDIO_BASE}/radial-fan-m1.mp3`;
+const radialFanA1Audio = `${AUDIO_BASE}/radial-fan-a1.mp3`;
+import { EPISODE_1_AUDIO } from './episode1Audio.js';
+import { CONCEPT_INTRO_AUDIO } from './conceptIntroAudio.js';
 // Auto-generated via gemini-4-hydrogen Writers' Room + 3x3 difficulty bank + gemini-3.8-flash-tts (en-CA)
 export const GUELPH_FRANCHISE_DEMO = {
   "schemaVersion": "2.1.0",
@@ -30,24 +33,128 @@ export const GUELPH_FRANCHISE_DEMO = {
   "packageId": "guelph-radial-gamble-demo",
   "version": 1,
   "title": "The Radial Gamble: Power, Limestone & Secrets of Downtown Guelph",
-  "subtitle": "2 Flagship Episodes · Grounded Documentary Demo (en-CA)",
+  "subtitle": "Season 1 Complete (3 Core Episodes) + Albion Preview · Grounded Documentary Demo (en-CA)",
   "isDemo": true,
   "overviewTrailer": {
     "audioUrl": ep2TrailerAudio,
-    "headline": "Why Gamble Everything on a European Fan in the Bush?",
-    "hookQuestion": "How did one unauthorized 1827 tree-felling spark downtown Guelph's street geometry—and separate hard history from Al Capone tunnel legends?",
+    "headline": "Grid or Gamble? Building a City from Scratch in the Mud",
+    "hookQuestion": "Imagine standing ankle-deep in cold mud inside a dense, rain-soaked forest in 1820s North America. Far away in Britain, investors have bought millions of wild acres here, expecting fast profits from neat, predictable rows of settler cabins. You have one afternoon, a soaked map, and a crew holding axes. Play it safe with a plain grid, or risk your career on a sweeping, European-style fan of streets? That single gamble in the mud will shape a town for centuries—and spark strange legends beneath its stones.",
     "teaserBeats": [
-      "Walk Wyndham Street's daring radial spine from the Speed River to St. George's Square.",
-      "Test your eye on the blind map before uncovering what London never approved.",
-      "Separate verified archives from local Prohibition smuggling rumours beneath the Albion."
+      "Step into a wild 1820s forest clearing before the town, streets, or legends even have names.",
+      "Test your eye on the blank river-bend map before uncovering the blueprint investors never approved.",
+      "Separate verified archives from underground legends beneath the town's old stone basements."
     ],
     "keyTakeaways": [
-      "Trace John Galt's 1827 fan blueprint and the power struggle behind Wyndham Street.",
+      "Discover why an ambitious town plan clashed with distant investors demanding fast, cheap lots.",
       "Distinguish confirmed historical evidence from unverified local legends."
     ],
     "estimatedMinutes": 12,
-    "cliffhanger": "Step into April 23, 1827—the rain is falling, and the axe is already swinging."
+    "cliffhanger": "First, take 30 seconds to step into the 1820s world—then grab an axe."
   },
+  "successCriteria": {
+    "requiredMediumCount": 4,
+    "requiredHardCount": 0,
+    "requireAllConcepts": true,
+    "summary": "Complete the 4 foundation cards and all 6 Wyndham Street stages, mastering at least 4 activities at Medium ◆ or Hard ★."
+  },
+  "remedialActivities": [
+    {
+      "id": "rem-canada-ledger-vs-fan",
+      "conceptId": "ent-canada-company",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: Shareholder Ledgers vs. Civic Showpieces",
+      "narrationText": "It is 1826, and you are sitting inside the Canada Company's London boardroom. The directors are not architects or conservationists—they are financiers who owe dividends to shareholders. Every irregular angle or untouched riverlot slows down how fast clerks can price and sell acreage.",
+      "prompt": "With shareholders watching the bottom line, what kind of town plan keeps the London board happy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Fast, cheap, uniform rectangular lots that sell predictably on paper"
+        },
+        {
+          "id": "b",
+          "label": "Expensive custom European plazas that take extra months to survey"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Exactly—now return to the frontier camp and apply that ledger logic.",
+        "b": "Custom European plazas cost more and slow sales—the exact reason London directors resist them."
+      }
+    },
+    {
+      "id": "rem-wyndham-grid-vs-radial",
+      "conceptId": "ep-wyndham-street",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: The Folding Fan's Centre Rib",
+      "narrationText": "It is April 23, 1827, and rain is soaking Galt's parchment. Picture a handheld folding fan laid over the mud: St. George's Square is the pivot, and Wyndham Street is the thick centre rib pointing straight uphill from the Speed River—not a side lane, and not a square checkerboard.",
+      "prompt": "Which role does Wyndham Street play in Galt's soaked drawing?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The angled central spine connecting the Speed River through St. George's Square uphill"
+        },
+        {
+          "id": "b",
+          "label": "A ninety-degree grid street ordered by London's directors"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Got it—head back to the main question and lock in your answer.",
+        "b": "Remember: London wanted the ninety-degree grid, while Galt is staking an angled radial spine."
+      }
+    },
+    {
+      "id": "rem-priory-etymology",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: Why Is It Called The Priory?",
+      "narrationText": "It is 1827 beside the Speed River. Despite the sound of the word 'Priory,' no monks or abbey stand in this clearing. The squared elm-log headquarters is named in honour of Charles Prior—the Canada Company agent supervising its construction.",
+      "prompt": "Who gives Guelph's first major log headquarters, The Priory, its name?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Charles Prior, the Canada Company agent overseeing its construction"
+        },
+        {
+          "id": "b",
+          "label": "A medieval order of monks who built a stone monastery in 1827"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Right! It honours Charles Prior—now return to the river bank and lock in your answer.",
+        "b": "No monastery stood here—'The Priory' is a playful nod to Canada Company agent Charles Prior."
+      }
+    },
+    {
+      "id": "rem-railway-vs-galt",
+      "conceptId": "ep-market-square-railway",
+      "phase": "meaningful",
+      "type": "choice",
+      "title": "Refresher: When Iron Tracks Cross a Crescent",
+      "narrationText": "It is 1856 in downtown Guelph. John Galt designed Market Square in 1827 as an open civic crescent for settlers and wagons. Now the Grand Trunk Railway refuses to skirt the edge of town—pushing its mainline right through the middle of Galt's public green space along Carden Street.",
+      "prompt": "How does the 1856 Grand Trunk Railway interact with Galt's 1827 Market Square?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It slices straight through Galt's public green space, forcing a collision between steam and civic design"
+        },
+        {
+          "id": "b",
+          "label": "It detours five miles outside the settlement to leave Market Square untouched"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Spot on—return to Carden Street and finish your call.",
+        "b": "The GTR ran straight through downtown along Carden Street, reshaping Market Square permanently."
+      }
+    }
+  ],
   "dropboxUrl": null,
   "telemetryRecipients": [],
   "concepts": [
@@ -879,13 +986,33 @@ export const GUELPH_FRANCHISE_DEMO = {
       ]
     },
     {
+      "id": "ep-speed-river-priory",
+      "title": "The Priory & Speed River: Elm Logs, Waterpower & Galt's Recall",
+      "season": 1,
+      "tier": 1,
+      "legendOrMysteryTag": "confirmed",
+      "prerequisites": [
+        "ep-wyndham-street"
+      ]
+    },
+    {
+      "id": "ep-market-square-railway",
+      "title": "Market Square & The Iron Cut: City Hall Meets the 1856 Railway",
+      "season": 1,
+      "tier": 1,
+      "legendOrMysteryTag": "confirmed",
+      "prerequisites": [
+        "ep-speed-river-priory"
+      ]
+    },
+    {
       "id": "ep-prohibition-tunnels-albion",
       "title": "Underground Rumors: Smuggling Tunnels, Al Capone, and the Albion Ghost",
       "season": 2,
       "tier": 2,
       "legendOrMysteryTag": "local_legend_unverified",
       "prerequisites": [
-        "ep-wyndham-street"
+        "ep-market-square-railway"
       ]
     }
   ],
@@ -1408,7 +1535,6 @@ export const GUELPH_FRANCHISE_DEMO = {
       "locale": "en-CA",
       "title": "Setting the Stage: Before You Reach Wyndham Street",
       "audioUrl": wyndhamCatchupIntroAudio,
-      "prompt": "It is 1827. Europe is engaged in a fierce race to settle Upper Canada—and in the rain beside the Speed River, one unauthorized swing of an axe is about to defy London. Before you step onto Wyndham Street itself, let's catch you up on four quick pieces of the puzzle: the land firm paying the bills, the river bend they've reached, the novelist calling the shots, and the European blueprint he's hiding.",
       "narrationText": "It is 1827. Europe is engaged in a fierce race to settle Upper Canada—and in the rain beside the Speed River, one unauthorized swing of an axe is about to defy London. Before you step onto Wyndham Street itself, let's catch you up on four quick pieces of the puzzle: the land firm paying the bills, the river bend they've reached, the novelist calling the shots, and the European blueprint he's hiding.",
       "callouts": [
         "Complete the 4 quick foundation cards (The Canada Company, Speed River Crossing, John Galt, and the Radial Fan Blueprint) to unlock the main Wyndham Street episode.",
@@ -1421,8 +1547,9 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "London Ledgers in the Bush",
-      "narrationText": "In 1826, a group of wealthy London investors formed a private land company to buy millions of acres of dense forest in Upper Canada, today's Ontario. Their directors back in Britain wanted quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. When the ledger sheets arrived in the muddy frontier camps, though, the company's own field manager stared at a blank map and tossed the plain surveyor's ruler aside.",
-      "prompt": "Predict what the London directors cared about most when approving a new town plan:",
+      "questionAudioUrl": canadaCompanyM1Audio,
+      "narrationText": "It is 1826. Across the Atlantic, Britain is racing to clear and settle the forests of Upper Canada, today's Ontario, and a group of wealthy London investors has just formed a private land company to buy millions of acres. Back in Britain, the directors want quick returns by chopping that bush into uniform, easy-to-sell rectangular town and farm lots as cheaply as possible. Out in the muddy frontier camps, though, the company's own field manager is staring at a blank map—and tossing the plain surveyor's ruler aside.",
+      "prompt": "Predict what the London directors care about most when approving a new town plan:",
       "options": [
         {
           "id": "a",
@@ -1438,6 +1565,14 @@ export const GUELPH_FRANCHISE_DEMO = {
         }
       ],
       "correctOptionId": "a",
+      "remedialByOptionId": {
+        "b": "rem-canada-ledger-vs-fan",
+        "c": "rem-canada-ledger-vs-fan"
+      },
+      "misconceptionLabelsByOptionId": {
+        "b": "Confusing London profit motives with civic prestige",
+        "c": "Assuming a land-sale firm wanted untouched reserves"
+      },
       "feedbackByOptionId": {
         "a": "Spot on. The British-backed Canada Company answered to shareholders who wanted orderly, low-cost land sales—setting up an inevitable clash with a field manager who craved grand design.",
         "b": "Not quite. The London board viewed Upper Canada through ledger books, prioritizing predictable, low-cost lot sales over expensive European showpieces.",
@@ -1450,7 +1585,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "If the Canada Company measured success in predictable lot sales, what tension would erupt when its superintendent built an angled European street fan?",
+      "questionAudioUrl": canadaCompanyA1Audio,
+      "prompt": "It is 1826, and the London board is tracking every acre in tidy ledgers. If the Canada Company measures success in predictable lot sales, what tension erupts when its superintendent builds an angled European street fan?",
       "options": [
         {
           "id": "a",
@@ -1478,8 +1614,9 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "April Stakes in the Cedar Bush",
-      "narrationText": "On April 23, 1827, a small survey crew hacked through thick maple and cedar forest to reach a stony bend along the Speed River in Upper Canada. Most frontier crews ignored the curve of the water and stamped straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watched their leader drive a stake into a gentle rise overlooking the river, as if pinning down the hub of a giant wheel.",
-      "prompt": "Predict what they were marking on that rise above the river:",
+      "questionAudioUrl": speedRiverM1Audio,
+      "narrationText": "It is April 23, 1827. Britain's frontier crews are pushing deeper into the Upper Canadian wilderness, and a small survey party has just hacked through thick maple and cedar to reach a stony bend along the Speed River. Most crews ignore the curve of the water and stamp straight north-south streets across hills and swamps alike. Standing above the rushing spring current, the crew watches their leader drive a stake into a gentle rise overlooking the river—as if pinning down the hub of a giant wheel.",
+      "prompt": "Predict what they are marking on that rise above the river:",
       "options": [
         {
           "id": "a",
@@ -1507,7 +1644,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "Why does placing St. George's Square on rising ground above the Speed River shape the streets built beside it?",
+      "questionAudioUrl": speedRiverA1Audio,
+      "prompt": "It is April 23, 1827, and the first stake is in the mud above the Speed River. Why does placing St. George's Square on rising ground above the river shape the streets built beside it?",
       "options": [
         {
           "id": "a",
@@ -1535,8 +1673,9 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "Stagecraft in the Mud",
-      "narrationText": "In the spring of 1827, a restless Scottish novelist stood ankle-deep in Upper Canadian mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expected a dutiful bureaucrat who would copy standard square-grid town maps and keep expenses down. Instead, the writer paced the felled maple trees like a theatre director, sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
-      "prompt": "Predict what this superintendent did before asking his London bosses for permission:",
+      "questionAudioUrl": johnGaltM1Audio,
+      "narrationText": "It is the spring of 1827. As Europe pours settlers into Upper Canada's dense timberlands, a restless Scottish novelist is standing ankle-deep in frontier mud, newly hired to oversee a massive British land settlement. Back in London, his bosses expect a dutiful bureaucrat who will copy standard square-grid town maps and keep expenses down. Instead, the writer is pacing the felled maple trees like a theatre director—sketching sweeping angled avenues radiating from a central square like the folds of an open fan.",
+      "prompt": "Predict what this superintendent does before asking his London bosses for permission:",
       "options": [
         {
           "id": "a",
@@ -1564,7 +1703,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "Knowing John Galt thought like a storyteller courting British elites, why did he name a flagship avenue Wyndham Street?",
+      "questionAudioUrl": johnGaltA1Audio,
+      "prompt": "It is 1827, and John Galt is treating this frontier clearing like a stage for British elites. Knowing he thinks like a storyteller courting powerful patrons, why does he name a flagship avenue Wyndham Street?",
       "options": [
         {
           "id": "a",
@@ -1592,7 +1732,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "meaningful",
       "type": "choice",
       "title": "Throwing Out the Checkerboard",
-      "narrationText": "Across 1820s North America, new frontier towns almost always grew on a simple checkerboard grid of identical square blocks. Surveyors loved grids because any clerk could slice up lots quickly without worrying about hills, rivers, or grand views. In 1827, though, one brand-new town plan in Upper Canada threw out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
+      "questionAudioUrl": radialFanM1Audio,
+      "narrationText": "It is 1827. Across North America, new frontier towns are growing on a simple checkerboard grid of identical square blocks—easy for any clerk to slice up without worrying about hills, rivers, or grand views. Here in Upper Canada, though, one brand-new town plan is throwing out the checkerboard, fanning wide angled avenues out from a central square like spokes toward the river.",
       "prompt": "Predict the biggest practical headache created by swapping a checkerboard grid for a radial fan:",
       "options": [
         {
@@ -1621,7 +1762,8 @@ export const GUELPH_FRANCHISE_DEMO = {
       "phase": "active",
       "type": "quiz",
       "title": "Read the Pattern",
-      "prompt": "When you walk up Wyndham Street toward St. George's Square, what core design idea from 1827 are you experiencing?",
+      "questionAudioUrl": radialFanA1Audio,
+      "prompt": "It is 1827, and the angled spokes are being cut into the bush. As you walk up Wyndham Street toward St. George's Square, what core design idea are you experiencing?",
       "options": [
         {
           "id": "a",
@@ -1650,13 +1792,12 @@ export const GUELPH_FRANCHISE_DEMO = {
       "type": "info",
       "isMonologue": true,
       "locale": "en-CA",
-      "title": "April 23, 1827: The St. George's Day Gamble",
-      "prompt": "It is April 23, 1827. Britain is hungry for Upper Canadian timber and farmland, and in the pouring rain beside the Speed River, axes are biting into a towering maple. John Galt is defying London—pacing out an unauthorized radial boulevard and crescent Market Square.",
-      "narrationText": "It is April 23, 1827. Britain is hungry for Upper Canadian timber and farmland, and in the pouring rain beside the Speed River, axes are biting into a towering maple. John Galt is defying London—pacing out an unauthorized radial boulevard and crescent Market Square.",
+      "title": "Grid or Gamble? Standing in the Mud",
+      "narrationText": "Now step into a pouring spring afternoon in that same forest clearing. Cold rain runs off your brim as axes bite into a towering maple beside a bend in the river. Back across the ocean, distant investors expect a straight, cheap checkerboard of lots. Yet the story-obsessed manager standing beside you refuses to draw a plain box—he wants a bold, radiating boulevard climbing toward a central town square.",
       "audioUrl": wyndhamMonologueAudio,
       "callouts": [
-        "Listen to the opening scene narration, or read along before stepping into the first question.",
-        "Notice how Galt's St. George's Day decision set up a clash between European civic ambition and London's demand for fast square lots."
+        "Notice the human tension before we introduce any names: fast, predictable profit versus an ambitious civic blueprint in the mud.",
+        "Next, we will fade in the real company, leader, and street geometry one piece at a time."
       ]
     },
     {
@@ -1687,6 +1828,16 @@ export const GUELPH_FRANCHISE_DEMO = {
         }
       ],
       "correctOptionId": "opt-central-spine",
+      "remedialByOptionId": {
+        "opt-frontier-grid": "rem-wyndham-grid-vs-radial",
+        "opt-edge-boundary": "rem-wyndham-grid-vs-radial",
+        "opt-surveyor-tribute": "rem-wyndham-grid-vs-radial"
+      },
+      "misconceptionLabelsByOptionId": {
+        "opt-frontier-grid": "Confusing Galt's radial fan with London's grid",
+        "opt-edge-boundary": "Mistaking the central spine for a flat perimeter lane",
+        "opt-surveyor-tribute": "Mistaking an aristocratic shield for a temporary track"
+      },
       "feedbackByOptionId": {
         "opt-central-spine": "Exactly right. Wyndham Street is the angled central radial spine anchoring Galt's fan-shaped plan from the Speed River through St. George's Square toward the hilltop—and naming it after the 4th Earl of Egremont is Galt's calculated gamble to protect his unauthorized layout from London.",
         "opt-frontier-grid": "Not quite. Galt is explicitly rejecting the monotonous ninety-degree frontier grid, and London's Canada Company Court of Directors never approved this radial design.",
@@ -2206,6 +2357,260 @@ export const GUELPH_FRANCHISE_DEMO = {
       "sceneClock": "Dusk"
     },
     {
+      "id": "ep-speed-river-priory-monologue",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "meaningful",
+      "type": "info",
+      "isMonologue": true,
+      "locale": "en-CA",
+      "title": "1827–1829: Squared Elm Logs Beside the Speed",
+      "narrationText": "It is late 1827. The rain from April has turned to crisp river mist along the west bank of the Speed River. Wagons rattle down the raw stump-cleared track toward a striking new log headquarters—squared elm timbers styled with pseudo-Ionic flair. Inside, settlers trade news, collect mail, and wait for Galt's next move. Outside, bills are piling up fast, and London's directors are losing patience.",
+      "callouts": [
+        "Listen to the opening scene narration before stepping into the first question.",
+        "Watch how Galt's ambition on the Speed River collides with the Canada Company's bottom line in 1829."
+      ]
+    },
+    {
+      "id": "ep-speed-river-priory-meaningful",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "meaningful",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "The Priory: Headquarters on the West Bank",
+      "narrationText": "It is 1827, and you are stepping through the timber doorway of The Priory on the west bank of the Speed River. Fresh elm shavings scent the air. Because this is the only substantial building for miles, it doubles as company offices, living quarters, a meeting hall, a temporary tavern, civic chambers, and Guelph's very first post office. A newly arrived settler blinks at the grand name carved on the ledger and assumes a religious monastery once stood here.",
+      "prompt": "Why does John Galt's squared elm-log headquarters bear the name 'The Priory'?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It honours Charles Prior, the Canada Company agent supervising its construction"
+        },
+        {
+          "id": "b",
+          "label": "It was converted from a seventeenth-century stone abbey standing beside the Speed River"
+        },
+        {
+          "id": "c",
+          "label": "It marks the private estate of London's Board of Trade"
+        }
+      ],
+      "correctOptionId": "a",
+      "remedialByOptionId": {
+        "b": "rem-priory-etymology",
+        "c": "rem-priory-etymology"
+      },
+      "misconceptionLabelsByOptionId": {
+        "b": "Assuming 'Priory' refers to a religious monastery",
+        "c": "Confusing a company field agent with London's Board of Trade"
+      },
+      "feedbackByOptionId": {
+        "a": "Spot on. Despite the monastic ring, The Priory honours Charles Prior, the Canada Company agent overseeing the build on the west bank of the Speed River.",
+        "b": "Not here—no stone abbey stood on the Speed River. 'The Priory' is named for Canada Company agent Charles Prior.",
+        "c": "Not quite. It serves as the Canada Company's operational hub on the Speed River and honours field agent Charles Prior."
+      }
+    },
+    {
+      "id": "ep-speed-river-priory-motivational",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "motivational",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "1829: Grand Building or Grounds for Recall?",
+      "narrationText": "It is 1829. Invoices for squared elm timbers, road-clearing crews, and The Priory itself are landing on desks in London. Back on the Speed River, settlers rely on the building for shelter, mail, and civic meetings—yet London directors see an unauthorized radial plan and runaway infrastructure bills.",
+      "prompt": "With shareholders demanding tighter spending, how do London's directors respond to Galt's infrastructure push in 1829?",
+      "options": [
+        {
+          "id": "a",
+          "label": "They dismiss Galt and recall him to England, ending his superintendency"
+        },
+        {
+          "id": "b",
+          "label": "They double his budget and authorize a limestone palace beside the river"
+        },
+        {
+          "id": "c",
+          "label": "They abandon the settlement and tear down The Priory immediately"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Yes. London recalls John Galt in 1829—though The Priory stays standing for nearly a century, serving later as William Allan's residence (1838) and even a railway station before its 1926 demolition.",
+        "b": "The opposite happens: London balks at Galt's infrastructure costs and recalls him to England in 1829.",
+        "c": "No—The Priory endures long after Galt's 1829 recall, surviving until May 4, 1926."
+      }
+    },
+    {
+      "id": "ep-speed-river-priory-active",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "active",
+      "type": "quiz",
+      "locale": "en-CA",
+      "title": "1838: From Company Hub to Mill Power",
+      "prompt": "It is 1838 along the Speed River, and entrepreneur William Allan has just purchased The Priory. Why does the surrounding riverbank matter so much to the town's next chapter?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The river's current powers Allan's Mill, turning grain processing into early industrial strength"
+        },
+        {
+          "id": "b",
+          "label": "The river is drained to build an underground highway beneath downtown"
+        },
+        {
+          "id": "c",
+          "label": "The riverbank is reserved solely for private sailing yachts"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Exactly. William Allan builds Allan's Mill beside the Speed River, turning Galt's founding riverbank into the engine of Guelph's early agrarian economy.",
+        "b": "No highway here—Allan harnesses the rushing Speed River to run Allan's Mill.",
+        "c": "The Speed River drives working industry, starting with grain processing at Allan's Mill."
+      }
+    },
+    {
+      "id": "ep-speed-river-priory-peer",
+      "conceptId": "ep-speed-river-priory",
+      "phase": "peer",
+      "type": "peer_commons",
+      "locale": "en-CA",
+      "title": "Defending The Priory's Legacy",
+      "narrationText": "It is 1829 as John Galt packs his trunks for England, looking back once more at the squared elm logs of The Priory reflecting in the Speed River.",
+      "prompt": "In 2–4 sentences, argue whether Galt's spending on The Priory was reckless overreach or essential nation-building for a brand-new settlement—mentioning at least one role the building played (post office, tavern, hall, or later mill/station link).",
+      "rubric": [
+        "Names at least one real function of The Priory (post office, meeting hall, tavern, or headquarters).",
+        "Weighs London shareholder cost control against frontier survival needs.",
+        "Ends with one open question for a classmate."
+      ],
+      "placeholder": "Galt's spending on The Priory looks bold because..."
+    },
+    {
+      "id": "ep-market-square-railway-monologue",
+      "conceptId": "ep-market-square-railway",
+      "phase": "meaningful",
+      "type": "info",
+      "isMonologue": true,
+      "locale": "en-CA",
+      "title": "1856: Steam, Limestone & The Iron Cut",
+      "narrationText": "It is 1856. Twenty-nine years after Galt's rain-soaked stake, downtown Guelph is roaring to life. Masons are hoisting dressed limestone blocks for William Thomas's grand new Renaissance Revival City Hall at Market Square. Just steps away, steel rails of the Grand Trunk Railway are driving straight through the heart of Galt's public green space along Carden Street—forcing civic idealism and steam-age speed into permanent collision.",
+      "callouts": [
+        "Notice how two 1856 icons rise side by side: limestone City Hall and the Grand Trunk Railway.",
+        "Ask yourself: does the railway rescue Galt's town plan or break it?"
+      ]
+    },
+    {
+      "id": "ep-market-square-railway-meaningful",
+      "conceptId": "ep-market-square-railway",
+      "phase": "meaningful",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "When Iron Slices the Crescent",
+      "narrationText": "It is 1856, and you are standing on Carden Street watching railway navvies hammer spikes into wooden ties. Behind you rises the scaffolding of the new limestone City Hall on Market Square—built for council chambers, a marketplace, a fire hall, and a courtroom. Ahead of you, the Grand Trunk Railway's mainline refuses to bend around town, carving straight across Galt's 1827 public green space.",
+      "prompt": "As the 1856 Grand Trunk Railway arrives in downtown Guelph, what happens to John Galt's original Market Square layout?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The railway cuts straight through downtown's public green space, permanently altering Market Square along Carden Street"
+        },
+        {
+          "id": "b",
+          "label": "The railway curves cleanly around the outer farmland five miles from downtown"
+        },
+        {
+          "id": "c",
+          "label": "Guelph cancels the railway so the crescent stays completely free of tracks"
+        }
+      ],
+      "correctOptionId": "a",
+      "remedialByOptionId": {
+        "b": "rem-railway-vs-galt",
+        "c": "rem-railway-vs-galt"
+      },
+      "misconceptionLabelsByOptionId": {
+        "b": "Assuming the GTR skirted the edge of town",
+        "c": "Assuming civic planners halted the 1856 mainline"
+      },
+      "feedbackByOptionId": {
+        "a": "Exactly. Rather than skirting town, the 1856 Grand Trunk Railway pushes straight through Galt's public green space, redefining Carden Street and Market Square forever.",
+        "b": "No—the GTR drives right through the heart of downtown along Carden Street instead of detouring outside town.",
+        "c": "Not at all: Guelph welcomes the railway's economic surge, even though its tracks sever parts of Galt's original square."
+      }
+    },
+    {
+      "id": "ep-market-square-railway-motivational",
+      "conceptId": "ep-market-square-railway",
+      "phase": "motivational",
+      "type": "choice",
+      "locale": "en-CA",
+      "title": "1856–1857: Building Civic Pride in Limestone",
+      "narrationText": "It is 1857, and scaffolding is coming down around Toronto architect William Thomas's new Renaissance Revival City Hall at Market Square. Locomotives hiss nearby on Carden Street. Town leaders want one unmistakable limestone anchor that proves Guelph is no longer a muddy frontier camp.",
+      "prompt": "What combination of civic roles does Guelph's 1856–1857 limestone City Hall bring under one roof at Market Square?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Municipal offices, a marketplace, a fire hall, and a courtroom"
+        },
+        {
+          "id": "b",
+          "label": "A private railway roundhouse and coal depot only"
+        },
+        {
+          "id": "c",
+          "label": "A Canada Company log tavern moved from The Priory"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Yes! William Thomas designs City Hall as a multi-use civic anchor—offices, market, fire hall, and courtroom—standing proudly beside the new railway corridor.",
+        "b": "No—the railway operates from its own station on Carden Street; City Hall is the town's multi-use civic heart.",
+        "c": "The Priory stands down by the Speed River; City Hall is a brand-new Renaissance Revival limestone landmark."
+      }
+    },
+    {
+      "id": "ep-market-square-railway-active",
+      "conceptId": "ep-market-square-railway",
+      "phase": "active",
+      "type": "quiz",
+      "locale": "en-CA",
+      "title": "From 1856 Depot to the 1911 Tower",
+      "prompt": "It is 1911 on Carden Street, and crowds gather beneath the towering brick-and-granite station replacing the modest 1856 Italianate depot. Why does the Grand Trunk Railway invest in this landmark station at 79 Carden Street?",
+      "options": [
+        {
+          "id": "a",
+          "label": "To handle booming passenger and freight volume and project corporate optimism in the urban core"
+        },
+        {
+          "id": "b",
+          "label": "To convert downtown Guelph into a quiet residential cul-de-sac"
+        },
+        {
+          "id": "c",
+          "label": "To dismantle the tracks running along Carden Street"
+        }
+      ],
+      "correctOptionId": "a",
+      "feedbackByOptionId": {
+        "a": "Spot on. By 1911, the modest 1856 station can no longer keep up, so the GTR builds the castle-like Romanesque/Italianate station at 79 Carden Street.",
+        "b": "Quite the opposite—it cements Carden Street as a bustling transit and financial corridor.",
+        "c": "The tracks stay active right alongside the new 1911 station tower."
+      }
+    },
+    {
+      "id": "ep-market-square-railway-peer",
+      "conceptId": "ep-market-square-railway",
+      "phase": "peer",
+      "type": "peer_commons",
+      "locale": "en-CA",
+      "title": "Forced Coexistence: Galt vs. The Grand Trunk",
+      "narrationText": "It is 1857 dusk over downtown Guelph. Steam curls past Carden Street toward the limestone dome of William Thomas's new City Hall.",
+      "prompt": "In 2–4 sentences, evaluate the trade-off of letting the 1856 Grand Trunk Railway slice through Market Square. Was the economic boom worth breaking Galt's original 1827 design?",
+      "rubric": [
+        "Contrasts Galt's 1827 civic design with the 1856 GTR right-of-way along Carden Street.",
+        "References City Hall (1856–1857) or the station corridor's commercial impact.",
+        "Invites a classmate to weigh in on modern downtown design."
+      ],
+      "placeholder": "Letting the 1856 railway cut across Market Square meant..."
+    },
+    {
       "id": "ep-prohibition-tunnels-albion-m2",
       "conceptId": "ep-prohibition-tunnels-albion",
       "phase": "motivational",
@@ -2413,3 +2818,253 @@ export const GUELPH_FRANCHISE_DEMO = {
     }
   ]
 };
+
+for (const c of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (CONCEPT_INTRO_AUDIO[c.id]) {
+    c.introAudioUrl = CONCEPT_INTRO_AUDIO[c.id];
+  }
+  for (const act of c.activities || []) {
+    if (EPISODE_1_AUDIO[act.id]) {
+      Object.assign(act, EPISODE_1_AUDIO[act.id]);
+    }
+  }
+}
+
+for (const list of [GUELPH_FRANCHISE_DEMO.activities, GUELPH_FRANCHISE_DEMO.remedialActivities]) {
+  for (const act of list || []) {
+    const audio = EPISODE_1_AUDIO[act.id];
+    if (!audio) continue;
+    Object.assign(act, audio);
+  }
+}
+
+// Convert Episode 1 to Just-in-Time (JIT) micro-concepts:
+// 1. Open directly on the core story (ep-wyndham-street-monologue), no pre-loaded backlog.
+// 2. Keep micro-concepts in `concepts[]` and trigger them via `jitMicroIds` right before
+//    the specific core activity that requires them.
+const JIT_MICRO_IDS = new Set([
+  'ent-canada-company',
+  'ent-speed-river-guelph',
+  'ent-john-galt',
+  'ent-radial-fan-plan',
+]);
+const ep1Concept = (GUELPH_FRANCHISE_DEMO.concepts || []).find((c) => c.id === 'ep-wyndham-street');
+if (ep1Concept) {
+  ep1Concept.prerequisites = [];
+}
+// Preserve remedial routing on JIT micro-concept activities moved from top-level activities[]
+const topLevelById = new Map((GUELPH_FRANCHISE_DEMO.activities || []).map((a) => [a.id, a]));
+for (const c of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (!JIT_MICRO_IDS.has(c.id)) continue;
+  for (const act of c.activities || []) {
+    const src = topLevelById.get(act.id);
+    if (src?.remedialByOptionId) {
+      act.remedialByOptionId = src.remedialByOptionId;
+      act.misconceptionLabelsByOptionId = src.misconceptionLabelsByOptionId;
+    }
+  }
+}
+GUELPH_FRANCHISE_DEMO.activities = (GUELPH_FRANCHISE_DEMO.activities || []).filter(
+  (a) => !a.isCatchupIntro && !JIT_MICRO_IDS.has(a.conceptId)
+);
+const JIT_ATTACHMENTS = {
+  'ep-wyndham-street-meaningful': {
+    jitMicroIds: ['ent-canada-company', 'ent-john-galt', 'ent-radial-fan-plan'],
+    jitEnterBridges: {
+      'ent-canada-company':
+        'Quick pause from the rain — before we answer, meet the London firm footing the bill: The Canada Company.',
+      'ent-john-galt':
+        'One more quick dossier — meet the novelist pacing these felled maples before making your call.',
+      'ent-radial-fan-plan':
+        'Before locking in your answer, take a quick look at the radial fan blueprint being staked in the mud.',
+    },
+    jitReturnBridges: {
+      'ent-canada-company':
+        'Back to April 23, 1827 — now that you know what London wants, step back into Wyndham Street.',
+      'ent-john-galt':
+        'Back to the mud on Wyndham Street — now make your call on Galt’s soaked blueprint.',
+      'ent-radial-fan-plan':
+        'Now that you see how the fan works, return to Wyndham Street and make your call.',
+    },
+  },
+  'ep-wyndham-street-multisensory': {
+    jitMicroIds: ['ent-speed-river-guelph'],
+    jitEnterBridges: {
+      'ent-speed-river-guelph':
+        'Quick pause before reading the map — zoom in on the Speed River bend where this clearing begins.',
+    },
+    jitReturnBridges: {
+      'ent-speed-river-guelph':
+        'Back to Wyndham Street — now trace that angled spine on the aerial map.',
+    },
+  },
+};
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (JIT_ATTACHMENTS[act.id]) {
+    Object.assign(act, JIT_ATTACHMENTS[act.id]);
+  }
+}
+
+// Slow-Fade World-Context Opening Micro-Concept (inserted before ep-wyndham-street-monologue)
+const WORLD_CONTEXT_CONCEPT = {
+  id: 'world-1820s-upper-canada-rush',
+  title: 'The 1820s Bush Gamble',
+  role: 'foundation',
+  introAudioUrl: CONCEPT_INTRO_AUDIO['world-1820s-upper-canada-rush'],
+  summary: 'Grounds newcomers in the 1820s British Atlantic land rush and dense Upper Canada forest before introducing specific names.',
+  activities: [],
+};
+const WORLD_CONTEXT_ACTIVITY = {
+  id: 'world-1820s-bush-gamble-intro',
+  conceptId: 'world-1820s-upper-canada-rush',
+  phase: 'meaningful',
+  type: 'info',
+  isMonologue: true,
+  locale: 'en-CA',
+  title: 'The 1820s Bush Gamble',
+  narrationText:
+    'In the late 1820s, Britain is flooded with restless veterans and families seeking new lives across the Atlantic. In Upper Canada—the dense, unmapped forest that will one day become Ontario—private land companies buy millions of acres to carve into cheap, predictable rectangular farm grids. Out here, trees are timber to be cleared, mud is the enemy, and every wasted day costs investors money.',
+  audioUrl: EPISODE_1_AUDIO['world-1820s-bush-gamble-intro']?.audioUrl,
+};
+if (!GUELPH_FRANCHISE_DEMO.concepts.some((c) => c.id === WORLD_CONTEXT_CONCEPT.id)) {
+  GUELPH_FRANCHISE_DEMO.concepts.unshift(WORLD_CONTEXT_CONCEPT);
+}
+if (!GUELPH_FRANCHISE_DEMO.activities.some((a) => a.id === WORLD_CONTEXT_ACTIVITY.id)) {
+  GUELPH_FRANCHISE_DEMO.activities.unshift(WORLD_CONTEXT_ACTIVITY);
+}
+
+// 3-Stage In-Browser NLP Peer Collaboration data for Episode 1 (`Talk It Over`)
+const PEER_COLLAB_UPGRADES = {
+  'ep-wyndham-street-peer': {
+    minInitialChars: 40,
+    minSynthesisChars: 50,
+    themeClusters: [
+      {
+        id: 'terrain_spine',
+        label: 'River Slope & Central Spine',
+        keywords: ['slope', 'hill', 'ridge', 'river', 'speed river', 'spine', 'wyndham', 'geometry', 'bend', 'fan', 'radial'],
+      },
+      {
+        id: 'london_ledgers',
+        label: 'London Ledgers & Shareholder Speed',
+        keywords: ['london', 'ledger', 'shareholder', 'investor', 'profit', 'dividend', 'cheap', 'grid', 'rectangle', 'rectangular', 'fast', 'cost'],
+      },
+      {
+        id: 'settler_morale',
+        label: 'Settler Survival & Civic Identity',
+        keywords: ['settler', 'morale', 'home', 'future', 'landmark', 'civic', 'square', 'pride', 'community', 'arrival', 'hope', 'permanent'],
+      },
+      {
+        id: 'indigenous_context',
+        label: 'Indigenous Land & Colonial Displacement',
+        keywords: ['indigenous', 'displacement', 'crown', 'treaty', 'stewardship', 'already', 'before', 'first nations', 'haudenosaunee', 'anishinaabe', 'mississaugas'],
+      },
+      {
+        id: 'aristocratic_shield',
+        label: 'Royal Branding & Political Cover',
+        keywords: ['royal', 'guelph', 'king', 'name', 'branding', 'european', 'shield', 'authority', 'politics', 'political', 'defy', 'fired'],
+      },
+    ],
+    peerResponses: [
+      {
+        id: 'peer-priya',
+        name: 'Priya N.',
+        role: 'Urban Geography',
+        themes: ['terrain_spine', 'settler_morale'],
+        text: 'Even before politics, the Speed River bend and the climb up to the limestone ridge made a rigid checkerboard feel unnatural. Putting Wyndham Street on an angled spine gave exhausted settlers an instant visual anchor from the crossing up to a shared square.',
+      },
+      {
+        id: 'peer-devon',
+        name: 'Devon K.',
+        role: 'Economic History',
+        themes: ['london_ledgers'],
+        text: 'From a shareholder’s desk in London, Galt’s gamble looks reckless. Straight rectangular lots are faster to survey, easier to price in a ledger, and quicker to sell—when cash is tight, a civic showpiece can sink a whole settlement before winter.',
+      },
+      {
+        id: 'peer-amara',
+        name: 'Amara T.',
+        role: 'Indigenous Studies',
+        themes: ['indigenous_context', 'london_ledgers'],
+        text: 'Whether the lines were radial fans or cheap London rectangles, both plans treated a living watershed as a blank page on a ledger. The real debate should also ask whose prior presence and stewardship were erased so investors could claim a fresh start.',
+      },
+      {
+        id: 'peer-liam',
+        name: 'Liam R.',
+        role: 'Political History',
+        themes: ['aristocratic_shield', 'settler_morale'],
+        text: 'Naming the clearing Guelph after the royal house wasn’t just flattery—it was Galt’s political shield. A dramatic European fan signaled to British officials and incoming families alike that this wasn’t a temporary logging camp, it was a permanent seat of authority.',
+      },
+    ],
+  },
+};
+
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (PEER_COLLAB_UPGRADES[act.id]) {
+    Object.assign(act, PEER_COLLAB_UPGRADES[act.id]);
+  }
+}
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  for (const act of concept.activities || []) {
+    if (PEER_COLLAB_UPGRADES[act.id]) {
+      Object.assign(act, PEER_COLLAB_UPGRADES[act.id]);
+    }
+  }
+}
+
+// Updated MMMAAP Framework metadata for Episode 1 `Remember` (active) & `Try It Out` (applied)
+const EP1_MODE_UPGRADES = {
+  'ep-wyndham-street-active': {
+    recallFormat: 'delayed_cue_mcq',
+    hideCueOnRecall: true,
+    sequenceSteps: [
+      'Anchor at the Speed River crossing',
+      'Line the angled central spine (Wyndham Street) up the slope',
+      'Pin the hub at St. George’s Square',
+      'Swing flanking corridors (Carden, Woolwich) and cross-axis (Macdonell)',
+    ],
+  },
+  'ep-wyndham-street-applied': {
+    simulationMeta: {
+      role: 'Field Superintendent (April 23, 1827)',
+      stakes: 'Lock the unapproved radial spine before dusk and London’s dispatch without breaking an exhausted crew.',
+      stageCount: 2,
+      iterationPrompt: 'If a decision fails, repair the exact geometric or political misconception and re-commit your order.',
+    },
+  },
+};
+for (const act of GUELPH_FRANCHISE_DEMO.activities) {
+  if (EP1_MODE_UPGRADES[act.id]) {
+    Object.assign(act, EP1_MODE_UPGRADES[act.id]);
+  }
+}
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  for (const act of concept.activities || []) {
+    if (EP1_MODE_UPGRADES[act.id]) {
+      Object.assign(act, EP1_MODE_UPGRADES[act.id]);
+    }
+  }
+}
+
+// Disputed-tag source-check TTS notes (brief Charon narration explaining what is disputed)
+const DISPUTED_AUDIO_NOTES = {
+  'ep-wyndham-street': {
+    disputedNote:
+      'Historians confirm the April 23, 1827 maple-felling ceremony, but dispute whether the radial street fan came from a handprint on a stump or a deliberate European-inspired blueprint.',
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-wyndham-street-gemini.mp3`,
+  },
+  'ep-speed-river-priory': {
+    disputedNote:
+      'Early archives confirm the Speed River crossing and settlement, while Charles Prior’s 1877 hand-on-the-stump origin story is disputed folklore.',
+    disputedAudioUrl: `${AUDIO_BASE}/disputed-ep-speed-river-priory-gemini.mp3`,
+  },
+};
+for (const concept of GUELPH_FRANCHISE_DEMO.concepts || []) {
+  if (DISPUTED_AUDIO_NOTES[concept.id]) {
+    Object.assign(concept, DISPUTED_AUDIO_NOTES[concept.id]);
+  }
+}
+for (const ep of GUELPH_FRANCHISE_DEMO.episodes || []) {
+  if (DISPUTED_AUDIO_NOTES[ep.id]) {
+    Object.assign(ep, DISPUTED_AUDIO_NOTES[ep.id]);
+  }
+}
