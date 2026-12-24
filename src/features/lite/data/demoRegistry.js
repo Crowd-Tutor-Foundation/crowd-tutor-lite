@@ -3,6 +3,7 @@ import { DBT_SKILLS_DEMO } from './dbtSkillsSample.js';
 import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
 import { MOON_LANDING_DEMO } from './moonLandingSample.js';
 import { MCDONALDS_ONBOARDING_DEMO } from './mcdonaldsSample.js';
+import { RED_MEAT_ETHICS_DEMO } from './redMeatSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -44,6 +45,14 @@ export const DEMO_REGISTRY = {
       'Step into your first Friday shift: lock down food safety & allergen protocols, master burger assembly & drive-thru rhythm, beat the Lunch Rush Simulator, and practice calm guest recovery.',
     ctaLabel: 'Play First Friday Rush (Crew Training)',
     pkg: MCDONALDS_ONBOARDING_DEMO,
+  },
+  'red-meat': {
+    slug: 'red-meat',
+    badge: 'Ethics, Science & Family Dialogue · Both Sides Steelmanned',
+    description:
+      'Step into an awkward Sunday dinner to examine global sustainability, family tradition vs. critical thinking, the Mediterranean diet, pig & cow intelligence, and pasture-raised counterarguments.',
+    ctaLabel: 'Play The Plate at the Table',
+    pkg: RED_MEAT_ETHICS_DEMO,
   },
 };
 
