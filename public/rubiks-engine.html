@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Interactive Rubik's Cube</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #1a1a1a; touch-action: none; width: 100vw; height: 100vh; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 0.75rem; }
+        .control-panel { pointer-events: auto; background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.12); }
+        .btn { transition: all 0.2s ease; }
+        .btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="text-slate-200 font-sans antialiased">
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <!-- Header -->
+        <div class="control-panel p-3.5 rounded-2xl max-w-xs w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-2.5">
+                <h1 class="text-base font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">Rubik's Engine</h1>
+                <button onclick="toggleInfo()" class="text-slate-400 hover:text-emerald-400 transition-colors p-1" title="Toggle Info">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+
+            <div id="info-panel" class="hidden mb-2.5 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700 text-xs text-slate-300 space-y-1">
+                <p>Swipe any face to rotate it. An arrow previews the direction and active slice glows.</p>
+                <p>Drag the background to orbit around the cube.</p>
+            </div>
+
+            <div class="flex gap-2 mb-2">
+                <button onclick="orientFaceDown('yellow')" class="btn flex-1 bg-slate-700 hover:bg-slate-600 py-1.5 rounded-xl text-xs font-semibold text-slate-200 border border-slate-600 flex justify-center items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> Yellow Down
+                </button>
+                <button onclick="orientFaceDown('white')" class="btn flex-1 bg-slate-700 hover:bg-slate-600 py-1.5 rounded-xl text-xs font-semibold text-slate-200 border border-slate-600 flex justify-center items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span> White Down
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="shuffleCube()" class="btn flex-1 bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-xl text-xs font-bold text-white shadow-lg shadow-emerald-900/50">Shuffle</button>
+                <button onclick="resetCube()" class="btn flex-1 bg-rose-600 hover:bg-rose-500 py-1.5 rounded-xl text-xs font-bold text-white shadow-lg shadow-rose-900/50">Reset</button>
+            </div>
+        </div>
+
+        <!-- Optional Guided Cue Pill (controlled via postMessage from Crowd Tutor Lite) -->
+        <div id="cue-banner" class="hidden control-panel self-center px-4 py-2 rounded-full text-xs font-bold text-emerald-300 shadow-xl"></div>
+    </div>
+
+    <!-- Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        let scene, camera, renderer, controls;
+        let cubeGroup, pivot;
+        let cubes = [];
+        const spacing = 1.05;
+
+        const COLORS = {
+            right: 0xB71234, left: 0xFF5800, up: 0xFFFFFF,
+            down: 0xFFD500, front: 0x009B48, back: 0x0046AD, core: 0x111111
+        };
+
+        let isAnimating = false;
+        let actionQueue = [];
+        const defaultSpeed = 300;
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let isDraggingFace = false;
+        let dragStartPointer = new THREE.Vector2();
+        let intersectedCube = null;
+        let intersectedFaceNormal = null;
+        let intersectPoint = null;
+        let swipeArrow = null;
+        let highlightedCubes = [];
+
+        let yellowCenterCube = null;
+        let whiteCenterCube = null;
+
+        function initApp() {
+            if (window.innerWidth === 0 || window.innerHeight === 0) {
+                setTimeout(initApp, 50);
+                return;
+            }
+            initScene();
+            buildCube();
+            setupInteraction();
+            animateLoop();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        window.toggleInfo = function() {
+            document.getElementById('info-panel').classList.toggle('hidden');
+        };
+
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x1a1a1a, 0.02);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            if (window.innerWidth < 768) {
+                camera.position.set(8.5, 7, 10);
+            } else {
+                camera.position.set(6, 5, 7);
+            }
+            camera.lookAt(scene.position);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.domElement.style.touchAction = 'none';
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(10, 20, 10);
+            scene.add(directionalLight);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enablePan = false;
+            controls.minDistance = 4;
+            controls.maxDistance = 15;
+
+            cubeGroup = new THREE.Group();
+            scene.add(cubeGroup);
+            pivot = new THREE.Group();
+            scene.add(pivot);
+
+            swipeArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 1.2, 0x00ffcc, 0.3, 0.2);
+            swipeArrow.visible = false;
+            swipeArrow.line.material.depthTest = false;
+            swipeArrow.cone.material.depthTest = false;
+            swipeArrow.renderOrder = 999;
+            scene.add(swipeArrow);
+
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function buildCube() {
+            cubes.forEach(c => cubeGroup.remove(c));
+            cubes = [];
+            yellowCenterCube = null;
+            whiteCenterCube = null;
+
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -1; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const materials = [
+                            new THREE.MeshPhongMaterial({ color: x === 1 ? COLORS.right : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: x === -1 ? COLORS.left : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: y === 1 ? COLORS.up : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: y === -1 ? COLORS.down : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: z === 1 ? COLORS.front : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: z === -1 ? COLORS.back : COLORS.core }),
+                        ];
+                        materials.forEach(m => { if (m.color.getHex() !== COLORS.core) m.shininess = 50; });
+                        const mesh = new THREE.Mesh(geometry, materials);
+                        mesh.position.set(x * spacing, y * spacing, z * spacing);
+                        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 })));
+                        if (x === 0 && y === -1 && z === 0) yellowCenterCube = mesh;
+                        if (x === 0 && y === 1 && z === 0) whiteCenterCube = mesh;
+                        cubeGroup.add(mesh);
+                        cubes.push(mesh);
+                    }
+                }
+            }
+        }
+
+        function setupInteraction() {
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', onPointerDown);
+            dom.addEventListener('pointermove', onPointerMove);
+            dom.addEventListener('pointerup', onPointerUp);
+            dom.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function updatePointer(e) {
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        }
+
+        function onPointerDown(e) {
+            if (isAnimating) return;
+            updatePointer(e);
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(cubes);
+            if (intersects.length > 0) {
+                isDraggingFace = true;
+                controls.enabled = false;
+                intersectedCube = intersects[0].object;
+                dragStartPointer.copy(pointer);
+                intersectPoint = intersects[0].point.clone();
+                intersectedFaceNormal = intersects[0].face.normal.clone().transformDirection(intersectedCube.matrixWorld).round();
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!isDraggingFace) return;
+            updatePointer(e);
+            updateVisualFeedback();
+        }
+
+        function onPointerUp() {
+            if (!isDraggingFace) return;
+            isDraggingFace = false;
+            controls.enabled = true;
+            clearHighlights();
+            if (swipeArrow) swipeArrow.visible = false;
+            const swipeVector = new THREE.Vector2().subVectors(pointer, dragStartPointer);
+            if (swipeVector.length() > 0.05) {
+                const pred = predictSwipe(swipeVector);
+                if (pred) queueRotation(pred.rotAxisStr, pred.layerValue, pred.dir, defaultSpeed);
+            }
+        }
+
+        function clearHighlights() {
+            highlightedCubes.forEach(cube => {
+                cube.material.forEach(m => { if (m.emissive) m.emissive.setHex(0x000000); });
+            });
+            highlightedCubes = [];
+        }
+
+        function updateVisualFeedback() {
+            const swipe2D = new THREE.Vector2().subVectors(pointer, dragStartPointer);
+            clearHighlights();
+            if (swipe2D.length() < 0.02) {
+                if (swipeArrow) swipeArrow.visible = false;
+                return;
+            }
+            const pred = predictSwipe(swipe2D);
+            if (!pred) return;
+            swipeArrow.setDirection(pred.physicalSwipeDir.normalize());
+            swipeArrow.position.copy(intersectPoint).add(intersectedFaceNormal.clone().multiplyScalar(0.05));
+            swipeArrow.visible = true;
+            const activeCubes = cubes.filter(cube => {
+                const pos = new THREE.Vector3();
+                cube.getWorldPosition(pos);
+                return Math.round(pos[pred.rotAxisStr] / spacing) === pred.layerValue;
+            });
+            activeCubes.forEach(cube => {
+                cube.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x444444); });
+                highlightedCubes.push(cube);
+            });
+        }
+
+        function predictSwipe(swipe2D) {
+            const N = intersectedFaceNormal;
+            if (!N) return null;
+            const orthogonalAxes = [];
+            if (Math.abs(N.x) < 0.5) orthogonalAxes.push(new THREE.Vector3(1, 0, 0));
+            if (Math.abs(N.y) < 0.5) orthogonalAxes.push(new THREE.Vector3(0, 1, 0));
+            if (Math.abs(N.z) < 0.5) orthogonalAxes.push(new THREE.Vector3(0, 0, 1));
+            const worldPos = intersectedCube.position;
+            const screenVectors = orthogonalAxes.map(axis => {
+                const p1 = worldPos.clone().project(camera);
+                const p2 = worldPos.clone().add(axis).project(camera);
+                return { axis, screenVec: new THREE.Vector2(p2.x - p1.x, p2.y - p1.y).normalize() };
+            });
+            let bestMatch = null;
+            let maxDot = -Infinity;
+            screenVectors.forEach(vec => {
+                const dot = swipe2D.dot(vec.screenVec);
+                if (Math.abs(dot) > maxDot) {
+                    maxDot = Math.abs(dot);
+                    bestMatch = { axis: vec.axis, dotProduct: dot };
+                }
+            });
+            if (!bestMatch) return null;
+            const swipeAxis = bestMatch.axis;
+            const cross = new THREE.Vector3().crossVectors(N, swipeAxis);
+            let rotAxisStr = 'x';
+            if (Math.abs(cross.y) > 0.5) rotAxisStr = 'y';
+            if (Math.abs(cross.z) > 0.5) rotAxisStr = 'z';
+            const layerValue = Math.round(intersectedCube.position[rotAxisStr] / spacing);
+            const dir = Math.sign(bestMatch.dotProduct) * Math.sign(cross[rotAxisStr]);
+            const physicalSwipeDir = swipeAxis.clone().multiplyScalar(Math.sign(bestMatch.dotProduct));
+            return { rotAxisStr, layerValue, dir, physicalSwipeDir };
+        }
+
+        function queueRotation(axis, value, dir, speed, isWholeCube = false) {
+            actionQueue.push({ axis, value, dir, speed, isWholeCube });
+            processQueue();
+        }
+
+        function processQueue() {
+            if (isAnimating || actionQueue.length === 0) return;
+            isAnimating = true;
+            const action = actionQueue.shift();
+            performRotation(action.axis, action.value, action.dir, action.speed, action.isWholeCube);
+        }
+
+        function performRotation(axis, value, dir, speed, isWholeCube) {
+            scene.updateMatrixWorld();
+            const activeCubes = isWholeCube
+                ? cubes
+                : cubes.filter(cube => {
+                    const pos = new THREE.Vector3();
+                    cube.getWorldPosition(pos);
+                    return Math.round(pos[axis] / spacing) === value;
+                });
+            activeCubes.forEach(cube => pivot.attach(cube));
+            const startAngle = pivot.rotation[axis];
+            const targetAngle = startAngle + (Math.PI / 2) * dir;
+            const startTime = performance.now();
+            function animate(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / speed, 1);
+                const ease = -(Math.cos(Math.PI * progress) - 1) / 2;
+                pivot.rotation[axis] = startAngle + (targetAngle - startAngle) * ease;
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    pivot.rotation[axis] = targetAngle;
+                    pivot.updateMatrixWorld();
+                    activeCubes.forEach(cube => {
+                        cubeGroup.attach(cube);
+                        cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                        cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                        cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                        const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                        euler.x = Math.round(euler.x / (Math.PI/2)) * (Math.PI/2);
+                        euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
+                        euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
+                        cube.quaternion.setFromEuler(euler);
+                    });
+                    pivot.rotation.set(0, 0, 0);
+                    isAnimating = false;
+                    processQueue();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.orientFaceDown = function(color) {
+            if (actionQueue.length > 0 || isAnimating) return;
+            const targetCube = color === 'yellow' ? yellowCenterCube : whiteCenterCube;
+            if (!targetCube) return;
+            const pos = new THREE.Vector3();
+            targetCube.getWorldPosition(pos);
+            const gx = Math.round(pos.x / spacing);
+            const gy = Math.round(pos.y / spacing);
+            const gz = Math.round(pos.z / spacing);
+            if (gy === -1) return;
+            if (gy === 1) { queueRotation('x', 0, 1, 200, true); queueRotation('x', 0, 1, 200, true); }
+            else if (gx === 1) queueRotation('z', 0, 1, 200, true);
+            else if (gx === -1) queueRotation('z', 0, -1, 200, true);
+            else if (gz === 1) queueRotation('x', 0, -1, 200, true);
+            else if (gz === -1) queueRotation('x', 0, 1, 200, true);
+        };
+
+        window.shuffleCube = function() {
+            if (actionQueue.length > 5) return;
+            const axes = ['x', 'y', 'z'];
+            const values = [-1, 0, 1];
+            const dirs = [-1, 1];
+            for (let i = 0; i < 20; i++) {
+                queueRotation(
+                    axes[Math.floor(Math.random() * axes.length)],
+                    values[Math.floor(Math.random() * values.length)],
+                    dirs[Math.floor(Math.random() * dirs.length)],
+                    60
+                );
+            }
+        };
+
+        window.resetCube = function() {
+            actionQueue = [];
+            isAnimating = false;
+            pivot.rotation.set(0, 0, 0);
+            buildCube();
+        };
+
+        // Bridge for Crowd Tutor Lite parent iframe
+        window.addEventListener('message', (event) => {
+            const msg = event.data;
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'rubiks:orient') window.orientFaceDown(msg.color);
+            if (msg.type === 'rubiks:shuffle') window.shuffleCube();
+            if (msg.type === 'rubiks:reset') window.resetCube();
+            if (msg.type === 'rubiks:cue') {
+                const banner = document.getElementById('cue-banner');
+                if (msg.text) {
+                    banner.textContent = msg.text;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+        });
+
+        function onWindowResize() {
+            setTimeout(() => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.position.set(window.innerWidth < 768 ? 8.5 : 6, window.innerWidth < 768 ? 7 : 5, window.innerWidth < 768 ? 10 : 7);
+                camera.lookAt(scene.position);
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }, 100);
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>

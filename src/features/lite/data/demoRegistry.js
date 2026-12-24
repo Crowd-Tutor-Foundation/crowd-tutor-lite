@@ -4,6 +4,7 @@ import { ROCKETS_GRADE4_DEMO } from './rocketsSample.js';
 import { MOON_LANDING_DEMO } from './moonLandingSample.js';
 import { MCDONALDS_ONBOARDING_DEMO } from './mcdonaldsSample.js';
 import { RED_MEAT_ETHICS_DEMO } from './redMeatSample.js';
+import { RUBIKS_CUBE_DEMO } from './rubiksSample.js';
 
 export const DEMO_REGISTRY = {
   wyndham: {
@@ -53,6 +54,14 @@ export const DEMO_REGISTRY = {
       'Serve on a global commission hearing five contested dockets: land/water math, cultural backlash, the Mediterranean diet, pig & cow cognition, and pasture-raised counterarguments.',
     ctaLabel: 'Play Commission on the Future Plate',
     pkg: RED_MEAT_ETHICS_DEMO,
+  },
+  rubiks: {
+    slug: 'rubiks',
+    badge: '3D Play & Pedagogy · Teach a 3-Year-Old',
+    description:
+      'Learn the Rubik’s Cube inside an interactive 3D engine with 3 switchable stories (Garden & Elevator, Animal Hide & Seek, Rhythm & Arrows), custom storybook art, and "Under the Fence → Through → Up!".',
+    ctaLabel: 'Play Little Hands, Big Cube',
+    pkg: RUBIKS_CUBE_DEMO,
   },
 };
 
