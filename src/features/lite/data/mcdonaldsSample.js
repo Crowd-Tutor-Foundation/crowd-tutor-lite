@@ -16,6 +16,7 @@
 function makePeer(id, conceptId, title, prompt, clusters, peers) {
   return {
     id,
+    audioUrl: `https://storage.googleapis.com/crowdtutor-media/audio/mc-${id}-gemini.mp3`,
     conceptId,
     phase: 'peer',
     type: 'peer_commons',
@@ -100,30 +101,35 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // 5 Core Concepts
     {
       id: 'ep-mc-opening-safety',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-ep-mc-opening-safety-gemini.mp3',
       nodeKind: 'core',
       title: 'Shift 1: Opening Prep & Food Safety',
       summary: 'Handwashing, temperature danger zone, raw/cooked separation, and allergen protocol.',
     },
     {
       id: 'ep-mc-kitchen-grill',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-ep-mc-kitchen-grill-gemini.mp3',
       nodeKind: 'core',
       title: 'Shift 2: Kitchen Basics & Burger Assembly',
       summary: 'Grill safety, clean tongs, holding times, and exact burger build sequence.',
     },
     {
       id: 'ep-mc-fries-drinks',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-ep-mc-fries-drinks-gemini.mp3',
       nodeKind: 'core',
       title: 'Shift 3: Fries, Drinks & Drive-Thru Speed',
       summary: 'Fry basket cadence, lid/napkin checks, and crisp headset order accuracy.',
     },
     {
       id: 'ep-mc-front-counter',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-ep-mc-front-counter-gemini.mp3',
       nodeKind: 'core',
       title: 'Shift 4: Front Counter & Peak Lunch Rush',
       summary: 'Balancing line speed, read-back accuracy, and warm greetings under peak volume.',
     },
     {
       id: 'ep-mc-upset-guest',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-ep-mc-upset-guest-gemini.mp3',
       nodeKind: 'core',
       title: 'Shift 5: Upset Guest Recovery & Closeout',
       summary: 'Using L.A.S.T. empathy recovery, knowing manager escalation triggers, and safe closeout.',
@@ -131,6 +137,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // 5 Grounded JIT Micro-Concepts
     {
       id: 'micro-danger-zone',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-micro-danger-zone-gemini.mp3',
       nodeKind: 'micro',
       title: 'Temperature Danger Zone (4°C–60°C)',
       summary: 'Why bacteria double rapidly between 4°C and 60°C (40°F–140°F).',
@@ -151,6 +158,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'micro-allergen-cross-contact',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-micro-allergen-cross-contact-gemini.mp3',
       nodeKind: 'micro',
       title: 'Allergen Cross-Contact vs. Clean Swap',
       summary: 'Why wiping a knife isn’t enough for severe allergies—fresh gloves and clean tools matter.',
@@ -171,6 +179,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'micro-burger-order',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-micro-burger-order-gemini.mp3',
       nodeKind: 'micro',
       title: 'Standard Assembly Rhythm',
       summary: 'Why wrapping tight, accurate builds in a fixed order speeds up rush lines.',
@@ -190,6 +199,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'micro-drive-thru-timers',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-micro-drive-thru-timers-gemini.mp3',
       nodeKind: 'micro',
       title: 'Order-to-Window Accuracy Rule',
       summary: 'Why a 3-second read-back beats a 90-second remake at the pickup window.',
@@ -209,6 +219,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'micro-last-framework',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-mc-micro-last-framework-gemini.mp3',
       nodeKind: 'micro',
       title: 'L.A.S.T. Guest Recovery',
       summary: 'Listen, Apologize, Solve, Thank—the calm 4-step pattern for upset guests.',
@@ -231,6 +242,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // ================= SHIFT 1: Opening Prep & Food Safety (All 6 Modes) =================
     {
       id: 'mc-s1-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s1-meaningful-gemini.mp3',
       conceptId: 'ep-mc-opening-safety',
       phase: 'meaningful',
       type: 'info',
@@ -242,6 +254,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s1-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s1-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s1-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s1-motivational-gemini.mp3',
       conceptId: 'ep-mc-opening-safety',
       phase: 'motivational',
       type: 'choice',
@@ -261,6 +278,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s1-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s1-multisensory-gemini.mp3',
       conceptId: 'ep-mc-opening-safety',
       phase: 'multisensory',
       type: 'fact_legend',
@@ -338,6 +356,12 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s1-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s1-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s1-active-b-gemini.mp3',
+        'c': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s1-active-c-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s1-active-gemini.mp3',
       conceptId: 'ep-mc-opening-safety',
       phase: 'active',
       type: 'quiz',
@@ -366,6 +390,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s1-applied',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s1-applied-gemini.mp3',
       conceptId: 'ep-mc-opening-safety',
       phase: 'applied',
       type: 'scaffold_tree',
@@ -427,6 +452,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // ================= SHIFT 2: Kitchen Basics & Burger Assembly (All 6 Modes) =================
     {
       id: 'mc-s2-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s2-meaningful-gemini.mp3',
       conceptId: 'ep-mc-kitchen-grill',
       phase: 'meaningful',
       type: 'info',
@@ -437,6 +463,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s2-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s2-motivational-gemini.mp3',
       conceptId: 'ep-mc-kitchen-grill',
       phase: 'motivational',
       type: 'choice',
@@ -454,6 +485,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s2-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s2-multisensory-gemini.mp3',
       conceptId: 'ep-mc-kitchen-grill',
       phase: 'multisensory',
       type: 'info',
@@ -463,6 +495,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s2-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s2-active-gemini.mp3',
       conceptId: 'ep-mc-kitchen-grill',
       phase: 'active',
       type: 'quiz',
@@ -488,6 +525,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s2-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s2-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s2-applied-gemini.mp3',
       conceptId: 'ep-mc-kitchen-grill',
       phase: 'applied',
       type: 'choice',
@@ -524,6 +566,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // ================= SHIFT 3: Fries, Drinks & Drive-Thru (All 6 Modes) =================
     {
       id: 'mc-s3-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s3-meaningful-gemini.mp3',
       conceptId: 'ep-mc-fries-drinks',
       phase: 'meaningful',
       type: 'info',
@@ -534,6 +577,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s3-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s3-motivational-gemini.mp3',
       conceptId: 'ep-mc-fries-drinks',
       phase: 'motivational',
       type: 'choice',
@@ -551,6 +599,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s3-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s3-multisensory-gemini.mp3',
       conceptId: 'ep-mc-fries-drinks',
       phase: 'multisensory',
       type: 'info',
@@ -560,6 +609,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s3-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s3-active-gemini.mp3',
       conceptId: 'ep-mc-fries-drinks',
       phase: 'active',
       type: 'quiz',
@@ -579,6 +633,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s3-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s3-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s3-applied-gemini.mp3',
       conceptId: 'ep-mc-fries-drinks',
       phase: 'applied',
       type: 'choice',
@@ -615,6 +674,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // ================= SHIFT 4: Front Counter & Peak Lunch Rush (All 6 Modes) =================
     {
       id: 'mc-s4-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s4-meaningful-gemini.mp3',
       conceptId: 'ep-mc-front-counter',
       phase: 'meaningful',
       type: 'info',
@@ -624,6 +684,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s4-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s4-motivational-gemini.mp3',
       conceptId: 'ep-mc-front-counter',
       phase: 'motivational',
       type: 'choice',
@@ -641,6 +706,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s4-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s4-multisensory-gemini.mp3',
       conceptId: 'ep-mc-front-counter',
       phase: 'multisensory',
       type: 'rush_sim',
@@ -649,6 +715,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s4-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s4-active-gemini.mp3',
       conceptId: 'ep-mc-front-counter',
       phase: 'active',
       type: 'quiz',
@@ -668,6 +739,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s4-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s4-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s4-applied-gemini.mp3',
       conceptId: 'ep-mc-front-counter',
       phase: 'applied',
       type: 'choice',
@@ -704,6 +780,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     // ================= SHIFT 5: Upset Guest Recovery & Closeout (All 6 Modes) =================
     {
       id: 'mc-s5-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s5-meaningful-gemini.mp3',
       conceptId: 'ep-mc-upset-guest',
       phase: 'meaningful',
       type: 'info',
@@ -714,6 +791,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s5-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s5-motivational-gemini.mp3',
       conceptId: 'ep-mc-upset-guest',
       phase: 'motivational',
       type: 'choice',
@@ -731,6 +813,7 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s5-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s5-multisensory-gemini.mp3',
       conceptId: 'ep-mc-upset-guest',
       phase: 'multisensory',
       type: 'info',
@@ -740,6 +823,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s5-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s5-active-gemini.mp3',
       conceptId: 'ep-mc-upset-guest',
       phase: 'active',
       type: 'quiz',
@@ -765,6 +853,11 @@ export const MCDONALDS_ONBOARDING_DEMO = {
     },
     {
       id: 'mc-s5-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/mc-fb-mc-s5-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/mc-mc-s5-applied-gemini.mp3',
       conceptId: 'ep-mc-upset-guest',
       phase: 'applied',
       type: 'choice',

@@ -480,6 +480,7 @@ export const MOON_LANDING_DEMO = {
 const MOON_MICRO_CONCEPTS = [
   {
     id: 'micro-apollo-agc',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-moon-micro-apollo-agc-gemini.mp3',
     nodeKind: 'micro',
     title: 'The 72 KB Apollo Computer',
     summary: 'How hand-woven rope memory and ground mainframes guided Apollo despite tiny onboard RAM.',
@@ -500,6 +501,7 @@ const MOON_MICRO_CONCEPTS = [
   },
   {
     id: 'micro-retroreflectors',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-moon-micro-retroreflectors-gemini.mp3',
     nodeKind: 'micro',
     title: 'Lunar Laser Mirrors',
     summary: 'Physical mirror arrays placed on the Moon that observatories worldwide still bounce lasers off today.',
@@ -520,6 +522,7 @@ const MOON_MICRO_CONCEPTS = [
   },
   {
     id: 'micro-watergate-trust',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-moon-micro-watergate-trust-gemini.mp3',
     nodeKind: 'micro',
     title: '1970s Institutional Distrust',
     summary: 'Why Watergate, the Pentagon Papers, and Vietnam primed the public to suspect official narratives.',
@@ -540,6 +543,7 @@ const MOON_MICRO_CONCEPTS = [
   },
   {
     id: 'micro-camera-exposure',
+      introAudioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/intro-moon-micro-camera-exposure-gemini.mp3',
     nodeKind: 'micro',
     title: 'Why Daylight Hides Stars',
     summary: 'Basic camera exposure physics explaining pitch-black skies with no visible stars in Apollo photos.',
@@ -578,6 +582,12 @@ const MOON_EXPANSION_ACTIVITIES = [
   // Ep 1 missing: motivational, applied, peer
   {
     id: 'moon-ep1-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep1-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep1-motivational-b-gemini.mp3',
+        'c': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep1-motivational-c-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep1-motivational-gemini.mp3',
     conceptId: 'ep-space-race-gambit',
     phase: 'motivational',
     type: 'choice',
@@ -598,6 +608,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep1-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep1-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep1-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep1-applied-gemini.mp3',
     conceptId: 'ep-space-race-gambit',
     phase: 'applied',
     type: 'choice',
@@ -616,6 +631,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep1-peer',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep1-peer-gemini.mp3',
     conceptId: 'ep-space-race-gambit',
     phase: 'peer',
     type: 'peer_commons',
@@ -640,6 +656,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   // Ep 2 missing: motivational, multisensory, active, peer
   {
     id: 'moon-ep2-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep2-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep2-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep2-motivational-gemini.mp3',
     conceptId: 'ep-sea-of-tranquility',
     phase: 'motivational',
     type: 'choice',
@@ -658,6 +679,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep2-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep2-multisensory-gemini.mp3',
     conceptId: 'ep-sea-of-tranquility',
     phase: 'multisensory',
     type: 'info',
@@ -668,6 +690,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep2-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep2-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep2-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep2-active-gemini.mp3',
     conceptId: 'ep-sea-of-tranquility',
     phase: 'active',
     type: 'quiz',
@@ -688,6 +715,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep2-peer',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep2-peer-gemini.mp3',
     conceptId: 'ep-sea-of-tranquility',
     phase: 'peer',
     type: 'peer_commons',
@@ -711,6 +739,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   // Ep 3 missing: motivational, multisensory, active, applied, peer
   {
     id: 'moon-ep3-motivational',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-motivational-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-motivational-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep3-motivational-gemini.mp3',
     conceptId: 'ep-birth-of-a-doubt',
     phase: 'motivational',
     type: 'choice',
@@ -729,6 +762,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep3-multisensory',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep3-multisensory-gemini.mp3',
     conceptId: 'ep-birth-of-a-doubt',
     phase: 'multisensory',
     type: 'info',
@@ -739,6 +773,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep3-active',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-active-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-active-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep3-active-gemini.mp3',
     conceptId: 'ep-birth-of-a-doubt',
     phase: 'active',
     type: 'quiz',
@@ -765,6 +804,11 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep3-applied',
+      feedbackAudioByOptionId: {
+        'a': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-applied-a-gemini.mp3',
+        'b': 'https://storage.googleapis.com/crowdtutor-media/audio/moon-fb-moon-ep3-applied-b-gemini.mp3',
+      },
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep3-applied-gemini.mp3',
     conceptId: 'ep-birth-of-a-doubt',
     phase: 'applied',
     type: 'choice',
@@ -783,6 +827,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep3-peer',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep3-peer-gemini.mp3',
     conceptId: 'ep-birth-of-a-doubt',
     phase: 'peer',
     type: 'peer_commons',
@@ -806,6 +851,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   // Ep 4 missing: meaningful, motivational, applied
   {
     id: 'moon-ep4-meaningful',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep4-meaningful-gemini.mp3',
     conceptId: 'ep-forensics-and-empathy',
     phase: 'meaningful',
     type: 'info',
@@ -816,6 +862,7 @@ const MOON_EXPANSION_ACTIVITIES = [
   },
   {
     id: 'moon-ep4-motivational',
+      audioUrl: 'https://storage.googleapis.com/crowdtutor-media/audio/moon-moon-ep4-motivational-gemini.mp3',
     conceptId: 'ep-forensics-and-empathy',
     phase: 'motivational',
     type: 'choice',
