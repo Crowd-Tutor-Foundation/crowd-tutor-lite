@@ -319,6 +319,35 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
             </button>
           </div>
 
+          {/* Live Continuous Story Narrator Card (narrates as you rotate!) */}
+          {activePreset?.storyLine && (
+            <div className="flex items-center gap-2.5 border-b border-slate-800/80 bg-slate-900/85 px-3.5 py-2 text-xs">
+              <p className="min-w-0 flex-1 leading-snug text-slate-100">
+                <span className="mr-1.5 rounded bg-teal-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-teal-300">
+                  {activePreset.label}
+                </span>
+                {activePreset.storyLine}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const synth = window.speechSynthesis;
+                    if (!synth) return;
+                    synth.cancel();
+                    const u = new SpeechSynthesisUtterance(activePreset.storyLine.replace(/[\u{1F300}-\u{1FAFF}]/gu, ''));
+                    u.rate = 0.96;
+                    synth.speak(u);
+                  } catch { /* ignore */ }
+                }}
+                aria-label="Read story step aloud"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-amber-300 hover:bg-slate-700"
+              >
+                <Volume2 className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           {/* Full-Bleed 3D Stage */}
           <div className="relative flex-1 overflow-hidden">
             <iframe

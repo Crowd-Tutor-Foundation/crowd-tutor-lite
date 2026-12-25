@@ -240,7 +240,7 @@ export const RUBIKS_CUBE_DEMO = {
       prompt: 'Open the full-screen 3D cube, follow the glowing gold arrow, and test the centered Peek Joystick!',
       rubiksStage: {
         presetId: 'warmup_lift_door',
-        presetOptions: ['warmup_lift_door', 'micro_equator_lift'],
+        presetOptions: ['warmup_lift_door', 'warmup_spin_roof', 'warmup_front_door'],
         imageUrl: daisyImg,
         imageAlt: 'Cheerful sunny cube waking up for a backyard adventure',
         orientDown: 'white',

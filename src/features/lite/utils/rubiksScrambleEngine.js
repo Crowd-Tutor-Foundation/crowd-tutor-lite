@@ -151,19 +151,39 @@ export function isSolved(cube) {
  * (so learners ALWAYS land straight on the intended micro-problem with zero random shuffles!)
  */
 export const VERIFIED_RUBIKS_PRESETS = {
-  // Level 0 (Warm-Up): Gentle single-turn situative orientation game before Daisy!
+  // Level 0 (Continuous Warm-Up Chapter — 3 gentle single-turn beats!)
   warmup_lift_door: {
     id: 'warmup_lift_door',
-    label: 'Warm-Up · Lift the Right Gate UP',
+    label: 'Warm-Up 1/3 · Lift the Right Gate',
+    storyLine: '🌅 Good morning! Follow the golden arc to lift the right garden gate UP and wake up the box.',
     orientDown: 'white',
     setupMoves: ["R'"],
     solutionMoves: ['R'],
     hintNotation: 'R',
   },
+  warmup_spin_roof: {
+    id: 'warmup_spin_roof',
+    label: 'Warm-Up 2/3 · Spin the Sunny Roof',
+    storyLine: '☁️ Nice! Now spin the top roof LEFT to look across the morning garden.',
+    orientDown: 'white',
+    setupMoves: ["U'"],
+    solutionMoves: ['U'],
+    hintNotation: 'U',
+  },
+  warmup_front_door: {
+    id: 'warmup_front_door',
+    label: 'Warm-Up 3/3 · Open the Front Door',
+    storyLine: '🚪 One last stretch! Turn the front door clockwise—then we plant our first White Daisy!',
+    orientDown: 'white',
+    setupMoves: ["F'"],
+    solutionMoves: ['F'],
+    hintNotation: 'F',
+  },
   // Rule 0 + Case 1: One edge on the side equator, parking spot protected
   micro_equator_lift: {
     id: 'micro_equator_lift',
-    label: 'Case 1 · Equator 1-Turn Lift',
+    label: 'Daisy 1/4 · Equator 1-Turn Lift',
+    storyLine: '🌼 Time to plant the White Daisy! A white petal waits on the middle row—lift it straight UP to Yellow.',
     orientDown: 'white',
     setupMoves: ["R'"],
     solutionMoves: ['R'],
@@ -172,7 +192,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   // Case 2: Awkward front-row sticker -> tilt front (F) to equator, then lift (R)
   micro_front_tilt: {
     id: 'micro_front_tilt',
-    label: 'Case 2 · Front-Tilt 2-Turn Trick',
+    label: 'Daisy 3/4 · Front-Tilt 2-Turn Trick',
+    storyLine: '😮 Tricky petal facing you! Turn the front door sideways to wake it up, then lift it UP to the sun.',
     orientDown: 'white',
     setupMoves: ["R'", "F'"],
     solutionMoves: ['F', 'R'],
@@ -181,7 +202,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   // Case 3: Hidden basement sticker -> double turn straight up to the roof!
   micro_basement_flip: {
     id: 'micro_basement_flip',
-    label: 'Case 3 · Basement 180° Elevator',
+    label: 'Daisy 4/4 · Basement 180° Elevator',
+    storyLine: '🏠 Last petal is hiding in the basement! Turn the front wall TWICE straight up to complete the Daisy.',
     orientDown: 'white',
     setupMoves: ['F2'],
     solutionMoves: ['F2'],
@@ -190,7 +212,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   // Rule 0: Empty parking spot first (spin U before lifting!)
   micro_empty_slot: {
     id: 'micro_empty_slot',
-    label: 'Rule 0 · Make an Empty Spot First',
+    label: 'Daisy 2/4 · Make an Empty Spot First',
+    storyLine: '🅿️ Don’t bump a planted petal! Spin the roof first to park an EMPTY spot, then lift the next petal UP.',
     orientDown: 'white',
     setupMoves: ["R'", "U'"],
     solutionMoves: ['U', 'R'],
@@ -200,6 +223,7 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_under_fence: {
     id: 'micro_under_fence',
     label: 'Under the Fence · Through · Up!',
+    storyLine: '🏡 Watch this corner critter: duck UNDER the fence, open the gate, sneak THROUGH, and hop UP into bed!',
     orientDown: 'white',
     setupMoves: ["R'", "D'", 'R', 'D'],
     solutionMoves: ["D'", "R'", 'D', 'R'],
@@ -209,6 +233,7 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_four_beat_dance: {
     id: 'micro_four_beat_dance',
     label: '4-Beat Dance · Up, Away, Down, Back',
+    storyLine: '🎶 Garden party! Dance the 4-beat rhythm: UP, AWAY, DOWN, BACK—watch everything click home!',
     orientDown: 'white',
     setupMoves: ['U', 'R', "U'", "R'"],
     solutionMoves: ['R', 'U', "R'", "U'"],
@@ -218,6 +243,7 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_yellow_cross_sandwich: {
     id: 'micro_yellow_cross_sandwich',
     label: 'Yellow Cross · Front-Door Sandwich',
+    storyLine: '🐟 Open the front door, dance Up-Away-Down-Back, and close the door to reveal the sunny cross!',
     orientDown: 'white',
     setupMoves: ['F', 'U', 'R', "U'", "R'", "F'"],
     solutionMoves: ['F', 'R', 'U', "R'", "U'", "F'"],
@@ -227,6 +253,7 @@ export const VERIFIED_RUBIKS_PRESETS = {
   medium_daisy_combo: {
     id: 'medium_daisy_combo',
     label: 'Medium · Two-Petal Mini-Combo',
+    storyLine: '🌟 Bonus garden combo! Use your empty-spot check and lift trick together to finish two petals in a row.',
     orientDown: 'white',
     setupMoves: ['L', "R'", "F'", "U'"],
     solutionMoves: ['U', 'F', 'R', "L'"],
@@ -236,6 +263,7 @@ export const VERIFIED_RUBIKS_PRESETS = {
   hard_full_challenge: {
     id: 'hard_full_challenge',
     label: 'Hard · Full Reproducible Challenge',
+    storyLine: '🏆 Master Gardener Challenge! Use every trick you learned (or tap Hint anytime for the golden arc).',
     orientDown: 'white',
     setupMoves: ['F', 'R', 'U', "L'", 'D', "B'", 'R2', "U'", 'F', "D'"],
     solutionMoves: ['D', "F'", 'U', 'R2', 'B', "D'", 'L', "U'", "R'", "F'"],
