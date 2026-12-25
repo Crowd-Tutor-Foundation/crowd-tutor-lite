@@ -387,13 +387,14 @@
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                const camOutDir = camera.position.clone().sub(pos).normalize();
-                // Orient curved arc so local +X = swipe direction and local +Y bows outward toward camera!
+                // Push straight out along the PURE front-face normal (no sideways X drift!)
+                // so the curved arc tracks dead-center directly over the front-face column/row.
+                const faceOut = basis.frontVec.clone().normalize();
                 const xAxis = hintDirVec.clone().normalize();
-                const zAxis = new THREE.Vector3().crossVectors(xAxis, camOutDir).normalize();
+                const zAxis = new THREE.Vector3().crossVectors(xAxis, faceOut).normalize();
                 const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
                 const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
-                hintBasePos = pos.clone().add(camOutDir.clone().multiplyScalar(1.42));
+                hintBasePos = pos.clone().add(faceOut.clone().multiplyScalar(0.62));
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.quaternion.setFromRotationMatrix(basisMat);
                 hintArrow.visible = true;
