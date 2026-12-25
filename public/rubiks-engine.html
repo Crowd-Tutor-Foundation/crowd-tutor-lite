@@ -751,6 +751,21 @@
             if (msg.type === 'rubiks:cue') setCue(msg.text || '');
             if (msg.type === 'rubiks:hint') handleHint(msg.spec);
             if (msg.type === 'rubiks:clearHint') clearHint();
+            if (msg.type === 'rubiks:peekDelta') {
+                isPeekingCamera = true;
+                cameraTween = null;
+                const spherical = new THREE.Spherical().setFromVector3(camera.position);
+                spherical.theta -= Number(msg.dx || 0) * 0.011;
+                spherical.phi = Math.max(0.22, Math.min(Math.PI - 0.22, spherical.phi - Number(msg.dy || 0) * 0.011));
+                camera.position.setFromSpherical(spherical);
+                camera.lookAt(scene.position);
+            }
+            if (msg.type === 'rubiks:peekEnd') {
+                isPeekingCamera = false;
+                if (snapBackEnabled) {
+                    startCameraSnap(getHomeCameraPos(snapCornerIndex), 260);
+                }
+            }
             if (msg.type === 'rubiks:snapLeft') {
                 snapCornerIndex = (snapCornerIndex + 3) % 4;
                 startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);

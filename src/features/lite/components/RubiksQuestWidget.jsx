@@ -71,6 +71,8 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   const [solvedBanner, setSolvedBanner] = useState('');
   const [completedPresetIds, setCompletedPresetIds] = useState({});
   const fullIframeRef = useRef(null);
+  const peekDragRef = useRef(null);
+  const [isPeeking, setIsPeeking] = useState(false);
 
   const stage = activity?.rubiksStage || {};
   const availablePresets = (Array.isArray(stage.presetOptions) && stage.presetOptions.length > 0
@@ -164,6 +166,27 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   const triggerDemoMove = () => {
     if (!canDemoMove) return;
     sendToCube({ type: 'rubiks:demoMove', notation: String(currentStep.notation).trim() });
+  };
+
+  const handlePeekDown = (e) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    peekDragRef.current = { x: e.clientX, y: e.clientY };
+    setIsPeeking(true);
+  };
+
+  const handlePeekMove = (e) => {
+    if (!peekDragRef.current) return;
+    const dx = e.clientX - peekDragRef.current.x;
+    const dy = e.clientY - peekDragRef.current.y;
+    peekDragRef.current = { x: e.clientX, y: e.clientY };
+    sendToCube({ type: 'rubiks:peekDelta', dx, dy });
+  };
+
+  const handlePeekUp = () => {
+    if (!peekDragRef.current) return;
+    peekDragRef.current = null;
+    setIsPeeking(false);
+    sendToCube({ type: 'rubiks:peekEnd' });
   };
 
   const stepBeat = (delta) => {
@@ -409,6 +432,25 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 </button>
               </div>
             )}
+
+            {/* Dedicated Thumb Peek Swipe Pad (prevents accidental cube turns!) */}
+            <div
+              role="application"
+              aria-label="Dedicated peek swipe pad — drag to look around the cube, release to snap back"
+              onPointerDown={handlePeekDown}
+              onPointerMove={handlePeekMove}
+              onPointerUp={handlePeekUp}
+              onPointerCancel={handlePeekUp}
+              className={`flex h-12 w-full touch-none select-none items-center justify-center rounded-xl border text-xs font-extrabold transition ${
+                isPeeking
+                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                  : 'border-slate-700 bg-slate-800/90 text-slate-300'
+              }`}
+            >
+              {isPeeking
+                ? 'Peeking… Release to snap back'
+                : '⇄  Peek Pad — Swipe here to look around (no accidental turns)'}
+            </div>
 
             {/* Corner-Snap & Peek Row */}
             <div className="flex flex-wrap items-center justify-between gap-1.5">
