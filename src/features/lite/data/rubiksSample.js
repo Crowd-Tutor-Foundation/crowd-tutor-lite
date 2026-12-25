@@ -107,6 +107,13 @@ export const RUBIKS_CUBE_DEMO = {
   remedialActivities: [],
   concepts: [
     {
+      id: 'ep-rk-warmup',
+      title: 'Level 0: Wake Up the Magic Box',
+      role: 'core',
+      nodeKind: 'core',
+      summary: 'A zero-pressure warm-up story teaching swipes, the Peek Stick, and gold hint arrows before colour matching begins.',
+    },
+    {
       id: 'ep-rk-daisy',
       title: 'Level 1: The White Daisy & Sunny Center',
       role: 'core',
@@ -190,6 +197,152 @@ export const RUBIKS_CUBE_DEMO = {
     },
   ],
   activities: [
+    // =========================================================================
+    // LEVEL 0: ep-rk-warmup (Continuous Backyard Adventure Opening!)
+    // =========================================================================
+    {
+      id: 'rk-l0-meaningful',
+      conceptId: 'ep-rk-warmup',
+      phase: 'meaningful',
+      type: 'info',
+      isMonologue: true,
+      title: 'Chapter 0: The Sleepy Garden Box',
+      narrationText:
+        'Good morning! Before we plant any flowers in our Backyard Adventure, our magic cube box needs a tiny stretch. Nobody is matching colours yet—just wake up the right gate, spin the sunny roof, and peek behind with the joystick!',
+      sources: [{ title: 'You Can Do The Cube — First Turns Guide', url: 'https://www.youcandothecube.com/solve-it/3-x-3-solution' }],
+    },
+    {
+      id: 'rk-l0-motivational',
+      conceptId: 'ep-rk-warmup',
+      phase: 'motivational',
+      type: 'choice',
+      jitMicroIds: ['micro-center-pieces'],
+      title: 'Why Play a Warm-Up Before the Daisy?',
+      prompt: 'What happens when a 3-year-old tries 3 silly wake-up turns BEFORE hearing any colour-matching rules?',
+      options: [
+        { id: 'a', label: 'Their fingers learn how swipes, arrows, and peeking feel—so Level 1 feels easy and fun!' },
+        { id: 'b', label: 'It permanently locks the yellow center' },
+        { id: 'c', label: 'It turns the cube into a triangle' },
+      ],
+      correctOptionId: 'a',
+      feedbackByOptionId: {
+        a: 'Classic invisible tutorial! Controls first, puzzle rules second = confident smiles.',
+        b: 'Centers are always fixed—warm-ups simply build smooth finger confidence.',
+        c: 'Still a 3×3 cube, just way more welcoming!',
+      },
+    },
+    {
+      id: 'rk-l0-multisensory',
+      conceptId: 'ep-rk-warmup',
+      phase: 'multisensory',
+      type: 'rubiks_quest',
+      title: 'Play Level 0: Wake Up the Magic Gate!',
+      prompt: 'Open the full-screen 3D cube, follow the glowing gold arrow, and test the centered Peek Joystick!',
+      rubiksStage: {
+        presetId: 'warmup_lift_door',
+        presetOptions: ['warmup_lift_door', 'micro_equator_lift'],
+        imageUrl: daisyImg,
+        imageAlt: 'Cheerful sunny cube waking up for a backyard adventure',
+        orientDown: 'white',
+        completeLabel: 'Box Awake! Time to Plant the Daisy!',
+        narratives: {
+          garden: {
+            title: 'Wake Up the Garden Gate!',
+            script: '"Good morning, Magic Box! Follow the golden arrow to lift the right garden gate UP—then wiggle the Peek Stick to peek behind!"',
+            steps: [
+              { beatLabel: 'Lift Gate ↑', arrow: 'up', notation: 'R' },
+              { beatLabel: 'Peek Behind', arrow: 'right', notation: 'peek' },
+              { beatLabel: 'Back Home!', arrow: 'left', notation: 'snap' },
+              { beatLabel: 'Ready! ✓', arrow: 'up', notation: 'win' },
+            ],
+          },
+          animal: {
+            title: 'Stretch the Sleepy Puppy Box!',
+            script: '"Yawn! Lift the puppy door UP! Wiggle the Peek Stick to check if anyone’s hiding behind the bush!"',
+            steps: [
+              { beatLabel: 'Lift Door ↑', arrow: 'up', notation: 'R' },
+              { beatLabel: 'Peek!', arrow: 'right', notation: 'peek' },
+              { beatLabel: 'Snap Back', arrow: 'left', notation: 'snap' },
+              { beatLabel: 'Wag Tail!', arrow: 'cw', notation: 'win' },
+            ],
+          },
+          rhythm: {
+            title: 'Swipe · Peek · Smile!',
+            script: '"One easy swipe UP following the bright arrow. Wiggle the stick, let go, watch it snap right back!"',
+            steps: [
+              { beatLabel: 'Swipe ↑', arrow: 'up', notation: 'R' },
+              { beatLabel: 'Peek Stick', arrow: 'right', notation: 'peek' },
+              { beatLabel: 'Let Go', arrow: 'left', notation: 'snap' },
+              { beatLabel: 'High Five!', arrow: 'up', notation: 'win' },
+            ],
+          },
+        },
+      },
+      sources: [{ title: 'You Can Do The Cube — First Turns', url: 'https://www.youcandothecube.com/solve-it/3-x-3-solution' }],
+    },
+    {
+      id: 'rk-l0-active',
+      conceptId: 'ep-rk-warmup',
+      phase: 'active',
+      type: 'choice',
+      hideCueOnRecall: true,
+      elaborativeCue: 'Swipe ON the cube to turn walls; drag the centered Peek Joystick to look behind without accidental turns!',
+      title: 'Quick Recall: Which Control Looks Behind?',
+      prompt: 'If you want to peek at the back of the cube without accidentally twisting a row, what should your thumb drag?',
+      options: [
+        { id: 'a', label: 'The circular Peek Joystick in the bottom center!' },
+        { id: 'b', label: 'Swipe straight across the middle of the green face' },
+        { id: 'c', label: 'Close your eyes and shake the phone' },
+      ],
+      correctOptionId: 'a',
+      feedbackByOptionId: {
+        a: 'Nailed it! Cube turns walls, Peek Stick peeks around—zero accidental scrambles!',
+        b: 'Swiping on the cube turns that slice—use the Peek Stick to look around.',
+        c: 'Save shaking for confetti celebrations!',
+      },
+    },
+    {
+      id: 'rk-l0-applied',
+      conceptId: 'ep-rk-warmup',
+      phase: 'applied',
+      type: 'choice',
+      simulationMeta: {
+        role: 'Adventure Host',
+        setting: 'First 60 Seconds With a 3-Year-Old',
+        goal: 'Celebrate tiny wins before starting the Daisy',
+      },
+      title: 'Applied Warm-Up: Accidental Wrong Turn!',
+      prompt: 'During warm-up, your 3-year-old accidentally twists the wrong row. What magical feature saves the day without scolding?',
+      options: [
+        { id: 'a', label: 'Tap Hint—the gold arrow automatically points to the exact undo turn!' },
+        { id: 'b', label: 'Restart the entire app from scratch' },
+        { id: 'c', label: 'Give up on the cube forever' },
+      ],
+      correctOptionId: 'a',
+      feedbackByOptionId: {
+        a: 'Self-healing hints turn every slip into a calm, empowering comeback!',
+        b: 'No reset needed—just follow the gold undo arrow or tap ↺!',
+        c: 'With warm-up play, mistakes are literally part of the giggle!',
+      },
+    },
+    makePeer(
+      'rk-l0-peer',
+      'ep-rk-warmup',
+      'Talk It Over: Does One Continuous Story Help?',
+      'Now that the cube wakes up right before planting the Daisy, riding the Elevator, sneaking Under the Fence, dancing, and feeding the Fish—did one continuous backyard story feel better than isolated drills?',
+      [
+        { id: 'story', label: 'Continuous story wins', keywords: ['story', 'adventure', 'garden', 'chapter', 'connected', 'kid'] },
+        { id: 'warmup', label: 'Warm-up removes fear', keywords: ['warm', 'easy', 'first', 'peek', 'swipe', 'arrow'] },
+        { id: 'season2', label: 'Keep competition for later', keywords: ['speed', 'timer', 'competition', 'later', 'adult', 'season'] },
+      ],
+      [
+        { id: 'p1', name: 'Sam', stance: 'Story arc rocks', text: 'Waking the box up and ending with a Sunset Rainbow feels like reading a favourite picture book together!' },
+        { id: 'p2', name: 'Maya', stance: 'Peek stick win', text: 'Starting with just 1 swipe + the Peek Stick eliminated accidental turns completely.' },
+        { id: 'p3', name: 'Devon', stance: 'Save timer for S2', text: 'Keeping speedcubing competition drama for Season 2 keeps Season 1 totally joyful for toddlers.' },
+        { id: 'p4', name: 'Leila', stance: 'Ready to plant!', text: 'Now when Level 1 says "plant the Daisy," hands already know the exact magic box!' },
+      ]
+    ),
+
     // =========================================================================
     // LEVEL 1: ep-rk-daisy
     // =========================================================================

@@ -116,6 +116,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
       if (event.data?.type !== 'rubiks:solved') return;
       const curIdx = availablePresets.findIndex((p) => p.id === activePreset?.id);
       setCompletedPresetIds((prev) => ({ ...prev, [activePreset?.id]: true }));
+      try { navigator.vibrate?.([20, 40, 25]); } catch { /* ignore */ }
       const nextPreset = curIdx >= 0 && curIdx < availablePresets.length - 1 ? availablePresets[curIdx + 1] : null;
       if (nextPreset) {
         setSolvedBanner(`🎉 Solved! Advancing to ${nextPreset.label}...`);
@@ -330,8 +331,10 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
             />
             {solvedBanner && (
               <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]">
-                <div className="w-full max-w-xs space-y-3 rounded-3xl border border-emerald-400/70 bg-slate-900/95 p-5 text-center shadow-2xl">
-                  <div className="text-3xl">🎉</div>
+                <div className="relative w-full max-w-xs space-y-3 overflow-hidden rounded-3xl border border-emerald-400/70 bg-slate-900/95 p-5 text-center shadow-2xl">
+                  <div className="flex justify-center gap-2 text-2xl animate-bounce" aria-hidden="true">
+                    <span>🎉</span><span>⭐</span><span>🎊</span>
+                  </div>
                   <div className="text-sm font-extrabold text-emerald-300">{solvedBanner}</div>
                   <div className="text-[11px] font-semibold text-slate-400">
                     Progress: {Object.keys(completedPresetIds).length} / {availablePresets.length} micro-steps solved
