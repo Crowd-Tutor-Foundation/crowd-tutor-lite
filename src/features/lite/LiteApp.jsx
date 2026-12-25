@@ -271,6 +271,13 @@ export default function LiteApp() {
   const pendingDiffAudioRef = useRef(null);
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
+  const unlockAllMode = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('unlock') === 'all';
+    } catch {
+      return false;
+    }
+  }, []);
   const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
@@ -1191,6 +1198,7 @@ export default function LiteApp() {
 
   const isActivitySatisfied = (act) => {
     if (!act) return false;
+    if (unlockAllMode) return true;
     // Check base activity AND any nested `byDifficulty` bank items (whose runtime IDs differ from `act.id`!)
     if (act.byDifficulty && typeof act.byDifficulty === 'object') {
       const bankItems = ['easy', 'medium', 'hard'].flatMap((d) => {
