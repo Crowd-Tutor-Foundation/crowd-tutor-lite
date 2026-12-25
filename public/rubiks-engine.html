@@ -122,9 +122,9 @@
 
         function getHomeRadius() {
             const minDim = Math.min(window.innerWidth, window.innerHeight);
-            if (minDim < 360) return 7.9;
-            if (minDim < 520) return 7.3;
-            return 6.8;
+            if (minDim < 360) return 8.9;
+            if (minDim < 520) return 8.2;
+            return 7.4;
         }
 
         function getHomeCameraPos(cornerIdx = snapCornerIndex) {
@@ -201,8 +201,8 @@
             swipeArrow.renderOrder = 999;
             scene.add(swipeArrow);
 
-            // Orientation-aware Help/Hint arrow (bright glowing gold)
-            hintArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.8, 0xffd500, 0.5, 0.34);
+            // Orientation-aware Help/Hint arrow (sleek glowing gold, spans across the face)
+            hintArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.45, 0xffd500, 0.38, 0.26);
             hintArrow.visible = false;
             hintArrow.line.material.depthTest = false;
             hintArrow.cone.material.depthTest = false;
@@ -338,21 +338,29 @@
                 cube.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
                 hintCubes.push(cube);
             });
-            // Place the glowing arrow right on the camera-facing piece of that slice
+            // Place the glowing arrow squarely centered across the camera-facing middle sticker of the slice
             const basis = getCameraRelativeAxes();
             let bestCube = slice[0];
             let bestScore = -Infinity;
             slice.forEach(c => {
                 const pos = new THREE.Vector3();
                 c.getWorldPosition(pos);
-                const score = pos.dot(basis.frontVec) + (move.axis === 'y' ? pos.y * 0.1 : 0);
+                // Prefer the middle sticker (closest to 0 along perpendicular axes) on the front-most face
+                const frontDepth = pos.dot(basis.frontVec);
+                const centerPenalty = (move.axis === 'y'
+                    ? Math.abs(pos.dot(basis.rightVec))
+                    : Math.abs(pos.y)) * 0.6;
+                const score = frontDepth - centerPenalty;
                 if (score > bestScore) { bestScore = score; bestCube = c; }
             });
             if (bestCube) {
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
-                hintBasePos = pos.clone().add(basis.frontVec.clone().multiplyScalar(0.85));
                 hintDirVec = move.swipeVec.clone().normalize();
+                // Pull outward onto the front face normal and center arrow shaft across the sticker
+                hintBasePos = pos.clone()
+                    .add(basis.frontVec.clone().multiplyScalar(0.62))
+                    .add(hintDirVec.clone().multiplyScalar(-0.72));
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.setDirection(hintDirVec);
                 hintArrow.visible = true;

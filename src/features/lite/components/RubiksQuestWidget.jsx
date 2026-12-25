@@ -135,9 +135,10 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   }, [isFullscreen, activePreset?.id, availablePresets.length]);
 
   useEffect(() => {
-    if (isFullscreen) {
+    if (isFullscreen && !activePreset) {
       sendToCube({ type: 'rubiks:cue', text: cueText });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cueText, isFullscreen]);
 
   const applyPreset = (preset) => {
@@ -156,9 +157,8 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   };
 
   const handleLoad = () => {
-    applyPreset(activePreset);
     sendToCube({ type: 'rubiks:setSnapBack', enabled: snapBack });
-    sendToCube({ type: 'rubiks:cue', text: cueText });
+    applyPreset(activePreset);
   };
 
   const toggleSnapBack = () => {
