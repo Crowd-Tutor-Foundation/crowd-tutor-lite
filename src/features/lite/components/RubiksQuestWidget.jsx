@@ -510,22 +510,30 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <div className="flex min-w-0 flex-1 items-center justify-center gap-2 text-center">
-                  {currentStep && (
-                    <>
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-500 text-slate-950">
-                        {React.createElement(ARROW_ICONS[currentStep.arrow] || ArrowUp, { className: 'h-4 w-4' })}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-extrabold text-white">
-                          {currentStep.beatLabel}
-                          {showAdultNotation && currentStep.notation ? ` · ${currentStep.notation}` : ''}
+                  {(() => {
+                    const presetArrowMap = {
+                      R: 'up', "R'": 'down', L: 'down', "L'": 'up',
+                      U: 'left', "U'": 'right', D: 'right', "D'": 'left',
+                      F: 'cw', "F'": 'ccw',
+                    };
+                    const iconKey = activePreset?.hintNotation
+                      ? presetArrowMap[activePreset.hintNotation] || currentStep?.arrow || 'up'
+                      : currentStep?.arrow || 'up';
+                    const titleText = activePreset?.label || currentStep?.beatLabel || activeNarrative.title;
+                    return (
+                      <>
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-500 text-slate-950">
+                          {React.createElement(ARROW_ICONS[iconKey] || ArrowUp, { className: 'h-4 w-4' })}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-extrabold text-white">{titleText}</div>
+                          <div className="text-[10px] font-semibold text-slate-400">
+                            {Object.keys(completedPresetIds).length}/{availablePresets.length} micro-steps done
+                          </div>
                         </div>
-                        <div className="text-[10px] font-semibold text-slate-400">
-                          {activePreset?.label} · {Object.keys(completedPresetIds).length}/{availablePresets.length} done
-                        </div>
-                      </div>
-                    </>
-                  )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <button
                   type="button"
