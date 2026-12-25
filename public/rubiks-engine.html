@@ -82,7 +82,7 @@
         let intersectedFaceNormal = null;
         let intersectPoint = null;
         let swipeArrow = null;
-        let hintArrow = null;
+        let hintArrow = null; // Group holding curved 3D TubeGeometry arc + ConeGeometry arrowhead
         let hintPulsePhase = 0;
         let hintBasePos = null;
         let hintDirVec = null;
@@ -201,15 +201,41 @@
             swipeArrow.renderOrder = 999;
             scene.add(swipeArrow);
 
-            // Orientation-aware Help/Hint arrow (sleek glowing gold, guaranteed above cube faces)
-            hintArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.65, 0xffea00, 0.48, 0.36);
+            // Orientation-aware Curved 3D Arc Hint Arrow (shows true rotational motion!)
+            hintArrow = new THREE.Group();
+            const arcCurve = new THREE.QuadraticBezierCurve3(
+                new THREE.Vector3(-0.85, 0, 0),
+                new THREE.Vector3(0, 0.42, 0),
+                new THREE.Vector3(0.85, 0, 0)
+            );
+            const arcGeo = new THREE.TubeGeometry(arcCurve, 20, 0.085, 10, false);
+            const arcMat = new THREE.MeshBasicMaterial({
+                color: 0xffea00,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.98,
+            });
+            const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+            arcMesh.renderOrder = 1000;
+            hintArrow.add(arcMesh);
+
+            const headGeo = new THREE.ConeGeometry(0.24, 0.46, 12);
+            const headMat = new THREE.MeshBasicMaterial({
+                color: 0xffea00,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.98,
+            });
+            const headMesh = new THREE.Mesh(headGeo, headMat);
+            // Align cone tip strictly along the tangent at the end of the Bezier arc
+            const endPt = arcCurve.getPoint(1);
+            const endTan = arcCurve.getTangent(1).normalize();
+            headMesh.position.copy(endPt);
+            headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), endTan);
+            headMesh.renderOrder = 1001;
+            hintArrow.add(headMesh);
+
             hintArrow.visible = false;
-            hintArrow.line.material.depthTest = false;
-            hintArrow.line.material.transparent = true;
-            hintArrow.line.material.opacity = 1;
-            hintArrow.cone.material.depthTest = false;
-            hintArrow.cone.material.transparent = true;
-            hintArrow.cone.material.opacity = 1;
             hintArrow.renderOrder = 1000;
             scene.add(hintArrow);
 
@@ -361,13 +387,15 @@
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                // Push clearly outside BOTH the front face and right/top side so it NEVER hides inside a sticker
-                const camOut = camera.position.clone().sub(pos).normalize().multiplyScalar(1.35);
-                hintBasePos = pos.clone()
-                    .add(camOut)
-                    .add(hintDirVec.clone().multiplyScalar(-0.82));
+                const camOutDir = camera.position.clone().sub(pos).normalize();
+                // Orient curved arc so local +X = swipe direction and local +Y bows outward toward camera!
+                const xAxis = hintDirVec.clone().normalize();
+                const zAxis = new THREE.Vector3().crossVectors(xAxis, camOutDir).normalize();
+                const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+                hintBasePos = pos.clone().add(camOutDir.clone().multiplyScalar(1.42));
                 hintArrow.position.copy(hintBasePos);
-                hintArrow.setDirection(hintDirVec);
+                hintArrow.quaternion.setFromRotationMatrix(basisMat);
                 hintArrow.visible = true;
             }
             setCue(`💡 ${move.label}`);
@@ -386,10 +414,14 @@
             }
             target.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
             hintCubes.push(target);
-            hintBasePos = pos.clone().multiplyScalar(1.35);
+            hintBasePos = pos.clone().multiplyScalar(1.45);
             hintDirVec = new THREE.Vector3(0, -1, 0);
+            const camOutO = camera.position.clone().sub(pos).normalize();
+            const xo = hintDirVec.clone();
+            const zo = new THREE.Vector3().crossVectors(xo, camOutO).normalize();
+            const yo = new THREE.Vector3().crossVectors(zo, xo).normalize();
             hintArrow.position.copy(hintBasePos);
-            hintArrow.setDirection(hintDirVec);
+            hintArrow.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xo, yo, zo));
             hintArrow.visible = true;
             setCue(`💡 Tip ${color === 'yellow' ? 'Yellow' : 'White'} toward the bottom (or tap ${color === 'yellow' ? 'Yellow' : 'White'} Down)`);
         }
@@ -419,10 +451,14 @@
             candidate.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
             hintCubes.push(candidate);
             const basis = getCameraRelativeAxes();
-            hintBasePos = pos.clone().add(basis.frontVec.clone().multiplyScalar(0.65));
+            hintBasePos = pos.clone().add(basis.frontVec.clone().multiplyScalar(1.15));
             hintDirVec = new THREE.Vector3(0, 1, 0);
+            const camOutD = camera.position.clone().sub(pos).normalize();
+            const xd = hintDirVec.clone();
+            const zd = new THREE.Vector3().crossVectors(xd, camOutD).normalize();
+            const yd = new THREE.Vector3().crossVectors(zd, xd).normalize();
             hintArrow.position.copy(hintBasePos);
-            hintArrow.setDirection(hintDirVec);
+            hintArrow.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xd, yd, zd));
             hintArrow.visible = true;
             setCue('🌸 Swipe this glowing white petal UP toward Yellow!');
         }
@@ -893,8 +929,10 @@
                 if (t >= 1) cameraTween = null;
             }
             if (hintArrow && hintArrow.visible && hintBasePos && hintDirVec) {
-                hintPulsePhase += 0.09;
-                const bob = Math.sin(hintPulsePhase) * 0.22;
+                hintPulsePhase += 0.08;
+                const s = 1 + Math.sin(hintPulsePhase) * 0.08;
+                hintArrow.scale.set(s, s, s);
+                const bob = Math.sin(hintPulsePhase) * 0.12;
                 hintArrow.position.copy(hintBasePos).add(hintDirVec.clone().multiplyScalar(bob));
             }
             controls.update();
