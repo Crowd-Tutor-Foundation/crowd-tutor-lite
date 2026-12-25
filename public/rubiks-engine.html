@@ -122,9 +122,9 @@
 
         function getHomeRadius() {
             const minDim = Math.min(window.innerWidth, window.innerHeight);
-            if (minDim < 360) return 11.4;
-            if (minDim < 520) return 10.2;
-            return 9.2;
+            if (minDim < 360) return 7.9;
+            if (minDim < 520) return 7.3;
+            return 6.8;
         }
 
         function getHomeCameraPos(cornerIdx = snapCornerIndex) {
@@ -414,12 +414,59 @@
             setCue('🌸 Swipe this glowing white petal UP toward Yellow!');
         }
 
+        // Smart self-healing hint queue (stays relevant even after accidental turns!)
+        let remainingSolution = [];
+        let hintAutoFollow = false;
+
+        function expandTokenList(moves) {
+            return (Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))
+                .flatMap((tok) => {
+                    const t = String(tok || '').trim();
+                    if (!t) return [];
+                    if (t.endsWith('2')) return [t.slice(0, -1), t.slice(0, -1)];
+                    return [t];
+                })
+                .filter(Boolean);
+        }
+
+        function invertSingleToken(tok) {
+            const t = String(tok || '').trim();
+            if (t.endsWith("'")) return t.slice(0, -1);
+            return `${t}'`;
+        }
+
+        function matchRotationToToken(axis, value, dir) {
+            for (const [tok, def] of Object.entries(ENGINE_MOVE_DEFS)) {
+                if (def.axis === axis && def.value === value && def.dir === dir) return tok;
+            }
+            return null;
+        }
+
+        function showNextQueueHint() {
+            if (remainingSolution.length === 0) {
+                clearHint();
+                return;
+            }
+            const nextTok = remainingSolution[0];
+            const move = resolveNotationToMove(nextTok);
+            if (move) {
+                showSliceHint(move);
+                setCue(`Step ${remainingSolution.length === 1 ? 'final' : `(${remainingSolution.length} left)`}: ${move.label}`);
+            }
+        }
+
         function handleHint(spec) {
             if (!spec) { clearHint(); return; }
+            if (remainingSolution.length > 0 && spec.kind !== 'orient') {
+                hintAutoFollow = true;
+                showNextQueueHint();
+                return;
+            }
             if (spec.kind === 'daisy') { showDaisyHint(); return; }
             if (spec.kind === 'orient' && spec.color) { showOrientationHint(spec.color); return; }
             const move = resolveNotationToMove(spec.notation);
             if (move) {
+                hintAutoFollow = true;
                 showSliceHint(move);
             } else if (spec.fallbackText) {
                 clearHint();
@@ -631,6 +678,20 @@
                     });
                     pivot.rotation.set(0, 0, 0);
                     isAnimating = false;
+                    if (!isWholeCube && allowSolveEmit) {
+                        const performedTok = matchRotationToToken(axis, value, dir);
+                        if (performedTok) {
+                            if (remainingSolution.length > 0 && remainingSolution[0] === performedTok) {
+                                remainingSolution.shift();
+                            } else {
+                                // Accidental turn! Prepend exact undo move so Hint guides straight back!
+                                remainingSolution.unshift(invertSingleToken(performedTok));
+                            }
+                            if (hintAutoFollow && remainingSolution.length > 0) {
+                                showNextQueueHint();
+                            }
+                        }
+                    }
                     if (actionQueue.length === 0 && !isWholeCube) {
                         notifyIfSolved();
                     }
@@ -731,6 +792,8 @@
                 pivot.rotation.set(0, 0, 0);
             });
             clearHint();
+            remainingSolution = expandTokenList(moves).reverse().map(invertSingleToken);
+            hintAutoFollow = true;
             allowSolveEmit = list.length > 0;
         }
 
@@ -740,7 +803,13 @@
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'rubiks:applySetup') {
                 applySetupInstant(msg.moves || []);
-                if (msg.hintNotation) {
+                if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
+                    remainingSolution = expandTokenList(msg.solutionMoves);
+                }
+                if (remainingSolution.length > 0) {
+                    hintAutoFollow = true;
+                    showNextQueueHint();
+                } else if (msg.hintNotation) {
                     const move = resolveNotationToMove(msg.hintNotation);
                     if (move) showSliceHint(move);
                 }

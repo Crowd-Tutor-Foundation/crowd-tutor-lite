@@ -73,6 +73,8 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   const fullIframeRef = useRef(null);
   const peekDragRef = useRef(null);
   const [isPeeking, setIsPeeking] = useState(false);
+  const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
+  const advanceTimerRef = useRef(null);
 
   const stage = activity?.rubiksStage || {};
   const availablePresets = (Array.isArray(stage.presetOptions) && stage.presetOptions.length > 0
@@ -117,11 +119,11 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
       const nextPreset = curIdx >= 0 && curIdx < availablePresets.length - 1 ? availablePresets[curIdx + 1] : null;
       if (nextPreset) {
         setSolvedBanner(`🎉 Solved! Advancing to ${nextPreset.label}...`);
-        window.setTimeout(() => {
+        advanceTimerRef.current = window.setTimeout(() => {
           setSelectedPresetId(nextPreset.id);
           applyPreset(nextPreset);
           setSolvedBanner('');
-        }, 1150);
+        }, 1250);
       } else {
         setSolvedBanner('🏆 All micro-steps solved! Great job!');
         onComplete?.();
@@ -140,9 +142,15 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
 
   const applyPreset = (preset) => {
     if (!preset) return;
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+    setSolvedBanner('');
     sendToCube({
       type: 'rubiks:applySetup',
       moves: preset.setupMoves,
+      solutionMoves: preset.solutionMoves,
       hintNotation: preset.hintNotation,
     });
   };
@@ -170,15 +178,23 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
 
   const handlePeekDown = (e) => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    peekDragRef.current = { x: e.clientX, y: e.clientY };
+    peekDragRef.current = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY };
     setIsPeeking(true);
+    setKnobOffset({ x: 0, y: 0 });
   };
 
   const handlePeekMove = (e) => {
     if (!peekDragRef.current) return;
     const dx = e.clientX - peekDragRef.current.x;
     const dy = e.clientY - peekDragRef.current.y;
-    peekDragRef.current = { x: e.clientX, y: e.clientY };
+    peekDragRef.current.x = e.clientX;
+    peekDragRef.current.y = e.clientY;
+    const totalX = e.clientX - peekDragRef.current.startX;
+    const totalY = e.clientY - peekDragRef.current.startY;
+    const maxR = 22;
+    const dist = Math.hypot(totalX, totalY) || 1;
+    const scale = dist > maxR ? maxR / dist : 1;
+    setKnobOffset({ x: totalX * scale, y: totalY * scale });
     sendToCube({ type: 'rubiks:peekDelta', dx, dy });
   };
 
@@ -186,6 +202,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
     if (!peekDragRef.current) return;
     peekDragRef.current = null;
     setIsPeeking(false);
+    setKnobOffset({ x: 0, y: 0 });
     sendToCube({ type: 'rubiks:peekEnd' });
   };
 
@@ -386,8 +403,43 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               allow="accelerometer; gyroscope"
             />
             {solvedBanner && (
-              <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-emerald-400 bg-emerald-950/90 px-4 py-3 text-center text-sm font-extrabold text-emerald-200 shadow-2xl">
-                {solvedBanner}
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]">
+                <div className="w-full max-w-xs space-y-3 rounded-3xl border border-emerald-400/70 bg-slate-900/95 p-5 text-center shadow-2xl">
+                  <div className="text-3xl">🎉</div>
+                  <div className="text-sm font-extrabold text-emerald-300">{solvedBanner}</div>
+                  <div className="text-[11px] font-semibold text-slate-400">
+                    Progress: {Object.keys(completedPresetIds).length} / {availablePresets.length} micro-steps solved
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    {availablePresets.findIndex((p) => p.id === activePreset?.id) < availablePresets.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const curIdx = availablePresets.findIndex((p) => p.id === activePreset?.id);
+                          const next = availablePresets[curIdx + 1];
+                          if (next) {
+                            setSelectedPresetId(next.id);
+                            applyPreset(next);
+                          }
+                        }}
+                        className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                      >
+                        Next Step →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSolvedBanner('');
+                          setIsFullscreen(false);
+                        }}
+                        className="flex-1 rounded-xl bg-teal-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-teal-400"
+                      >
+                        Finish Level ✓
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -433,32 +485,13 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               </div>
             )}
 
-            {/* Dedicated Thumb Peek Swipe Pad (prevents accidental cube turns!) */}
-            <div
-              role="application"
-              aria-label="Dedicated peek swipe pad — drag to look around the cube, release to snap back"
-              onPointerDown={handlePeekDown}
-              onPointerMove={handlePeekMove}
-              onPointerUp={handlePeekUp}
-              onPointerCancel={handlePeekUp}
-              className={`flex h-12 w-full touch-none select-none items-center justify-center rounded-xl border text-xs font-extrabold transition ${
-                isPeeking
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                  : 'border-slate-700 bg-slate-800/90 text-slate-300'
-              }`}
-            >
-              {isPeeking
-                ? 'Peeking… Release to snap back'
-                : '⇄  Peek Pad — Swipe here to look around (no accidental turns)'}
-            </div>
-
-            {/* Corner-Snap & Peek Row */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="flex gap-1">
+            {/* Circular Analog Peek Joystick D-Pad + Corner Snaps */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-1 flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => sendToCube({ type: 'rubiks:snapLeft' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
                   title="Snap 90° left around cube"
                 >
                   ↶ View
@@ -466,7 +499,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 <button
                   type="button"
                   onClick={() => sendToCube({ type: 'rubiks:snapRight' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
                   title="Snap 90° right around cube"
                 >
                   View ↷
@@ -474,7 +507,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 <button
                   type="button"
                   onClick={toggleSnapBack}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-[11px] font-bold ${
                     snapBack
                       ? 'border-teal-500/70 bg-teal-500/20 text-teal-200'
                       : 'border-slate-700 bg-slate-800 text-slate-400'
@@ -483,19 +516,17 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 >
                   <Magnet className="h-3 w-3" /> {snapBack ? 'Snap' : 'Free'}
                 </button>
-              </div>
-              <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => sendToCube({ type: 'rubiks:orient', color: 'yellow' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-slate-200"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-200"
                 >
                   ● Y
                 </button>
                 <button
                   type="button"
                   onClick={() => sendToCube({ type: 'rubiks:orient', color: 'white' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-slate-200"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-200"
                 >
                   ○ W
                 </button>
@@ -503,26 +534,62 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                   <button
                     type="button"
                     onClick={triggerDemoMove}
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2 py-1.5 text-[11px] font-bold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-2 text-[11px] font-bold text-white"
                   >
-                    <Play className="h-3 w-3" />
+                    <Play className="h-3 w-3" /> Demo
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => sendToCube({ type: 'rubiks:shuffle' })}
-                  className="rounded-lg bg-emerald-600 px-2 py-1.5 text-[11px] font-bold text-white"
+                  className="rounded-lg bg-emerald-600 px-2.5 py-2 text-[11px] font-bold text-white"
                 >
                   Mix
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset(activePreset)}
-                  className="rounded-lg bg-rose-600 px-2 py-1.5 text-[11px] font-bold text-white"
+                  className="rounded-lg bg-rose-600 px-2.5 py-2 text-[11px] font-bold text-white"
                   title="Reset back to this predetermined micro-problem"
                 >
                   ↺
                 </button>
+              </div>
+
+              {/* Tactile Circular Peek Joystick */}
+              <div className="flex flex-col items-center gap-1">
+                <div
+                  role="application"
+                  aria-label="Circular peek joystick — drag to look around the cube, release to snap back"
+                  onPointerDown={handlePeekDown}
+                  onPointerMove={handlePeekMove}
+                  onPointerUp={handlePeekUp}
+                  onPointerCancel={handlePeekUp}
+                  className={`relative flex h-20 w-20 shrink-0 touch-none select-none items-center justify-center rounded-full border-2 transition ${
+                    isPeeking
+                      ? 'border-amber-400 bg-amber-500/15 shadow-inner'
+                      : 'border-slate-600 bg-slate-800/90 shadow-inner'
+                  }`}
+                >
+                  <span className="pointer-events-none absolute top-1 text-[8px] font-bold text-slate-500">▲</span>
+                  <span className="pointer-events-none absolute bottom-1 text-[8px] font-bold text-slate-500">▼</span>
+                  <span className="pointer-events-none absolute left-1.5 text-[8px] font-bold text-slate-500">◄</span>
+                  <span className="pointer-events-none absolute right-1.5 text-[8px] font-bold text-slate-500">►</span>
+                  <div
+                    style={{
+                      transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
+                      transition: isPeeking ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className={`pointer-events-none h-9 w-9 rounded-full shadow-lg ring-2 ${
+                      isPeeking
+                        ? 'bg-amber-400 ring-amber-200'
+                        : 'bg-teal-400 ring-teal-200/60'
+                    }`}
+                  />
+                </div>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  {isPeeking ? 'Peeking' : 'Peek Stick'}
+                </span>
               </div>
             </div>
 
