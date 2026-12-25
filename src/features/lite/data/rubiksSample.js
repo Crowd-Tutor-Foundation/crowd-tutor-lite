@@ -206,9 +206,9 @@ export const RUBIKS_CUBE_DEMO = {
       phase: 'meaningful',
       type: 'info',
       isMonologue: true,
-      title: 'Chapter 0: The Sleepy Garden Box',
+      title: 'Chapter 0: Water, Clouds & Wind',
       narrationText:
-        'Good morning! Before we plant any flowers in our Backyard Adventure, our magic cube box needs a tiny stretch. Nobody is matching colours yet—just wake up the right gate, spin the sunny roof, and peek behind with the joystick!',
+        'Good morning! Before we plant any flowers in our Backyard Adventure, let’s watch the sky wake up: first, water evaporates straight UP into the white cloud. Then the wind blows the cloud across the top! Give it a spin and peek behind with the joystick.',
       sources: [{ title: 'You Can Do The Cube — First Turns Guide', url: 'https://www.youcandothecube.com/solve-it/3-x-3-solution' }],
     },
     {
@@ -247,12 +247,12 @@ export const RUBIKS_CUBE_DEMO = {
         completeLabel: 'Box Awake! Time to Plant the Daisy!',
         narratives: {
           garden: {
-            title: 'Wake Up the Garden Gate!',
-            script: '"Good morning, Magic Box! Follow the golden arrow to lift the right garden gate UP—then wiggle the Peek Stick to peek behind!"',
+            title: 'Water Evaporates & Wind Blows the Cloud!',
+            script: '"Watch the white column rise UP—water evaporating into the clouds! Then swipe the top LEFT—whoosh, the wind blows the cloud!"',
             steps: [
-              { beatLabel: 'Lift Gate ↑', arrow: 'up', notation: 'R' },
-              { beatLabel: 'Peek Behind', arrow: 'right', notation: 'peek' },
-              { beatLabel: 'Back Home!', arrow: 'left', notation: 'snap' },
+              { beatLabel: 'Evaporate ↑', arrow: 'up', notation: 'R' },
+              { beatLabel: 'Wind Blows ←', arrow: 'left', notation: 'U' },
+              { beatLabel: 'Pinwheel ↻', arrow: 'cw', notation: 'F' },
               { beatLabel: 'Ready! ✓', arrow: 'up', notation: 'win' },
             ],
           },

@@ -151,11 +151,11 @@ export function isSolved(cube) {
  * (so learners ALWAYS land straight on the intended micro-problem with zero random shuffles!)
  */
 export const VERIFIED_RUBIKS_PRESETS = {
-  // Level 0 (Continuous Warm-Up Chapter — 3 gentle single-turn beats!)
+  // Level 0 (Continuous Warm-Up Chapter — Water, Clouds & Wind!)
   warmup_lift_door: {
     id: 'warmup_lift_door',
-    label: 'Warm-Up 1/3 · Lift the Right Gate',
-    storyLine: '🌅 Good morning! Follow the golden arc to lift the right garden gate UP and wake up the box.',
+    label: 'Warm-Up 1/3 · Water Evaporates Up!',
+    storyLine: '💧 Follow the golden arc! Lift the white column UP—watch the water evaporate right into the clouds!',
     orientDown: 'white',
     setupMoves: ["R'"],
     solutionMoves: ['R'],
@@ -163,8 +163,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   },
   warmup_spin_roof: {
     id: 'warmup_spin_roof',
-    label: 'Warm-Up 2/3 · Spin the Sunny Roof',
-    storyLine: '☁️ Nice! Now spin the top roof LEFT to look across the morning garden.',
+    label: 'Warm-Up 2/3 · Wind Blows the Cloud',
+    storyLine: '💨 Whoosh! Now spin the top row LEFT—the wind is blowing our fluffy white cloud across the sky!',
     orientDown: 'white',
     setupMoves: ["U'"],
     solutionMoves: ['U'],
@@ -172,8 +172,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   },
   warmup_front_door: {
     id: 'warmup_front_door',
-    label: 'Warm-Up 3/3 · Open the Front Door',
-    storyLine: '🚪 One last stretch! Turn the front door clockwise—then we plant our first White Daisy!',
+    label: 'Warm-Up 3/3 · Spin the Morning Pinwheel',
+    storyLine: '🌤️ One last turn! Spin the front wall clockwise like a garden pinwheel—now our White Daisy is ready to grow!',
     orientDown: 'white',
     setupMoves: ["F'"],
     solutionMoves: ['F'],
