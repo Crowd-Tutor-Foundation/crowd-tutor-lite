@@ -68,6 +68,8 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   const [selectedPresetId, setSelectedPresetId] = useState(
     () => activity?.rubiksStage?.presetId || 'micro_equator_lift'
   );
+  const [solvedBanner, setSolvedBanner] = useState('');
+  const [completedPresetIds, setCompletedPresetIds] = useState({});
   const fullIframeRef = useRef(null);
 
   const stage = activity?.rubiksStage || {};
@@ -103,6 +105,30 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
       // Ignore if iframe is not mounted yet
     }
   };
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const onMessage = (event) => {
+      if (event.data?.type !== 'rubiks:solved') return;
+      const curIdx = availablePresets.findIndex((p) => p.id === activePreset?.id);
+      setCompletedPresetIds((prev) => ({ ...prev, [activePreset?.id]: true }));
+      const nextPreset = curIdx >= 0 && curIdx < availablePresets.length - 1 ? availablePresets[curIdx + 1] : null;
+      if (nextPreset) {
+        setSolvedBanner(`🎉 Solved! Advancing to ${nextPreset.label}...`);
+        window.setTimeout(() => {
+          setSelectedPresetId(nextPreset.id);
+          applyPreset(nextPreset);
+          setSolvedBanner('');
+        }, 1150);
+      } else {
+        setSolvedBanner('🏆 All micro-steps solved! Great job!');
+        onComplete?.();
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFullscreen, activePreset?.id, availablePresets.length]);
 
   useEffect(() => {
     if (isFullscreen) {
@@ -259,9 +285,12 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                   active
                     ? 'border-amber-400 bg-amber-100 text-amber-950 shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
+                    : completedPresetIds[preset.id]
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
                 }`}
               >
+                {completedPresetIds[preset.id] ? '✓ ' : ''}
                 {preset.label}
               </button>
             );
@@ -333,6 +362,11 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               className="h-full w-full border-0"
               allow="accelerometer; gyroscope"
             />
+            {solvedBanner && (
+              <div className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border border-emerald-400 bg-emerald-950/90 px-4 py-3 text-center text-sm font-extrabold text-emerald-200 shadow-2xl">
+                {solvedBanner}
+              </div>
+            )}
           </div>
 
           {/* Speedcuber Thumb Dock */}

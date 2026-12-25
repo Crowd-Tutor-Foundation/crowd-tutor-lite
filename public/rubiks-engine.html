@@ -239,6 +239,7 @@
                         mesh.userData = {
                             isEdge: Math.abs(x) + Math.abs(y) + Math.abs(z) === 2,
                             hasWhite: y === 1,
+                            homePos: new THREE.Vector3(x, y, z),
                         };
                         if (x === 0 && y === -1 && z === 0) yellowCenterCube = mesh;
                         if (x === 0 && y === 1 && z === 0) whiteCenterCube = mesh;
@@ -550,6 +551,50 @@
             performRotation(action.axis, action.value, action.dir, action.speed, action.isWholeCube);
         }
 
+        // Real-time auto-completion check (compares every outward face color by normal direction)
+        function isCubeVisuallySolved() {
+            scene.updateMatrixWorld();
+            const faceBuckets = { px: [], nx: [], py: [], ny: [], pz: [], nz: [] };
+            const hexByIdx = [COLORS.right, COLORS.left, COLORS.up, COLORS.down, COLORS.front, COLORS.back];
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0),
+                new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0),
+                new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1),
+                new THREE.Vector3(0, 0, -1),
+            ];
+            for (const cube of cubes) {
+                for (let i = 0; i < 6; i++) {
+                    const colorHex = cube.material[i].color.getHex();
+                    if (colorHex === COLORS.core) continue;
+                    const worldN = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (worldN.x === 1) faceBuckets.px.push(colorHex);
+                    else if (worldN.x === -1) faceBuckets.nx.push(colorHex);
+                    else if (worldN.y === 1) faceBuckets.py.push(colorHex);
+                    else if (worldN.y === -1) faceBuckets.ny.push(colorHex);
+                    else if (worldN.z === 1) faceBuckets.pz.push(colorHex);
+                    else if (worldN.z === -1) faceBuckets.nz.push(colorHex);
+                }
+            }
+            return Object.values(faceBuckets).every(
+                (arr) => arr.length === 9 && arr.every((c) => c === arr[0])
+            );
+        }
+
+        let allowSolveEmit = false;
+
+        function notifyIfSolved() {
+            if (!allowSolveEmit) return;
+            if (isCubeVisuallySolved()) {
+                allowSolveEmit = false;
+                setCue('🎉 Solved! Loading next micro-step...');
+                try {
+                    window.parent?.postMessage({ type: 'rubiks:solved' }, '*');
+                } catch {}
+            }
+        }
+
         function performRotation(axis, value, dir, speed, isWholeCube) {
             scene.updateMatrixWorld();
             const activeCubes = isWholeCube
@@ -586,6 +631,9 @@
                     });
                     pivot.rotation.set(0, 0, 0);
                     isAnimating = false;
+                    if (actionQueue.length === 0 && !isWholeCube) {
+                        notifyIfSolved();
+                    }
                     processQueue();
                 }
             }
@@ -683,6 +731,7 @@
                 pivot.rotation.set(0, 0, 0);
             });
             clearHint();
+            allowSolveEmit = list.length > 0;
         }
 
         // Bridge for Crowd Tutor Lite parent iframe
