@@ -245,15 +245,6 @@
             headMesh.renderOrder = 1001;
             hintArrow.add(headMesh);
 
-            const headEdge = new THREE.LineSegments(
-                new THREE.EdgesGeometry(headGeo, 25),
-                new THREE.LineBasicMaterial({ color: 0x111827, depthTest: false, transparent: true, opacity: 0.85 })
-            );
-            headEdge.position.copy(headMesh.position);
-            headEdge.quaternion.copy(headMesh.quaternion);
-            headEdge.renderOrder = 1002;
-            hintArrow.add(headEdge);
-
             hintArrow.visible = false;
             hintArrow.renderOrder = 1000;
             scene.add(hintArrow);
@@ -414,7 +405,10 @@
                 const zAxis = faceOut.clone();
                 const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
                 const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
-                hintBasePos = pos.clone().add(faceOut.clone().multiplyScalar(0.68));
+                const isFrontTurn = move.axis === basis.frontAxis;
+                hintBasePos = pos.clone()
+                    .add(faceOut.clone().multiplyScalar(0.68))
+                    .add(new THREE.Vector3(0, isFrontTurn ? 0.44 : 0, 0));
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.quaternion.setFromRotationMatrix(basisMat);
                 hintArrow.visible = true;
