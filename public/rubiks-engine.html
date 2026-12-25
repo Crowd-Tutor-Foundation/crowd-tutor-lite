@@ -694,12 +694,47 @@
         }
 
         let allowSolveEmit = false;
+        let currentBaseState = 'solved';
+
+        function isDaisyComplete() {
+            scene.updateMatrixWorld();
+            const topCenter = cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === 0 && Math.round(pos.y / spacing) === 1 && Math.round(pos.z / spacing) === 0;
+            });
+            if (!topCenter) return false;
+            const upNormal = new THREE.Vector3(0, 1, 0);
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const getTopStickerHex = (cube) => {
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(upNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            if (getTopStickerHex(topCenter) !== COLORS.down) return false; // Yellow center must be on top!
+            const edgeCoords = [[1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1]];
+            return edgeCoords.every(([ex, ey, ez]) => {
+                const edgeCube = cubes.find((c) => {
+                    const pos = new THREE.Vector3();
+                    c.getWorldPosition(pos);
+                    return Math.round(pos.x / spacing) === ex && Math.round(pos.y / spacing) === ey && Math.round(pos.z / spacing) === ez;
+                });
+                return edgeCube && getTopStickerHex(edgeCube) === COLORS.up; // White petal!
+            });
+        }
 
         function notifyIfSolved() {
             if (!allowSolveEmit) return;
-            if (isCubeVisuallySolved()) {
+            const done = currentBaseState === 'daisy' ? isDaisyComplete() : isCubeVisuallySolved();
+            if (done) {
                 allowSolveEmit = false;
-                setCue('🎉 Solved! Loading next micro-step...');
+                setCue(currentBaseState === 'daisy' ? '🌼 White Daisy Complete!' : '🎉 Solved! Loading next micro-step...');
                 try {
                     window.parent?.postMessage({ type: 'rubiks:solved' }, '*');
                 } catch {}
@@ -822,12 +857,37 @@
             "B'": { axis: 'z', value: -1, dir: -1 },
         };
 
-        function applySetupInstant(moves) {
+        function applyWholeFlipX2Instant() {
+            scene.updateMatrixWorld();
+            cubes.forEach((cube) => pivot.attach(cube));
+            pivot.rotation.x += Math.PI;
+            pivot.updateMatrixWorld();
+            cubes.forEach((cube) => {
+                cubeGroup.attach(cube);
+                cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                euler.x = Math.round(euler.x / (Math.PI/2)) * (Math.PI/2);
+                euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
+                euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
+                cube.quaternion.setFromEuler(euler);
+            });
+            pivot.rotation.set(0, 0, 0);
+        }
+
+        function applySetupInstant(moves, baseState = 'solved') {
             actionQueue = [];
             isAnimating = false;
+            currentBaseState = baseState || 'solved';
             pivot.rotation.set(0, 0, 0);
             buildCube();
-            const list = (Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))
+            // If building the REAL White Daisy: flip Yellow center to top (x2) + lift all 4 white edges up (R2 L2 F2 B2)!
+            const baseMoves = currentBaseState === 'daisy' ? ['R2', 'L2', 'F2', 'B2'] : [];
+            if (currentBaseState === 'daisy') {
+                applyWholeFlipX2Instant();
+            }
+            const list = [...baseMoves, ...(Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))]
                 .flatMap((tok) => tok.endsWith('2') ? [tok.slice(0, -1), tok.slice(0, -1)] : [tok])
                 .filter(Boolean);
             list.forEach((tok) => {
@@ -866,7 +926,7 @@
             const msg = event.data;
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'rubiks:applySetup') {
-                applySetupInstant(msg.moves || []);
+                applySetupInstant(msg.moves || [], msg.baseState || 'solved');
                 if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
                     remainingSolution = expandTokenList(msg.solutionMoves);
                 }

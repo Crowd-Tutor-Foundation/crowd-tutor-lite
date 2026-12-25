@@ -152,6 +152,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
     sendToCube({
       type: 'rubiks:applySetup',
       moves: preset.setupMoves,
+      baseState: preset.baseState || 'solved',
       solutionMoves: preset.solutionMoves,
       hintNotation: preset.hintNotation,
     });

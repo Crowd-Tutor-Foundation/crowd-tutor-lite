@@ -179,11 +179,12 @@ export const VERIFIED_RUBIKS_PRESETS = {
     solutionMoves: ['F'],
     hintNotation: 'F',
   },
-  // Rule 0 + Case 1: One edge on the side equator, parking spot protected
+  // Rule 0 + Case 1: One edge on the side equator, REAL White Daisy around Yellow center!
   micro_equator_lift: {
     id: 'micro_equator_lift',
     label: 'Daisy 1/4 · Equator 1-Turn Lift',
-    storyLine: '🌼 Time to plant the White Daisy! A white petal waits on the middle row—lift it straight UP to Yellow.',
+    storyLine: '🌼 Real White Daisy! 3 white petals hug the Yellow Sun—lift the 4th petal from the middle row UP to Yellow.',
+    baseState: 'daisy',
     orientDown: 'white',
     setupMoves: ["R'"],
     solutionMoves: ['R'],
@@ -193,7 +194,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_front_tilt: {
     id: 'micro_front_tilt',
     label: 'Daisy 3/4 · Front-Tilt 2-Turn Trick',
-    storyLine: '😮 Tricky petal facing you! Turn the front door sideways to wake it up, then lift it UP to the sun.',
+    storyLine: '😮 Tricky white petal facing you! Turn the front door sideways to wake it up, then lift it UP to Yellow.',
+    baseState: 'daisy',
     orientDown: 'white',
     setupMoves: ["R'", "F'"],
     solutionMoves: ['F', 'R'],
@@ -203,7 +205,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_basement_flip: {
     id: 'micro_basement_flip',
     label: 'Daisy 4/4 · Basement 180° Elevator',
-    storyLine: '🏠 Last petal is hiding in the basement! Turn the front wall TWICE straight up to complete the Daisy.',
+    storyLine: '🏠 Last petal is hiding in the basement! Turn the front wall TWICE straight up to complete the White Daisy.',
+    baseState: 'daisy',
     orientDown: 'white',
     setupMoves: ['F2'],
     solutionMoves: ['F2'],
@@ -213,7 +216,8 @@ export const VERIFIED_RUBIKS_PRESETS = {
   micro_empty_slot: {
     id: 'micro_empty_slot',
     label: 'Daisy 2/4 · Make an Empty Spot First',
-    storyLine: '🅿️ Don’t bump a planted petal! Spin the roof first to park an EMPTY spot, then lift the next petal UP.',
+    storyLine: '🅿️ Don’t bump a planted petal! Spin the roof first to park an EMPTY spot, then lift the next petal UP to Yellow.',
+    baseState: 'daisy',
     orientDown: 'white',
     setupMoves: ["R'", "U'"],
     solutionMoves: ['U', 'R'],
