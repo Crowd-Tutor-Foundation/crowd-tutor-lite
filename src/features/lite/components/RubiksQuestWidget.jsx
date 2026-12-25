@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   RotateCcw,
-  Shuffle,
   CheckCircle2,
   Sparkles,
   Eye,
@@ -17,6 +16,7 @@ import {
   Play,
   ChevronLeft,
   ChevronRight,
+  Magnet,
 } from 'lucide-react';
 
 const NARRATIVE_MODES = [
@@ -46,21 +46,24 @@ function buildHintSpec(step, stage, activityId) {
   if (String(activityId || '').includes('l1')) {
     return { kind: 'daisy' };
   }
-  return { kind: 'text', fallbackText: step?.beatLabel || 'Try swiping the glowing face!' };
+  return { kind: 'text', fallbackText: step?.beatLabel || 'Swipe the glowing face!' };
 }
 
 /**
- * Gamified Rubik's Cube Quest Widget for Crowd Tutor Lite.
- * Uses `./rubiks-engine.html?embedded=1` (zero duplicate controls!) inside both
- * the inline card AND a distraction-free Full-Screen Mobile Play overlay with
- * orientation-aware 3D Hint Arrows & slow-motion Demo Moves.
+ * Full-Screen-First Gamified Rubik's Cube Quest Widget.
+ * Single WebGL instance (zero duplicated inline iframe!):
+ *   - Lesson card shows the 3-narrative switcher, storybook PNG, SVG arrow beat strip,
+ *     and one big "Open Full-Screen 3D Cube" launch button.
+ *   - Full-screen mode loads `./rubiks-engine.html?embedded=1` at the expert speedcuber
+ *     3-face home angle (Top + Front + Right), with Hold-to-Peek spring-back,
+ *     90° corner snaps, orientation-aware 3D Hint Arrows, and slow-mo Demo Moves.
  */
 export default function RubiksQuestWidget({ activity, isCompleted = false, onComplete }) {
   const [narrativeId, setNarrativeId] = useState('garden');
   const [showAdultNotation, setShowAdultNotation] = useState(false);
   const [activeBeat, setActiveBeat] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const inlineIframeRef = useRef(null);
+  const [snapBack, setSnapBack] = useState(true);
   const fullIframeRef = useRef(null);
 
   const stage = activity?.rubiksStage || {};
@@ -81,47 +84,48 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
     String(currentStep?.notation || '').trim()
   );
 
-  const getActiveRef = () => (isFullscreen ? fullIframeRef.current : inlineIframeRef.current);
-
-  const sendToActive = (payload) => {
+  const sendToCube = (payload) => {
     try {
-      getActiveRef()?.contentWindow?.postMessage(payload, '*');
+      fullIframeRef.current?.contentWindow?.postMessage(payload, '*');
     } catch {
-      // Ignore if iframe is not yet ready
+      // Ignore if iframe is not mounted yet
     }
   };
 
   useEffect(() => {
-    sendToActive({ type: 'rubiks:cue', text: cueText });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (isFullscreen) {
+      sendToCube({ type: 'rubiks:cue', text: cueText });
+    }
   }, [cueText, isFullscreen]);
 
-  const handleIframeLoad = (iframeEl) => {
-    try {
-      if (stage.orientDown) {
-        iframeEl?.contentWindow?.postMessage({ type: 'rubiks:orient', color: stage.orientDown }, '*');
-      }
-      iframeEl?.contentWindow?.postMessage({ type: 'rubiks:cue', text: cueText }, '*');
-    } catch {
-      // ignore
+  const handleLoad = () => {
+    if (stage.orientDown) {
+      sendToCube({ type: 'rubiks:orient', color: stage.orientDown });
     }
+    sendToCube({ type: 'rubiks:setSnapBack', enabled: snapBack });
+    sendToCube({ type: 'rubiks:cue', text: cueText });
+  };
+
+  const toggleSnapBack = () => {
+    const next = !snapBack;
+    setSnapBack(next);
+    sendToCube({ type: 'rubiks:setSnapBack', enabled: next });
   };
 
   const triggerHint = () => {
-    sendToActive({ type: 'rubiks:hint', spec: buildHintSpec(currentStep, stage, activity?.id) });
+    sendToCube({ type: 'rubiks:hint', spec: buildHintSpec(currentStep, stage, activity?.id) });
   };
 
   const triggerDemoMove = () => {
     if (!canDemoMove) return;
-    sendToActive({ type: 'rubiks:demoMove', notation: String(currentStep.notation).trim() });
+    sendToCube({ type: 'rubiks:demoMove', notation: String(currentStep.notation).trim() });
   };
 
   const stepBeat = (delta) => {
     if (steps.length === 0) return;
     const nextIdx = (activeBeat + delta + steps.length) % steps.length;
     setActiveBeat(nextIdx);
-    const nextStep = steps[nextIdx];
-    sendToActive({ type: 'rubiks:hint', spec: buildHintSpec(nextStep, stage, activity?.id) });
+    sendToCube({ type: 'rubiks:hint', spec: buildHintSpec(steps[nextIdx], stage, activity?.id) });
   };
 
   return (
@@ -163,151 +167,74 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
       </div>
 
       {/* Storyboard PNG + Toddler Script */}
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-[150px_1fr] sm:items-center">
+      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:grid-cols-[164px_1fr] sm:items-center">
         {stage.imageUrl ? (
           <img
             src={stage.imageUrl}
             alt={stage.imageAlt || activeNarrative.title}
-            className="h-36 w-full rounded-xl border border-slate-100 object-cover sm:h-28 sm:w-36"
+            className="h-40 w-full rounded-xl border border-slate-100 object-cover sm:h-32 sm:w-40"
           />
         ) : (
-          <div className="flex h-28 w-full items-center justify-center rounded-xl bg-teal-50 sm:w-36">
+          <div className="flex h-32 w-full items-center justify-center rounded-xl bg-teal-50 sm:w-40">
             <Sparkles className="h-8 w-8 text-teal-600" />
           </div>
         )}
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
             <Volume2 className="h-3 w-3" /> Say It To Your 3-Year-Old
           </div>
-          <h4 className="text-sm font-extrabold text-slate-900 sm:text-base">{activeNarrative.title}</h4>
+          <h4 className="text-base font-extrabold text-slate-900">{activeNarrative.title}</h4>
           <p className="text-xs leading-relaxed text-slate-700">{activeNarrative.script}</p>
         </div>
       </div>
 
-      {/* Primary Mobile CTA: Begin Full-Screen 3D Play */}
-      <button
-        type="button"
-        onClick={() => setIsFullscreen(true)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-slate-800 active:scale-[0.99]"
-      >
-        <Maximize2 className="h-4 w-4 text-emerald-400" />
-        Begin Full-Screen 3D Play (with Hint Arrows)
-      </button>
-
-      {/* Interactive SVG Arrow Beats */}
+      {/* Preview Beat Strip */}
       {steps.length > 0 && (
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <span>Tap a Beat for Live 3D Arrow Hint</span>
-            <span>
-              Beat {activeBeat + 1} / {steps.length}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {steps.map((step, idx) => {
-              const Icon = ARROW_ICONS[step.arrow] || ArrowUp;
-              const active = idx === activeBeat;
-              return (
-                <button
-                  key={`${step.beatLabel}-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setActiveBeat(idx);
-                    sendToActive({ type: 'rubiks:hint', spec: buildHintSpec(step, stage, activity?.id) });
-                  }}
-                  className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center transition ${
-                    active
-                      ? 'border-teal-500 bg-teal-50 shadow-sm ring-2 ring-teal-500/25'
-                      : 'border-slate-200 bg-white hover:border-teal-300'
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {steps.map((step, idx) => {
+            const Icon = ARROW_ICONS[step.arrow] || ArrowUp;
+            const active = idx === activeBeat;
+            return (
+              <button
+                key={`${step.beatLabel}-${idx}`}
+                type="button"
+                onClick={() => setActiveBeat(idx)}
+                className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center transition ${
+                  active
+                    ? 'border-teal-500 bg-teal-50 shadow-sm ring-2 ring-teal-500/20'
+                    : 'border-slate-200 bg-white hover:border-teal-300'
+                }`}
+              >
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                    active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >
-                  <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                      active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="text-[11px] font-extrabold text-slate-900">{step.beatLabel}</span>
+                {showAdultNotation && step.notation && (
+                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700">
+                    {step.notation}
                   </span>
-                  <span className="text-[11px] font-extrabold text-slate-900">{step.beatLabel}</span>
-                  {showAdultNotation && step.notation && (
-                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700">
-                      {step.notation}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {/* Clean Embedded 3D Preview (zero duplicate controls!) */}
-      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#14171f] shadow-lg">
-        <iframe
-          ref={inlineIframeRef}
-          src="./rubiks-engine.html?embedded=1"
-          title="3D Interactive Rubik's Cube Preview"
-          onLoad={() => handleIframeLoad(inlineIframeRef.current)}
-          className="h-[300px] w-full border-0 sm:h-[360px]"
-          allow="accelerometer; gyroscope"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-700 bg-slate-900 px-2.5 py-2 text-[11px]">
-          <div className="flex flex-wrap gap-1">
-            <button
-              type="button"
-              onClick={triggerHint}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 font-extrabold text-slate-950 hover:bg-amber-400"
-            >
-              <Lightbulb className="h-3.5 w-3.5" /> Hint Arrow
-            </button>
-            {canDemoMove && (
-              <button
-                type="button"
-                onClick={triggerDemoMove}
-                className="inline-flex items-center gap-1 rounded-lg border border-sky-400/50 bg-sky-500/20 px-2.5 py-1.5 font-bold text-sky-200 hover:bg-sky-500/30"
-              >
-                <Play className="h-3 w-3" /> Demo Move
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-1">
-            <button
-              type="button"
-              onClick={() => sendToActive({ type: 'rubiks:orient', color: 'yellow' })}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1 font-semibold text-slate-200 hover:bg-slate-700"
-              title="Yellow Down"
-            >
-              ● Y
-            </button>
-            <button
-              type="button"
-              onClick={() => sendToActive({ type: 'rubiks:orient', color: 'white' })}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1 font-semibold text-slate-200 hover:bg-slate-700"
-              title="White Down"
-            >
-              ○ W
-            </button>
-            <button
-              type="button"
-              onClick={() => sendToActive({ type: 'rubiks:shuffle' })}
-              className="inline-flex items-center rounded-lg bg-emerald-600 px-2 py-1 font-bold text-white hover:bg-emerald-500"
-              aria-label="Shuffle cube"
-            >
-              <Shuffle className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => sendToActive({ type: 'rubiks:reset' })}
-              className="inline-flex items-center rounded-lg bg-rose-600 px-2 py-1 font-bold text-white hover:bg-rose-500"
-              aria-label="Reset cube"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Single Primary Launch Button (fast, zero WebGL overhead until opened!) */}
+      <button
+        type="button"
+        onClick={() => setIsFullscreen(true)}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-sm font-extrabold text-white shadow-lg transition hover:bg-slate-800 active:scale-[0.99]"
+      >
+        <Maximize2 className="h-5 w-5 text-emerald-400" />
+        Open Full-Screen 3D Cube (3-Face View + Hint Arrows)
+      </button>
 
-      {/* Inline Completion Check-Off */}
+      {/* Completion Check-Off */}
       <button
         type="button"
         onClick={() => onComplete?.()}
@@ -322,7 +249,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
         {isCompleted ? 'Level Complete! Try the Next Game ✓' : stage.completeLabel || 'We Tried This Move Together — Level Complete!'}
       </button>
 
-      {/* Full-Screen Distraction-Free 3D Mobile Overlay */}
+      {/* Single Full-Screen Distraction-Free 3D Stage */}
       {isFullscreen && (
         <div
           role="dialog"
@@ -337,7 +264,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               onClick={() => setIsFullscreen(false)}
               className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-100 hover:bg-slate-700"
             >
-              <X className="h-4 w-4" /> Done
+              <X className="h-4 w-4" /> Exit
             </button>
             <div className="min-w-0 flex-1 truncate text-center text-xs font-extrabold text-teal-300">
               {activeNarrative.title}
@@ -351,22 +278,22 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
             </button>
           </div>
 
-          {/* Full-Bleed 3D Cube Stage */}
+          {/* Full-Bleed 3D Stage */}
           <div className="relative flex-1 overflow-hidden">
             <iframe
               ref={fullIframeRef}
               src="./rubiks-engine.html?embedded=1"
               title="Full-Screen 3D Interactive Rubik's Cube"
-              onLoad={() => handleIframeLoad(fullIframeRef.current)}
+              onLoad={handleLoad}
               className="h-full w-full border-0"
               allow="accelerometer; gyroscope"
             />
           </div>
 
-          {/* Bottom Beat Navigation & Controls Dock */}
+          {/* Speedcuber Thumb Dock */}
           <div className="space-y-2 border-t border-slate-800 bg-slate-900/95 px-3 pb-5 pt-2.5">
             {steps.length > 0 && (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-2">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-2 py-1.5">
                 <button
                   type="button"
                   onClick={() => stepBeat(-1)}
@@ -387,7 +314,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                           {showAdultNotation && currentStep.notation ? ` · ${currentStep.notation}` : ''}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          Beat {activeBeat + 1} of {steps.length}
+                          Beat {activeBeat + 1}/{steps.length} · Drag bg to peek
                         </div>
                       </div>
                     </>
@@ -404,46 +331,75 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               </div>
             )}
 
+            {/* Corner-Snap & Peek Row */}
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex gap-1">
                 <button
                   type="button"
-                  onClick={() => sendToActive({ type: 'rubiks:orient', color: 'yellow' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200"
+                  onClick={() => sendToCube({ type: 'rubiks:snapLeft' })}
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
+                  title="Snap 90° left around cube"
                 >
-                  ● Y-Down
+                  ↶ View
                 </button>
                 <button
                   type="button"
-                  onClick={() => sendToActive({ type: 'rubiks:orient', color: 'white' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200"
+                  onClick={() => sendToCube({ type: 'rubiks:snapRight' })}
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
+                  title="Snap 90° right around cube"
                 >
-                  ○ W-Down
+                  View ↷
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleSnapBack}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold ${
+                    snapBack
+                      ? 'border-teal-500/70 bg-teal-500/20 text-teal-200'
+                      : 'border-slate-700 bg-slate-800 text-slate-400'
+                  }`}
+                  title="Spring back to 3-face home angle after peeking"
+                >
+                  <Magnet className="h-3 w-3" /> {snapBack ? 'Snap' : 'Free'}
+                </button>
+              </div>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'yellow' })}
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-slate-200"
+                >
+                  ● Y
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'white' })}
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-slate-200"
+                >
+                  ○ W
                 </button>
                 {canDemoMove && (
                   <button
                     type="button"
                     onClick={triggerDemoMove}
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2 py-1.5 text-[11px] font-bold text-white"
                   >
-                    <Play className="h-3 w-3" /> Demo
+                    <Play className="h-3 w-3" />
                   </button>
                 )}
-              </div>
-              <div className="flex gap-1">
                 <button
                   type="button"
-                  onClick={() => sendToActive({ type: 'rubiks:shuffle' })}
-                  className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                  onClick={() => sendToCube({ type: 'rubiks:shuffle' })}
+                  className="rounded-lg bg-emerald-600 px-2 py-1.5 text-[11px] font-bold text-white"
                 >
-                  Shuffle
+                  Mix
                 </button>
                 <button
                   type="button"
-                  onClick={() => sendToActive({ type: 'rubiks:reset' })}
-                  className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                  onClick={() => sendToCube({ type: 'rubiks:reset' })}
+                  className="rounded-lg bg-rose-600 px-2 py-1.5 text-[11px] font-bold text-white"
                 >
-                  Reset
+                  ↺
                 </button>
               </div>
             </div>
@@ -457,7 +413,7 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-teal-500"
             >
               <CheckCircle2 className="h-4 w-4" />
-              {isCompleted ? 'Level Complete — Close Full-Screen' : 'Level Complete! Return to Quest'}
+              {isCompleted ? 'Level Complete — Close' : 'Level Complete! Return to Quest'}
             </button>
           </div>
         </div>

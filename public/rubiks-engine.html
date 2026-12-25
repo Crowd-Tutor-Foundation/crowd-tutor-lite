@@ -114,11 +114,42 @@
             if (p) p.classList.toggle('hidden');
         };
 
-        function getCameraDistance() {
+        // Expert speedcuber 3-face isometric home angle (shows Top + Front + Right simultaneously)
+        let snapCornerIndex = 0; // 0..3 -> 36°, 126°, 216°, 306°
+        let snapBackEnabled = true;
+        let isPeekingCamera = false;
+        let cameraTween = null;
+
+        function getHomeRadius() {
             const minDim = Math.min(window.innerWidth, window.innerHeight);
-            if (minDim < 360) return [6.8, 5.6, 8.2];
-            if (minDim < 520) return [6.2, 5.0, 7.6];
-            return [5.6, 4.6, 6.8];
+            if (minDim < 360) return 11.4;
+            if (minDim < 520) return 10.2;
+            return 9.2;
+        }
+
+        function getHomeCameraPos(cornerIdx = snapCornerIndex) {
+            const r = getHomeRadius();
+            const elev = THREE.MathUtils.degToRad(29); // Optimal 3-face elevation
+            const azim = THREE.MathUtils.degToRad(36 + cornerIdx * 90); // 3-face angle
+            return new THREE.Vector3(
+                r * Math.cos(elev) * Math.sin(azim),
+                r * Math.sin(elev),
+                r * Math.cos(elev) * Math.cos(azim)
+            );
+        }
+
+        function startCameraSnap(targetPos, duration = 260) {
+            cameraTween = {
+                startPos: camera.position.clone(),
+                endPos: targetPos.clone(),
+                startTime: performance.now(),
+                duration,
+            };
+        }
+
+        function getCameraDistance() {
+            const p = getHomeCameraPos(snapCornerIndex);
+            return [p.x, p.y, p.z];
         }
 
         function initScene() {
@@ -146,6 +177,16 @@
             controls.enablePan = false;
             controls.minDistance = 4.2;
             controls.maxDistance = 14;
+            controls.addEventListener('start', () => {
+                isPeekingCamera = true;
+                cameraTween = null;
+            });
+            controls.addEventListener('end', () => {
+                isPeekingCamera = false;
+                if (snapBackEnabled) {
+                    startCameraSnap(getHomeCameraPos(snapCornerIndex), 280);
+                }
+            });
 
             cubeGroup = new THREE.Group();
             scene.add(cubeGroup);
@@ -602,6 +643,18 @@
             if (msg.type === 'rubiks:cue') setCue(msg.text || '');
             if (msg.type === 'rubiks:hint') handleHint(msg.spec);
             if (msg.type === 'rubiks:clearHint') clearHint();
+            if (msg.type === 'rubiks:snapLeft') {
+                snapCornerIndex = (snapCornerIndex + 3) % 4;
+                startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
+            if (msg.type === 'rubiks:snapRight') {
+                snapCornerIndex = (snapCornerIndex + 1) % 4;
+                startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
+            if (msg.type === 'rubiks:setSnapBack') {
+                snapBackEnabled = Boolean(msg.enabled);
+                if (snapBackEnabled) startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
             if (msg.type === 'rubiks:demoMove') {
                 const move = resolveNotationToMove(msg.notation);
                 if (move && !isAnimating) {
@@ -627,6 +680,13 @@
 
         function animateLoop() {
             requestAnimationFrame(animateLoop);
+            if (cameraTween && !isPeekingCamera) {
+                const t = Math.min((performance.now() - cameraTween.startTime) / cameraTween.duration, 1);
+                const ease = 1 - Math.pow(1 - t, 3);
+                camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+                camera.lookAt(scene.position);
+                if (t >= 1) cameraTween = null;
+            }
             if (hintArrow && hintArrow.visible && hintBasePos && hintDirVec) {
                 hintPulsePhase += 0.09;
                 const bob = Math.sin(hintPulsePhase) * 0.22;
