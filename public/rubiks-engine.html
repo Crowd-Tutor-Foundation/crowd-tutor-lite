@@ -201,14 +201,15 @@
             swipeArrow.renderOrder = 999;
             scene.add(swipeArrow);
 
-            // Orientation-aware Curved 3D Arc Hint Arrow (shows true rotational motion!)
+            // Orientation-aware Curved 3D Arc Hint Arrow with flat sharp chevron arrowhead
+            // (never foreshortens into a flat circle even when pointing toward the camera!)
             hintArrow = new THREE.Group();
             const arcCurve = new THREE.QuadraticBezierCurve3(
                 new THREE.Vector3(-0.85, 0, 0),
-                new THREE.Vector3(0, 0.42, 0),
-                new THREE.Vector3(0.85, 0, 0)
+                new THREE.Vector3(0, 0.24, 0),
+                new THREE.Vector3(0.72, 0, 0)
             );
-            const arcGeo = new THREE.TubeGeometry(arcCurve, 20, 0.085, 10, false);
+            const arcGeo = new THREE.TubeGeometry(arcCurve, 22, 0.085, 10, false);
             const arcMat = new THREE.MeshBasicMaterial({
                 color: 0xffea00,
                 depthTest: false,
@@ -219,26 +220,34 @@
             arcMesh.renderOrder = 1000;
             hintArrow.add(arcMesh);
 
-            const headGeo = new THREE.ConeGeometry(0.24, 0.46, 12);
+            // Crisp flat chevron triangle arrowhead lying in the arc plane
+            const headShape = new THREE.Shape();
+            headShape.moveTo(0.42, 0);
+            headShape.lineTo(-0.18, 0.30);
+            headShape.lineTo(-0.08, 0);
+            headShape.lineTo(-0.18, -0.30);
+            headShape.closePath();
+            const headGeo = new THREE.ExtrudeGeometry(headShape, { depth: 0.08, bevelEnabled: false });
+            headGeo.translate(0, 0, -0.04);
             const headMat = new THREE.MeshBasicMaterial({
                 color: 0xffea00,
                 depthTest: false,
                 transparent: true,
                 opacity: 0.98,
+                side: THREE.DoubleSide,
             });
             const headMesh = new THREE.Mesh(headGeo, headMat);
-            // Align cone tip strictly along the tangent at the end of the Bezier arc
             const endPt = arcCurve.getPoint(1);
             const endTan = arcCurve.getTangent(1).normalize();
             headMesh.position.copy(endPt);
-            headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), endTan);
+            // Align chevron local +X strictly along end tangent in the XY plane
+            headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), endTan);
             headMesh.renderOrder = 1001;
             hintArrow.add(headMesh);
 
-            // Give the arrowhead a crisp dark outline ring so it pops against bright orange/white/yellow stickers
             const headEdge = new THREE.LineSegments(
-                new THREE.EdgesGeometry(headGeo, 35),
-                new THREE.LineBasicMaterial({ color: 0x111827, depthTest: false, transparent: true, opacity: 0.7 })
+                new THREE.EdgesGeometry(headGeo, 25),
+                new THREE.LineBasicMaterial({ color: 0x111827, depthTest: false, transparent: true, opacity: 0.85 })
             );
             headEdge.position.copy(headMesh.position);
             headEdge.quaternion.copy(headMesh.quaternion);
@@ -378,30 +387,32 @@
                 cube.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
                 hintCubes.push(cube);
             });
-            // Place the glowing arrow squarely centered across the camera-facing middle sticker of the slice
+            // Place the glowing arrow squarely centered across the target face sticker
             const basis = getCameraRelativeAxes();
             let bestCube = slice[0];
             let bestScore = -Infinity;
             slice.forEach(c => {
                 const pos = new THREE.Vector3();
                 c.getWorldPosition(pos);
-                // Prefer the middle sticker (closest to 0 along perpendicular axes) on the front-most face
                 const frontDepth = pos.dot(basis.frontVec);
-                const centerPenalty = (move.axis === 'y'
+                // For front-face clockwise/CCW turns (F / F'), anchor cleanly on the TOP row (y = +1)!
+                const isFrontFaceTurn = move.axis === basis.frontAxis;
+                const heightBias = isFrontFaceTurn ? pos.y * 2.5 : 0;
+                const centerPenalty = (move.axis === 'y' || isFrontFaceTurn
                     ? Math.abs(pos.dot(basis.rightVec))
                     : Math.abs(pos.y)) * 0.6;
-                const score = frontDepth - centerPenalty;
+                const score = frontDepth + heightBias - centerPenalty;
                 if (score > bestScore) { bestScore = score; bestCube = c; }
             });
             if (bestCube) {
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                // Right-handed basis where local +X = swipe direction and local +Y ALWAYS bows OUT along faceOut!
+                // Keep the flat chevron lying cleanly parallel to the front face (+Z) with +Y bowing slightly UP/OUT
                 const faceOut = basis.frontVec.clone().normalize();
                 const xAxis = hintDirVec.clone().normalize();
-                const yAxis = faceOut.clone();
-                const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+                const zAxis = faceOut.clone();
+                const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
                 const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
                 hintBasePos = pos.clone().add(faceOut.clone().multiplyScalar(0.68));
                 hintArrow.position.copy(hintBasePos);
