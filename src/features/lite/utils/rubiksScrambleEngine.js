@@ -151,6 +151,15 @@ export function isSolved(cube) {
  * (so learners ALWAYS land straight on the intended micro-problem with zero random shuffles!)
  */
 export const VERIFIED_RUBIKS_PRESETS = {
+  // Level 0 (Warm-Up): Gentle single-turn situative orientation game before Daisy!
+  warmup_lift_door: {
+    id: 'warmup_lift_door',
+    label: 'Warm-Up · Lift the Right Gate UP',
+    orientDown: 'white',
+    setupMoves: ["R'"],
+    solutionMoves: ['R'],
+    hintNotation: 'R',
+  },
   // Rule 0 + Case 1: One edge on the side equator, parking spot protected
   micro_equator_lift: {
     id: 'micro_equator_lift',

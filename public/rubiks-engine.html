@@ -201,11 +201,15 @@
             swipeArrow.renderOrder = 999;
             scene.add(swipeArrow);
 
-            // Orientation-aware Help/Hint arrow (sleek glowing gold, spans across the face)
-            hintArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.45, 0xffd500, 0.38, 0.26);
+            // Orientation-aware Help/Hint arrow (sleek glowing gold, guaranteed above cube faces)
+            hintArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.65, 0xffea00, 0.48, 0.36);
             hintArrow.visible = false;
             hintArrow.line.material.depthTest = false;
+            hintArrow.line.material.transparent = true;
+            hintArrow.line.material.opacity = 1;
             hintArrow.cone.material.depthTest = false;
+            hintArrow.cone.material.transparent = true;
+            hintArrow.cone.material.opacity = 1;
             hintArrow.renderOrder = 1000;
             scene.add(hintArrow);
 
@@ -357,10 +361,11 @@
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                // Pull outward onto the front face normal and center arrow shaft across the sticker
+                // Push clearly outside BOTH the front face and right/top side so it NEVER hides inside a sticker
+                const camOut = camera.position.clone().sub(pos).normalize().multiplyScalar(1.35);
                 hintBasePos = pos.clone()
-                    .add(basis.frontVec.clone().multiplyScalar(0.62))
-                    .add(hintDirVec.clone().multiplyScalar(-0.72));
+                    .add(camOut)
+                    .add(hintDirVec.clone().multiplyScalar(-0.82));
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.setDirection(hintDirVec);
                 hintArrow.visible = true;

@@ -273,95 +273,21 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
         </div>
       </div>
 
-      {/* Preview Beat Strip */}
-      {steps.length > 0 && (
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {steps.map((step, idx) => {
-            const Icon = ARROW_ICONS[step.arrow] || ArrowUp;
-            const active = idx === activeBeat;
-            return (
-              <button
-                key={`${step.beatLabel}-${idx}`}
-                type="button"
-                onClick={() => setActiveBeat(idx)}
-                className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center transition ${
-                  active
-                    ? 'border-teal-500 bg-teal-50 shadow-sm ring-2 ring-teal-500/20'
-                    : 'border-slate-200 bg-white hover:border-teal-300'
-                }`}
-              >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                    active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="text-[11px] font-extrabold text-slate-900">{step.beatLabel}</span>
-                {showAdultNotation && step.notation && (
-                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700">
-                    {step.notation}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Predetermined Setup Difficulty / Micro-Step Picker */}
-      {availablePresets.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {availablePresets.map((preset) => {
-            const active = preset.id === activePreset?.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => {
-                  setSelectedPresetId(preset.id);
-                  if (isFullscreen) applyPreset(preset);
-                }}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                  active
-                    ? 'border-amber-400 bg-amber-100 text-amber-950 shadow-sm'
-                    : completedPresetIds[preset.id]
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
-                }`}
-              >
-                {completedPresetIds[preset.id] ? '✓ ' : ''}
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Single Primary Launch Button (fast, zero WebGL overhead until opened!) */}
+      {/* Clean Uncluttered Pre-Play Card (no duplicate step grid wall!) */}
       <button
         type="button"
         onClick={() => setIsFullscreen(true)}
         className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-sm font-extrabold text-white shadow-lg transition hover:bg-slate-800 active:scale-[0.99]"
       >
         <Maximize2 className="h-5 w-5 text-emerald-400" />
-        Open Full-Screen 3D Cube (3-Face View + Hint Arrows)
+        {isCompleted ? 'Replay Full-Screen 3D Cube' : 'Open Full-Screen 3D Cube'}
       </button>
 
-      {/* Completion Check-Off */}
-      <button
-        type="button"
-        onClick={() => onComplete?.()}
-        disabled={isCompleted}
-        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-          isCompleted
-            ? 'border border-emerald-300 bg-emerald-50 text-emerald-800'
-            : 'bg-teal-600 text-white shadow-sm hover:bg-teal-700'
-        }`}
-      >
-        <CheckCircle2 className="h-4 w-4" />
-        {isCompleted ? 'Level Complete! Try the Next Game ✓' : stage.completeLabel || 'We Tried This Move Together — Level Complete!'}
-      </button>
+      {isCompleted && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-center text-xs font-extrabold text-emerald-800">
+          ✓ Level complete — tap Replay above to practice again anytime!
+        </div>
+      )}
 
       {/* Single Full-Screen Distraction-Free 3D Stage */}
       {isFullscreen && (
@@ -444,15 +370,110 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
             )}
           </div>
 
-          {/* Speedcuber Thumb Dock */}
-          <div className="space-y-2 border-t border-slate-800 bg-slate-900/95 px-3 pb-5 pt-2.5">
+          {/* Ergonomic Bottom Thumb Dock (Reset left · Centered Peek Joystick overlapping cube · Y/W right · Current Step bottom row) */}
+          <div className="relative z-20 -mt-12 space-y-2.5 px-3 pb-4 pt-1">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+              {/* Left Thumb Zone: Reset (+ Snap toggle) */}
+              <div className="flex items-center justify-start gap-1.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => applyPreset(activePreset)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-600 text-base font-extrabold text-white shadow-lg active:scale-95"
+                  aria-label="Reset this micro-step"
+                  title="Reset this micro-step"
+                >
+                  ↺
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleSnapBack}
+                  className={`inline-flex h-9 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold shadow ${
+                    snapBack
+                      ? 'border-teal-500/70 bg-slate-900/90 text-teal-200'
+                      : 'border-slate-700 bg-slate-900/80 text-slate-400'
+                  }`}
+                  title="Spring back to 3-face home angle after peeking"
+                >
+                  <Magnet className="h-3 w-3" /> {snapBack ? 'Snap' : 'Free'}
+                </button>
+              </div>
+
+              {/* Center Overlapping Circular Peek Joystick */}
+              <div className="flex flex-col items-center">
+                <div
+                  role="application"
+                  aria-label="Circular peek joystick — drag to look around the cube, release to snap back"
+                  onPointerDown={handlePeekDown}
+                  onPointerMove={handlePeekMove}
+                  onPointerUp={handlePeekUp}
+                  onPointerCancel={handlePeekUp}
+                  className={`relative flex h-20 w-20 shrink-0 touch-none select-none items-center justify-center rounded-full border-2 shadow-2xl transition ${
+                    isPeeking
+                      ? 'border-amber-400 bg-slate-900/95'
+                      : 'border-slate-500/80 bg-slate-900/90'
+                  }`}
+                >
+                  <span className="pointer-events-none absolute top-1 text-[8px] font-bold text-slate-400">▲</span>
+                  <span className="pointer-events-none absolute bottom-1 text-[8px] font-bold text-slate-400">▼</span>
+                  <span className="pointer-events-none absolute left-1.5 text-[8px] font-bold text-slate-400">◄</span>
+                  <span className="pointer-events-none absolute right-1.5 text-[8px] font-bold text-slate-400">►</span>
+                  <div
+                    style={{
+                      transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
+                      transition: isPeeking ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className={`pointer-events-none h-9 w-9 rounded-full shadow-lg ring-2 ${
+                      isPeeking
+                        ? 'bg-amber-400 ring-amber-200'
+                        : 'bg-teal-400 ring-teal-200/70'
+                    }`}
+                  />
+                </div>
+                <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  {isPeeking ? 'Peeking' : 'Peek'}
+                </span>
+              </div>
+
+              {/* Right Thumb Zone: Y & W Orientation (+ Demo play) */}
+              <div className="flex items-center justify-end gap-1.5 pb-1">
+                {canDemoMove && (
+                  <button
+                    type="button"
+                    onClick={triggerDemoMove}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-white shadow-lg active:scale-95"
+                    aria-label="Demo move"
+                    title="Watch move in slow motion"
+                  >
+                    <Play className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'yellow' })}
+                  className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-600 bg-slate-900/95 px-2.5 text-xs font-extrabold text-yellow-300 shadow-lg active:scale-95"
+                  title="Yellow on Bottom"
+                >
+                  ● Y
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'white' })}
+                  className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-600 bg-slate-900/95 px-2.5 text-xs font-extrabold text-white shadow-lg active:scale-95"
+                  title="White on Bottom"
+                >
+                  ○ W
+                </button>
+              </div>
+            </div>
+
+            {/* Bottom-Most Row: Current Step / Beat Scrubber */}
             {steps.length > 0 && (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-2 py-1.5">
+              <div className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/95 px-2 py-2 shadow-xl">
                 <button
                   type="button"
                   onClick={() => stepBeat(-1)}
                   aria-label="Previous beat"
-                  className="rounded-lg bg-slate-700 p-1.5 text-slate-100 hover:bg-slate-600"
+                  className="rounded-xl bg-slate-800 p-2 text-slate-100 hover:bg-slate-700"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -467,8 +488,8 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                           {currentStep.beatLabel}
                           {showAdultNotation && currentStep.notation ? ` · ${currentStep.notation}` : ''}
                         </div>
-                        <div className="text-[10px] text-slate-400">
-                          Beat {activeBeat + 1}/{steps.length} · Drag bg to peek
+                        <div className="text-[10px] font-semibold text-slate-400">
+                          {activePreset?.label} · {Object.keys(completedPresetIds).length}/{availablePresets.length} done
                         </div>
                       </div>
                     </>
@@ -478,132 +499,12 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                   type="button"
                   onClick={() => stepBeat(1)}
                   aria-label="Next beat"
-                  className="rounded-lg bg-teal-600 p-1.5 text-white hover:bg-teal-500"
+                  className="rounded-xl bg-teal-600 p-2 text-white hover:bg-teal-500"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             )}
-
-            {/* Circular Analog Peek Joystick D-Pad + Corner Snaps */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex flex-1 flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:snapLeft' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
-                  title="Snap 90° left around cube"
-                >
-                  ↶ View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:snapRight' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-100 hover:bg-slate-700"
-                  title="Snap 90° right around cube"
-                >
-                  View ↷
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleSnapBack}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-[11px] font-bold ${
-                    snapBack
-                      ? 'border-teal-500/70 bg-teal-500/20 text-teal-200'
-                      : 'border-slate-700 bg-slate-800 text-slate-400'
-                  }`}
-                  title="Spring back to 3-face home angle after peeking"
-                >
-                  <Magnet className="h-3 w-3" /> {snapBack ? 'Snap' : 'Free'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'yellow' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-200"
-                >
-                  ● Y
-                </button>
-                <button
-                  type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:orient', color: 'white' })}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-200"
-                >
-                  ○ W
-                </button>
-                {canDemoMove && (
-                  <button
-                    type="button"
-                    onClick={triggerDemoMove}
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-2 text-[11px] font-bold text-white"
-                  >
-                    <Play className="h-3 w-3" /> Demo
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:shuffle' })}
-                  className="rounded-lg bg-emerald-600 px-2.5 py-2 text-[11px] font-bold text-white"
-                >
-                  Mix
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset(activePreset)}
-                  className="rounded-lg bg-rose-600 px-2.5 py-2 text-[11px] font-bold text-white"
-                  title="Reset back to this predetermined micro-problem"
-                >
-                  ↺
-                </button>
-              </div>
-
-              {/* Tactile Circular Peek Joystick */}
-              <div className="flex flex-col items-center gap-1">
-                <div
-                  role="application"
-                  aria-label="Circular peek joystick — drag to look around the cube, release to snap back"
-                  onPointerDown={handlePeekDown}
-                  onPointerMove={handlePeekMove}
-                  onPointerUp={handlePeekUp}
-                  onPointerCancel={handlePeekUp}
-                  className={`relative flex h-20 w-20 shrink-0 touch-none select-none items-center justify-center rounded-full border-2 transition ${
-                    isPeeking
-                      ? 'border-amber-400 bg-amber-500/15 shadow-inner'
-                      : 'border-slate-600 bg-slate-800/90 shadow-inner'
-                  }`}
-                >
-                  <span className="pointer-events-none absolute top-1 text-[8px] font-bold text-slate-500">▲</span>
-                  <span className="pointer-events-none absolute bottom-1 text-[8px] font-bold text-slate-500">▼</span>
-                  <span className="pointer-events-none absolute left-1.5 text-[8px] font-bold text-slate-500">◄</span>
-                  <span className="pointer-events-none absolute right-1.5 text-[8px] font-bold text-slate-500">►</span>
-                  <div
-                    style={{
-                      transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
-                      transition: isPeeking ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                    }}
-                    className={`pointer-events-none h-9 w-9 rounded-full shadow-lg ring-2 ${
-                      isPeeking
-                        ? 'bg-amber-400 ring-amber-200'
-                        : 'bg-teal-400 ring-teal-200/60'
-                    }`}
-                  />
-                </div>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                  {isPeeking ? 'Peeking' : 'Peek Stick'}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onComplete?.();
-                setIsFullscreen(false);
-              }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-teal-500"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              {isCompleted ? 'Level Complete — Close' : 'Level Complete! Return to Quest'}
-            </button>
           </div>
         </div>
       )}
