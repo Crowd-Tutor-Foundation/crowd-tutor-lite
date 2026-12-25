@@ -232,6 +232,14 @@ export const RUBIKS_CUBE_DEMO = {
       title: 'Play Level 1: Build the White Daisy',
       prompt: 'Try all 3 narrative modes above the 3D cube and practice moving white edge petals up around the yellow center.',
       rubiksStage: {
+        presetId: 'micro_equator_lift',
+        presetOptions: [
+          'micro_equator_lift',
+          'micro_front_tilt',
+          'micro_basement_flip',
+          'micro_empty_slot',
+          'medium_daisy_combo',
+        ],
         imageUrl: daisyImg,
         imageAlt: 'A smiling yellow sun surrounded by four white daisy petals',
         orientDown: 'white',
@@ -376,6 +384,8 @@ export const RUBIKS_CUBE_DEMO = {
       title: 'Play Level 2: Elevator Slide to the White Cross',
       prompt: 'Match a side colour, then swipe that front face twice (180°) to ride straight down to the bottom!',
       rubiksStage: {
+        presetId: 'micro_basement_flip',
+        presetOptions: ['micro_basement_flip', 'micro_empty_slot', 'medium_daisy_combo'],
         imageUrl: elevatorImg,
         imageAlt: 'Cute red and white cube riding a green elevator down to the white bottom floor',
         orientDown: 'white',
@@ -520,6 +530,8 @@ export const RUBIKS_CUBE_DEMO = {
       title: 'Play Level 3: Sneak Under, Through & Up!',
       prompt: 'Practice the signature 3-step corner adventure right on the 3D cube!',
       rubiksStage: {
+        presetId: 'micro_under_fence',
+        presetOptions: ['micro_under_fence', 'medium_daisy_combo', 'hard_full_challenge'],
         imageUrl: fenceImg,
         imageAlt: 'Little white cube ducking under a garden fence, going through a gate, and hopping up',
         orientDown: 'white',
@@ -670,6 +682,8 @@ export const RUBIKS_CUBE_DEMO = {
       title: 'Play Level 4: Practice the 4-Beat Dance!',
       prompt: 'Swipe right-side UP, top AWAY, right-side DOWN, top BACK! Repeat 6 times on a solved cube and watch it magically solve itself!',
       rubiksStage: {
+        presetId: 'micro_four_beat_dance',
+        presetOptions: ['micro_four_beat_dance', 'micro_yellow_cross_sandwich', 'hard_full_challenge'],
         imageUrl: danceImg,
         imageAlt: 'Colorful Rubik’s cube surrounded by teal curved arrows going Up, Away, Down, Back',
         orientDown: 'white',
@@ -814,6 +828,8 @@ export const RUBIKS_CUBE_DEMO = {
       title: 'Play Level 5: Flip Yellow Down & Victory Dance!',
       prompt: 'Try the "Yellow Down" button in your 3D engine, run the 4-beat dance on each yellow corner, and spin ONLY the bottom layer!',
       rubiksStage: {
+        presetId: 'micro_yellow_cross_sandwich',
+        presetOptions: ['micro_yellow_cross_sandwich', 'hard_full_challenge'],
         imageUrl: fishImg,
         imageAlt: 'Smiling yellow fish swimming upward diagonally toward bright bubbles',
         orientDown: 'yellow',

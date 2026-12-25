@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Magnet,
 } from 'lucide-react';
+import { VERIFIED_RUBIKS_PRESETS } from '../utils/rubiksScrambleEngine.js';
 
 const NARRATIVE_MODES = [
   { id: 'garden', label: 'Garden & Elevator', badge: '🏡' },
@@ -64,9 +65,20 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
   const [activeBeat, setActiveBeat] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [snapBack, setSnapBack] = useState(true);
+  const [selectedPresetId, setSelectedPresetId] = useState(
+    () => activity?.rubiksStage?.presetId || 'micro_equator_lift'
+  );
   const fullIframeRef = useRef(null);
 
   const stage = activity?.rubiksStage || {};
+  const availablePresets = (Array.isArray(stage.presetOptions) && stage.presetOptions.length > 0
+    ? stage.presetOptions
+    : [stage.presetId || 'micro_equator_lift', 'medium_daisy_combo', 'hard_full_challenge']
+  )
+    .map((id) => VERIFIED_RUBIKS_PRESETS[id])
+    .filter(Boolean);
+  const activePreset =
+    VERIFIED_RUBIKS_PRESETS[selectedPresetId] || availablePresets[0] || VERIFIED_RUBIKS_PRESETS.micro_equator_lift;
   const narratives = stage.narratives || {};
   const activeNarrative = narratives[narrativeId] || narratives.garden || {
     title: activity?.title || 'Play the Cube!',
@@ -98,10 +110,17 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
     }
   }, [cueText, isFullscreen]);
 
+  const applyPreset = (preset) => {
+    if (!preset) return;
+    sendToCube({
+      type: 'rubiks:applySetup',
+      moves: preset.setupMoves,
+      hintNotation: preset.hintNotation,
+    });
+  };
+
   const handleLoad = () => {
-    if (stage.orientDown) {
-      sendToCube({ type: 'rubiks:orient', color: stage.orientDown });
-    }
+    applyPreset(activePreset);
     sendToCube({ type: 'rubiks:setSnapBack', enabled: snapBack });
     sendToCube({ type: 'rubiks:cue', text: cueText });
   };
@@ -218,6 +237,32 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                     {step.notation}
                   </span>
                 )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Predetermined Setup Difficulty / Micro-Step Picker */}
+      {availablePresets.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {availablePresets.map((preset) => {
+            const active = preset.id === activePreset?.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  setSelectedPresetId(preset.id);
+                  if (isFullscreen) applyPreset(preset);
+                }}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  active
+                    ? 'border-amber-400 bg-amber-100 text-amber-950 shadow-sm'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'
+                }`}
+              >
+                {preset.label}
               </button>
             );
           })}
@@ -396,8 +441,9 @@ export default function RubiksQuestWidget({ activity, isCompleted = false, onCom
                 </button>
                 <button
                   type="button"
-                  onClick={() => sendToCube({ type: 'rubiks:reset' })}
+                  onClick={() => applyPreset(activePreset)}
                   className="rounded-lg bg-rose-600 px-2 py-1.5 text-[11px] font-bold text-white"
+                  title="Reset back to this predetermined micro-problem"
                 >
                   ↺
                 </button>
