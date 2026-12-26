@@ -1042,6 +1042,13 @@
                     }, '*');
                 } catch {}
             }
+            if (msg.type === 'rubiks:advanceTarget') {
+                // Zero-reshuffle stage transition: keep the EXACT live cube untouched!
+                currentTargetCheck = msg.targetCheck || 'solved';
+                allowSolveEmit = true;
+                if (msg.cue) setCue(msg.cue);
+                clearHint();
+            }
             if (msg.type === 'rubiks:requestSingleHint') {
                 // Separate single-move hint: shows ONLY the next move arrow without enabling auto-follow!
                 hintAutoFollow = false;
