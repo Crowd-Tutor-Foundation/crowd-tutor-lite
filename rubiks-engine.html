@@ -968,19 +968,77 @@
             return cColors.has(COLORS.up) && cColors.has(fHex) && cColors.has(rHex);
         }
 
+        function detectDaisySituation() {
+            if (currentTargetCheck !== 'daisy') return null;
+            scene.updateMatrixWorld(true);
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const getWorldFaceHex = (cube, n) => {
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(n) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const up = new THREE.Vector3(0, 1, 0);
+            const down = new THREE.Vector3(0, -1, 0);
+            const edges = cubes.filter((c) => c.userData.isEdge && c.userData.hasWhite);
+            // 1. Priority: rare sideways-flipped petal already sitting on the top layer!
+            for (const e of edges) {
+                const pos = new THREE.Vector3();
+                e.getWorldPosition(pos);
+                const gy = Math.round(pos.y / spacing);
+                if (gy === 1 && getWorldFaceHex(e, up) !== COLORS.up) {
+                    return { kind: 'flipped_top', cube: e };
+                }
+            }
+            // 2. Next easiest: petal waiting on the middle equator row
+            for (const e of edges) {
+                const pos = new THREE.Vector3();
+                e.getWorldPosition(pos);
+                if (Math.round(pos.y / spacing) === 0) {
+                    return { kind: 'middle_lift', cube: e };
+                }
+            }
+            // 3. Otherwise hiding on the bottom face
+            for (const e of edges) {
+                const pos = new THREE.Vector3();
+                e.getWorldPosition(pos);
+                if (Math.round(pos.y / spacing) === -1 && getWorldFaceHex(e, down) === COLORS.up) {
+                    return { kind: 'bottom_lift', cube: e };
+                }
+            }
+            return null;
+        }
+
         function emitMediumSnapshot() {
             if (currentTrackMode !== 'medium') return;
+            const isS1 = currentTargetCheck === 'daisy';
             const isS3 = currentTargetCheck === 'first_layer';
             const isS4 = currentTargetCheck === 'second_layer';
+            const daisyInfo = isS1 ? detectDaisySituation() : null;
             const cornerAligned = isS3 ? checkTopFrontRightWhiteCornerAligned() : false;
             const cornerTwisted = isS3 ? checkBottomFrontRightWhiteCornerTwisted() : false;
             const s4Info = isS4 ? checkStage4PlayerAligned() : { aligned: false, targetSide: 'right' };
             updateStageOverlayVisibility();
+            if (isS1 && storyOverlaysEnabled && daisyInfo?.cube) {
+                clearPlayerHighlight();
+                daisyInfo.cube.material.forEach((m) => {
+                    if (m.color.getHex() !== COLORS.core && m.emissive) {
+                        m.emissive.setHex(daisyInfo.kind === 'flipped_top' ? 0x7c3f00 : 0x004d40);
+                    }
+                });
+                playerHighlightCube = daisyInfo.cube;
+            }
             try {
                 window.parent?.postMessage({
                     type: 'rubiks:mediumSnapshot',
                     snapshot: serializeEngineState(),
                     targetCheck: currentTargetCheck,
+                    daisySituation: daisyInfo ? daisyInfo.kind : null,
                     cornerAligned,
                     cornerTwisted,
                     playerAligned: s4Info.aligned,
