@@ -1036,6 +1036,22 @@
                 });
                 playerHighlightCube = daisyInfo.cube;
             }
+            // Auto-show matching 3D curved arrow when a target piece is in position & Story mode is ON!
+            if (storyOverlaysEnabled) {
+                if (isS3 && cornerTwisted) {
+                    const m = resolveNotationToMove('R');
+                    if (m) showSliceHint(m);
+                } else if (isS3 && cornerAligned) {
+                    const m = resolveNotationToMove('U');
+                    if (m) showSliceHint(m);
+                } else if (isS4 && s4Info.aligned) {
+                    const m = resolveNotationToMove(s4Info.targetSide === 'left' ? "U'" : 'U');
+                    if (m) showSliceHint(m);
+                } else if (isS1 && daisyInfo?.kind === 'flipped_top') {
+                    const m = resolveNotationToMove('F');
+                    if (m) showSliceHint(m);
+                }
+            }
             try {
                 window.parent?.postMessage({
                     type: 'rubiks:mediumSnapshot',
