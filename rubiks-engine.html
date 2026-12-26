@@ -973,8 +973,11 @@
             return null;
         }
 
-        function emitMediumSnapshot() {
+        let lastPerformedMove = null;
+
+        function emitMediumSnapshot(performedTok = null) {
             if (currentTrackMode !== 'medium') return;
+            if (performedTok) lastPerformedMove = performedTok;
             const isS1 = currentTargetCheck === 'daisy';
             const isS3 = currentTargetCheck === 'first_layer';
             const isS4 = currentTargetCheck === 'second_layer';
@@ -1004,27 +1007,12 @@
                     y: Math.round((-proj.y * 0.5 + 0.5) * 1000) / 10,
                 };
             }
-            // Auto-show matching 3D curved arrow when a target piece is in position & Story mode is ON!
-            if (storyOverlaysEnabled) {
-                if (isS3 && cornerTwisted) {
-                    const m = resolveNotationToMove('R');
-                    if (m) showSliceHint(m);
-                } else if (isS3 && cornerAligned) {
-                    const m = resolveNotationToMove('U');
-                    if (m) showSliceHint(m);
-                } else if (isS4 && s4Info.aligned) {
-                    const m = resolveNotationToMove(s4Info.targetSide === 'left' ? "U'" : 'U');
-                    if (m) showSliceHint(m);
-                } else if (isS1 && daisyInfo?.kind === 'flipped_top') {
-                    const m = resolveNotationToMove('F');
-                    if (m) showSliceHint(m);
-                }
-            }
             try {
                 window.parent?.postMessage({
                     type: 'rubiks:mediumSnapshot',
                     snapshot: serializeEngineState(),
                     targetCheck: currentTargetCheck,
+                    performedMove: performedTok || null,
                     daisySituation: daisyInfo ? daisyInfo.kind : null,
                     cornerAligned,
                     cornerTwisted,
@@ -1335,7 +1323,8 @@
                         }
                     }
                     if (actionQueue.length === 0 && !isWholeCube) {
-                        emitMediumSnapshot();
+                        const tok = rotationToNotation(axis, value, dir);
+                        emitMediumSnapshot(tok);
                         notifyIfSolved();
                     }
                     processQueue();
