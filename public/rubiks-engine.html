@@ -777,9 +777,53 @@
         let storyOverlaysEnabled = true;
         let lastAnchorSent = { visible: false, x: -1, y: -1 };
 
+        function checkBottomFrontRightWhiteCornerTwisted() {
+            scene.updateMatrixWorld(true);
+            const basis = getCameraRelativeAxes();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findAt = (vec) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === Math.round(vec.x)
+                    && Math.round(pos.y / spacing) === Math.round(vec.y)
+                    && Math.round(pos.z / spacing) === Math.round(vec.z);
+            });
+            const getHex = (cube, n) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(n) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const down = new THREE.Vector3(0, -1, 0);
+            const cornerPos = new THREE.Vector3(0, -1, 0).add(basis.frontVec).add(basis.rightVec);
+            const cornerCube = findAt(cornerPos);
+            const frontCenter = findAt(basis.frontVec);
+            const rightCenter = findAt(basis.rightVec);
+            if (!cornerCube || !frontCenter || !rightCenter) return false;
+            const bottomHex = getHex(cornerCube, down);
+            const cColors = new Set([bottomHex, getHex(cornerCube, basis.frontVec), getHex(cornerCube, basis.rightVec)]);
+            const fHex = getHex(frontCenter, basis.frontVec);
+            const rHex = getHex(rightCenter, basis.rightVec);
+            // White + matching side colors are HERE, but White is NOT facing down!
+            return cColors.has(COLORS.up) && cColors.has(fHex) && cColors.has(rHex) && bottomHex !== COLORS.up;
+        }
+
         function updateStageOverlayVisibility() {
             if (!window.fenceOverlayGroup) return;
-            window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && currentTargetCheck === 'first_layer');
+            const isS3 = currentTargetCheck === 'first_layer';
+            const twisted = isS3 && checkBottomFrontRightWhiteCornerTwisted();
+            window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && isS3 && !twisted);
+            if (window.fenceOverlayGroup.visible) {
+                const basis = getCameraRelativeAxes();
+                // Always orient fence cleanly perpendicular to the active viewer's FRONT face!
+                window.fenceOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
+            }
         }
 
         function serializeEngineState() {
@@ -829,15 +873,17 @@
 
         function emitMediumSnapshot() {
             if (currentTrackMode !== 'medium') return;
-            const cornerAligned = currentTargetCheck === 'first_layer'
-                ? checkTopFrontRightWhiteCornerAligned()
-                : false;
+            const isS3 = currentTargetCheck === 'first_layer';
+            const cornerAligned = isS3 ? checkTopFrontRightWhiteCornerAligned() : false;
+            const cornerTwisted = isS3 ? checkBottomFrontRightWhiteCornerTwisted() : false;
+            updateStageOverlayVisibility();
             try {
                 window.parent?.postMessage({
                     type: 'rubiks:mediumSnapshot',
                     snapshot: serializeEngineState(),
                     targetCheck: currentTargetCheck,
                     cornerAligned,
+                    cornerTwisted,
                 }, '*');
             } catch {}
         }
@@ -1293,6 +1339,8 @@
             if (msg.type === 'rubiks:snapCornerDelta') {
                 snapCornerIndex = (snapCornerIndex + Number(msg.delta || 1) + 4) % 4;
                 startCameraSnap(getHomeCameraPos(snapCornerIndex), 260);
+                // Re-orient 3D fence after camera switches sides & re-check corner status!
+                setTimeout(() => { updateStageOverlayVisibility(); emitMediumSnapshot(); }, 280);
             }
             if (msg.type === 'rubiks:requestSingleHint') {
                 // Separate single-move hint: shows ONLY the next move arrow without enabling auto-follow!
