@@ -789,13 +789,55 @@
             }));
         }
 
+        function checkTopFrontRightWhiteCornerAligned() {
+            scene.updateMatrixWorld(true);
+            const basis = getCameraRelativeAxes();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findAt = (vec) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === Math.round(vec.x)
+                    && Math.round(pos.y / spacing) === Math.round(vec.y)
+                    && Math.round(pos.z / spacing) === Math.round(vec.z);
+            });
+            const getHex = (cube, n) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(n) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const cornerPos = new THREE.Vector3(0, 1, 0).add(basis.frontVec).add(basis.rightVec);
+            const cornerCube = findAt(cornerPos);
+            const frontCenter = findAt(basis.frontVec);
+            const rightCenter = findAt(basis.rightVec);
+            if (!cornerCube || !frontCenter || !rightCenter) return false;
+            const cColors = new Set([
+                getHex(cornerCube, new THREE.Vector3(0, 1, 0)),
+                getHex(cornerCube, basis.frontVec),
+                getHex(cornerCube, basis.rightVec),
+            ]);
+            const fHex = getHex(frontCenter, basis.frontVec);
+            const rHex = getHex(rightCenter, basis.rightVec);
+            return cColors.has(COLORS.up) && cColors.has(fHex) && cColors.has(rHex);
+        }
+
         function emitMediumSnapshot() {
             if (currentTrackMode !== 'medium') return;
+            const cornerAligned = currentTargetCheck === 'first_layer'
+                ? checkTopFrontRightWhiteCornerAligned()
+                : false;
             try {
                 window.parent?.postMessage({
                     type: 'rubiks:mediumSnapshot',
                     snapshot: serializeEngineState(),
                     targetCheck: currentTargetCheck,
+                    cornerAligned,
                 }, '*');
             } catch {}
         }
