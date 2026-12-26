@@ -288,6 +288,31 @@
             window.fenceOverlayGroup.visible = false;
             scene.add(window.fenceOverlayGroup);
 
+            // In-place 3D Crate/Box overlay for Stage 4 ("Player & Boxes" middle-layer edge insert!)
+            window.boxOverlayGroup = new THREE.Group();
+            const crateMat = new THREE.MeshBasicMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.78,
+                depthTest: false,
+            });
+            const crateEdgeMat = new THREE.LineBasicMaterial({
+                color: 0xfffbeb,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.95,
+            });
+            const crateMesh = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.14), crateMat);
+            crateMesh.position.set(1.06, 0, 1.56);
+            crateMesh.renderOrder = 992;
+            window.boxOverlayGroup.add(crateMesh);
+            const crateWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.94, 0.94, 0.16)), crateEdgeMat);
+            crateWire.position.set(1.06, 0, 1.56);
+            crateWire.renderOrder = 993;
+            window.boxOverlayGroup.add(crateWire);
+            window.boxOverlayGroup.visible = false;
+            scene.add(window.boxOverlayGroup);
+
             window.addEventListener('resize', onWindowResize, false);
         }
 
@@ -814,15 +839,87 @@
             return cColors.has(COLORS.up) && cColors.has(fHex) && cColors.has(rHex) && bottomHex !== COLORS.up;
         }
 
+        let playerHighlightCube = null;
+
+        function clearPlayerHighlight() {
+            if (!playerHighlightCube) return;
+            playerHighlightCube.material.forEach((m) => {
+                if (m.emissive) m.emissive.setHex(0x000000);
+            });
+            playerHighlightCube = null;
+        }
+
+        function checkStage4PlayerAligned() {
+            scene.updateMatrixWorld(true);
+            const basis = getCameraRelativeAxes();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findAt = (vec) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === Math.round(vec.x)
+                    && Math.round(pos.y / spacing) === Math.round(vec.y)
+                    && Math.round(pos.z / spacing) === Math.round(vec.z);
+            });
+            const getHex = (cube, n) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(n) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const up = new THREE.Vector3(0, 1, 0);
+            const edgeCube = findAt(new THREE.Vector3(0, 1, 0).add(basis.frontVec));
+            const frontCenter = findAt(basis.frontVec);
+            const rightCenter = findAt(basis.rightVec);
+            if (!edgeCube || !frontCenter || !rightCenter) return { aligned: false, targetSide: 'right', cube: null };
+            const frontHex = getHex(edgeCube, basis.frontVec);
+            const topHex = getHex(edgeCube, up);
+            const fCenterHex = getHex(frontCenter, basis.frontVec);
+            const rCenterHex = getHex(rightCenter, basis.rightVec);
+            // Non-yellow player edge matching front center color!
+            const isNonYellow = frontHex !== COLORS.down && topHex !== COLORS.down;
+            if (isNonYellow && frontHex === fCenterHex) {
+                return { aligned: true, targetSide: topHex === rCenterHex ? 'right' : 'left', cube: edgeCube };
+            }
+            return { aligned: false, targetSide: 'right', cube: null };
+        }
+
         function updateStageOverlayVisibility() {
-            if (!window.fenceOverlayGroup) return;
-            const isS3 = currentTargetCheck === 'first_layer';
-            const twisted = isS3 && checkBottomFrontRightWhiteCornerTwisted();
-            window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && isS3 && !twisted);
-            if (window.fenceOverlayGroup.visible) {
-                const basis = getCameraRelativeAxes();
-                // Always orient fence cleanly perpendicular to the active viewer's FRONT face!
-                window.fenceOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
+            const basis = getCameraRelativeAxes();
+            if (window.fenceOverlayGroup) {
+                const isS3 = currentTargetCheck === 'first_layer';
+                const twisted = isS3 && checkBottomFrontRightWhiteCornerTwisted();
+                window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && isS3 && !twisted);
+                if (window.fenceOverlayGroup.visible) {
+                    // Always orient fence cleanly perpendicular to the active viewer's FRONT face!
+                    window.fenceOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
+                }
+            }
+            clearPlayerHighlight();
+            if (window.boxOverlayGroup) {
+                const isS4 = currentTargetCheck === 'second_layer';
+                if (storyOverlaysEnabled && isS4) {
+                    const info = checkStage4PlayerAligned();
+                    window.boxOverlayGroup.visible = info.aligned;
+                    if (info.aligned) {
+                        window.boxOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
+                        const boxX = info.targetSide === 'left' ? -1.06 : 1.06;
+                        window.boxOverlayGroup.children.forEach((child) => { child.position.x = boxX; });
+                        if (info.cube) {
+                            info.cube.material.forEach((m) => {
+                                if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x004d66);
+                            });
+                            playerHighlightCube = info.cube;
+                        }
+                    }
+                } else {
+                    window.boxOverlayGroup.visible = false;
+                }
             }
         }
 
@@ -874,8 +971,10 @@
         function emitMediumSnapshot() {
             if (currentTrackMode !== 'medium') return;
             const isS3 = currentTargetCheck === 'first_layer';
+            const isS4 = currentTargetCheck === 'second_layer';
             const cornerAligned = isS3 ? checkTopFrontRightWhiteCornerAligned() : false;
             const cornerTwisted = isS3 ? checkBottomFrontRightWhiteCornerTwisted() : false;
+            const s4Info = isS4 ? checkStage4PlayerAligned() : { aligned: false, targetSide: 'right' };
             updateStageOverlayVisibility();
             try {
                 window.parent?.postMessage({
@@ -884,6 +983,8 @@
                     targetCheck: currentTargetCheck,
                     cornerAligned,
                     cornerTwisted,
+                    playerAligned: s4Info.aligned,
+                    playerTargetSide: s4Info.targetSide,
                 }, '*');
             } catch {}
         }
@@ -1065,6 +1166,39 @@
             });
         }
 
+        function isSecondLayerComplete() {
+            if (!isFirstLayerComplete()) return false;
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const sideChecks = [
+                { n: new THREE.Vector3(1, 0, 0), center: [1, 0, 0], row: [[1, 0, -1], [1, 0, 1]] },
+                { n: new THREE.Vector3(-1, 0, 0), center: [-1, 0, 0], row: [[-1, 0, -1], [-1, 0, 1]] },
+                { n: new THREE.Vector3(0, 0, 1), center: [0, 0, 1], row: [[-1, 0, 1], [1, 0, 1]] },
+                { n: new THREE.Vector3(0, 0, -1), center: [0, 0, -1], row: [[-1, 0, -1], [1, 0, -1]] },
+            ];
+            return sideChecks.every(({ n, center, row }) => {
+                const target = getStickerHex(findCubeAt(...center), n);
+                return row.every((coord) => getStickerHex(findCubeAt(...coord), n) === target);
+            });
+        }
+
         function notifyIfSolved() {
             if (!allowSolveEmit) return;
             const done = currentTargetCheck === 'daisy'
@@ -1073,7 +1207,9 @@
                     ? isWhiteCrossComplete()
                     : currentTargetCheck === 'first_layer'
                         ? isFirstLayerComplete()
-                        : isCubeVisuallySolved();
+                        : currentTargetCheck === 'second_layer'
+                            ? isSecondLayerComplete()
+                            : isCubeVisuallySolved();
             if (done) {
                 allowSolveEmit = false;
                 const msg = currentTargetCheck === 'daisy'
@@ -1082,7 +1218,9 @@
                         ? '🌼 White Cross Complete!'
                         : currentTargetCheck === 'first_layer'
                             ? '🏡 First Layer Complete!'
-                            : '🎉 Solved! Great work!';
+                            : currentTargetCheck === 'second_layer'
+                                ? '📦 Second Layer Complete!'
+                                : '🎉 Solved! Great work!';
                 setCue(msg);
                 try {
                     window.parent?.postMessage({ type: 'rubiks:solved', targetCheck: currentTargetCheck }, '*');
