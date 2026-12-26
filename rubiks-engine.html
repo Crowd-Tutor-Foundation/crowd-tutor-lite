@@ -399,16 +399,54 @@
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                // Keep the flat chevron lying cleanly parallel to the front face (+Z) with +Y bowing slightly UP/OUT
                 const faceOut = basis.frontVec.clone().normalize();
-                const xAxis = hintDirVec.clone().normalize();
-                const zAxis = faceOut.clone();
-                const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
-                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+                const rightOut = basis.rightVec.clone().normalize();
+                const worldUp = new THREE.Vector3(0, 1, 0);
                 const isFrontTurn = move.axis === basis.frontAxis;
-                hintBasePos = pos.clone()
-                    .add(faceOut.clone().multiplyScalar(0.68))
-                    .add(new THREE.Vector3(0, isFrontTurn ? 0.44 : 0, 0));
+                const isTopTurn = move.axis === 'y';
+                const isSideTurn = !isFrontTurn && !isTopTurn;
+
+                let xAxis = hintDirVec.clone().normalize();
+                let yAxis;
+                let zAxis;
+
+                if (isFrontTurn) {
+                    // F & F': ALWAYS arch UP like a rainbow (∩), never a smile (🙂), raised just over the top edge
+                    yAxis = worldUp.clone();
+                    zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+                    hintBasePos = new THREE.Vector3(
+                        pos.x * 0.2,
+                        spacing + 0.58,
+                        pos.z
+                    ).add(faceOut.clone().multiplyScalar(0.68));
+                } else if (isTopTurn) {
+                    // U & U': Flat horizontal curve wrapping around the top edge (NOT vertical up/down!)
+                    zAxis = worldUp.clone();
+                    const goingRight = xAxis.dot(rightOut) > 0;
+                    // Anchor toward the right face for U' (curving right -> back), front face for U (curving left)
+                    const anchorOut = goingRight ? rightOut.clone() : faceOut.clone();
+                    xAxis = goingRight ? faceOut.clone().negate() : rightOut.clone().negate();
+                    yAxis = anchorOut.clone();
+                    hintBasePos = new THREE.Vector3(0, spacing, 0)
+                        .add(anchorOut.clone().multiplyScalar(spacing + 0.62))
+                        .add((goingRight ? faceOut : rightOut).clone().multiplyScalar(0.15));
+                } else if (isSideTurn) {
+                    // R & R': Curve strictly in the SAME vertical plane as the RIGHT face, bowing outward toward front!
+                    zAxis = rightOut.clone();
+                    yAxis = faceOut.clone();
+                    xAxis = hintDirVec.clone().normalize();
+                    // Re-orthogonalize cleanly
+                    zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+                    hintBasePos = pos.clone()
+                        .add(rightOut.clone().multiplyScalar(0.66))
+                        .add(faceOut.clone().multiplyScalar(0.26));
+                } else {
+                    zAxis = faceOut.clone();
+                    yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+                    hintBasePos = pos.clone().add(faceOut.clone().multiplyScalar(0.68));
+                }
+
+                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.quaternion.setFromRotationMatrix(basisMat);
                 hintArrow.visible = true;
@@ -905,10 +943,10 @@
         };
 
         function applyWholeFlipX2Instant() {
-            scene.updateMatrixWorld();
-            cubes.forEach((cube) => pivot.attach(cube));
+            scene.updateMatrixWorld(true);
+            cubes.forEach((cube) => { cube.updateMatrixWorld(true); pivot.attach(cube); });
             pivot.rotation.x += Math.PI;
-            pivot.updateMatrixWorld();
+            pivot.updateMatrixWorld(true);
             cubes.forEach((cube) => {
                 cubeGroup.attach(cube);
                 cube.position.x = Math.round(cube.position.x / spacing) * spacing;
@@ -919,6 +957,7 @@
                 euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
                 euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
                 cube.quaternion.setFromEuler(euler);
+                cube.updateMatrixWorld(true);
             });
             pivot.rotation.set(0, 0, 0);
         }
