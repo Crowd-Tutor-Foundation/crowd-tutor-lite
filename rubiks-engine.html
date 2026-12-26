@@ -1422,7 +1422,7 @@
                         }
                     }
                     if (actionQueue.length === 0 && !isWholeCube) {
-                        const tok = rotationToNotation(axis, value, dir);
+                        const tok = matchRotationToToken(axis, value, dir);
                         emitMediumSnapshot(tok);
                         notifyIfSolved();
                     }
