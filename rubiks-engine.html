@@ -288,31 +288,6 @@
             window.fenceOverlayGroup.visible = false;
             scene.add(window.fenceOverlayGroup);
 
-            // In-place 3D Crate/Box overlay for Stage 4 ("Player & Boxes" middle-layer edge insert!)
-            window.boxOverlayGroup = new THREE.Group();
-            const crateMat = new THREE.MeshBasicMaterial({
-                color: 0xf59e0b,
-                transparent: true,
-                opacity: 0.78,
-                depthTest: false,
-            });
-            const crateEdgeMat = new THREE.LineBasicMaterial({
-                color: 0xfffbeb,
-                depthTest: false,
-                transparent: true,
-                opacity: 0.95,
-            });
-            const crateMesh = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.14), crateMat);
-            crateMesh.position.set(1.06, 0, 1.56);
-            crateMesh.renderOrder = 992;
-            window.boxOverlayGroup.add(crateMesh);
-            const crateWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.94, 0.94, 0.16)), crateEdgeMat);
-            crateWire.position.set(1.06, 0, 1.56);
-            crateWire.renderOrder = 993;
-            window.boxOverlayGroup.add(crateWire);
-            window.boxOverlayGroup.visible = false;
-            scene.add(window.boxOverlayGroup);
-
             window.addEventListener('resize', onWindowResize, false);
         }
 
@@ -903,27 +878,8 @@
                     window.fenceOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
                 }
             }
+            // Keep sticker colors 100% pure (never tint tiles!)
             clearPlayerHighlight();
-            if (window.boxOverlayGroup) {
-                const isS4 = currentTargetCheck === 'second_layer';
-                if (storyOverlaysEnabled && isS4) {
-                    const info = checkStage4PlayerAligned();
-                    window.boxOverlayGroup.visible = info.aligned;
-                    if (info.aligned) {
-                        window.boxOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
-                        const boxX = info.targetSide === 'left' ? -1.06 : 1.06;
-                        window.boxOverlayGroup.children.forEach((child) => { child.position.x = boxX; });
-                        if (info.cube) {
-                            info.cube.material.forEach((m) => {
-                                if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x004d66);
-                            });
-                            playerHighlightCube = info.cube;
-                        }
-                    }
-                } else {
-                    window.boxOverlayGroup.visible = false;
-                }
-            }
         }
 
         function serializeEngineState() {
@@ -1036,6 +992,18 @@
                 });
                 playerHighlightCube = daisyInfo.cube;
             }
+            // Emit clean 2D projected screen anchor for standing 🧍 Player figure (never recoloring stickers!)
+            let playerAnchor = null;
+            if (isS4 && s4Info.aligned && s4Info.cube) {
+                const wPos = new THREE.Vector3();
+                s4Info.cube.getWorldPosition(wPos);
+                wPos.y += 0.72;
+                const proj = wPos.project(camera);
+                playerAnchor = {
+                    x: Math.round((proj.x * 0.5 + 0.5) * 1000) / 10,
+                    y: Math.round((-proj.y * 0.5 + 0.5) * 1000) / 10,
+                };
+            }
             // Auto-show matching 3D curved arrow when a target piece is in position & Story mode is ON!
             if (storyOverlaysEnabled) {
                 if (isS3 && cornerTwisted) {
@@ -1062,6 +1030,7 @@
                     cornerTwisted,
                     playerAligned: s4Info.aligned,
                     playerTargetSide: s4Info.targetSide,
+                    playerAnchor,
                 }, '*');
             } catch {}
         }
