@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Interactive Rubik's Cube</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #14171f; touch-action: none; width: 100vw; height: 100vh; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 0.75rem; }
+        .control-panel { pointer-events: auto; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.14); }
+        .btn { transition: all 0.2s ease; }
+        .btn:active { transform: scale(0.95); }
+        body.embedded #standalone-controls { display: none !important; }
+    </style>
+</head>
+<body class="text-slate-200 font-sans antialiased">
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <!-- Standalone Header (hidden when loaded with ?embedded=1 inside Crowd Tutor Lite) -->
+        <div id="standalone-controls" class="control-panel p-3.5 rounded-2xl max-w-xs w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-2.5">
+                <h1 class="text-base font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">Rubik's Engine</h1>
+                <button onclick="toggleInfo()" class="text-slate-400 hover:text-emerald-400 transition-colors p-1" title="Toggle Info">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+            <div id="info-panel" class="hidden mb-2.5 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700 text-xs text-slate-300 space-y-1">
+                <p>Swipe any face to rotate it. An arrow previews the direction and active slice glows.</p>
+                <p>Drag the background to orbit around the cube.</p>
+            </div>
+            <div class="flex gap-2 mb-2">
+                <button onclick="orientFaceDown('yellow')" class="btn flex-1 bg-slate-700 hover:bg-slate-600 py-1.5 rounded-xl text-xs font-semibold text-slate-200 border border-slate-600 flex justify-center items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> Yellow Down
+                </button>
+                <button onclick="orientFaceDown('white')" class="btn flex-1 bg-slate-700 hover:bg-slate-600 py-1.5 rounded-xl text-xs font-semibold text-slate-200 border border-slate-600 flex justify-center items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span> White Down
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="shuffleCube()" class="btn flex-1 bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-xl text-xs font-bold text-white">Shuffle</button>
+                <button onclick="resetCube()" class="btn flex-1 bg-rose-600 hover:bg-rose-500 py-1.5 rounded-xl text-xs font-bold text-white">Reset</button>
+            </div>
+        </div>
+
+        <!-- Optional Compact Cue / Hint Pill (positioned cleanly at top in embedded mode) -->
+        <div id="cue-banner" class="hidden control-panel self-center px-3.5 py-1.5 rounded-full text-xs font-bold text-amber-300 shadow-xl text-center max-w-[92%]"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const IS_EMBEDDED = params.get('embedded') === '1';
+        if (IS_EMBEDDED) {
+            document.body.classList.add('embedded');
+        }
+
+        let scene, camera, renderer, controls;
+        let cubeGroup, pivot;
+        let cubes = [];
+        const spacing = 1.05;
+
+        const COLORS = {
+            right: 0xB71234, left: 0xFF5800, up: 0xFFFFFF,
+            down: 0xFFD500, front: 0x009B48, back: 0x0046AD, core: 0x111111
+        };
+
+        let isAnimating = false;
+        let actionQueue = [];
+        const defaultSpeed = 300;
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let isDraggingFace = false;
+        let dragStartPointer = new THREE.Vector2();
+        let intersectedCube = null;
+        let intersectedFaceNormal = null;
+        let intersectPoint = null;
+        let swipeArrow = null;
+        let hintArrow = null; // Group holding curved 3D TubeGeometry arc + ConeGeometry arrowhead
+        let hintPulsePhase = 0;
+        let hintBasePos = null;
+        let hintDirVec = null;
+        let highlightedCubes = [];
+        let hintCubes = [];
+
+        let yellowCenterCube = null;
+        let whiteCenterCube = null;
+
+        function initApp() {
+            if (window.innerWidth === 0 || window.innerHeight === 0) {
+                setTimeout(initApp, 50);
+                return;
+            }
+            initScene();
+            buildCube();
+            setupInteraction();
+            animateLoop();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        window.toggleInfo = function() {
+            const p = document.getElementById('info-panel');
+            if (p) p.classList.toggle('hidden');
+        };
+
+        // Expert speedcuber 3-face isometric home angle (shows Top + Front + Right simultaneously)
+        let snapCornerIndex = 0; // 0..3 -> 36°, 126°, 216°, 306°
+        let snapBackEnabled = true;
+        let isPeekingCamera = false;
+        let cameraTween = null;
+
+        function getHomeRadius() {
+            const minDim = Math.min(window.innerWidth, window.innerHeight);
+            if (minDim < 360) return 8.9;
+            if (minDim < 520) return 8.2;
+            return 7.4;
+        }
+
+        function getHomeCameraPos(cornerIdx = snapCornerIndex) {
+            const r = getHomeRadius();
+            const elev = THREE.MathUtils.degToRad(29); // Optimal 3-face elevation
+            const azim = THREE.MathUtils.degToRad(36 + cornerIdx * 90); // 3-face angle
+            return new THREE.Vector3(
+                r * Math.cos(elev) * Math.sin(azim),
+                r * Math.sin(elev),
+                r * Math.cos(elev) * Math.cos(azim)
+            );
+        }
+
+        function startCameraSnap(targetPos, duration = 260) {
+            cameraTween = {
+                startPos: camera.position.clone(),
+                endPos: targetPos.clone(),
+                startTime: performance.now(),
+                duration,
+            };
+        }
+
+        function getCameraDistance() {
+            const p = getHomeCameraPos(snapCornerIndex);
+            return [p.x, p.y, p.z];
+        }
+
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x14171f, 0.018);
+
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+            const [cx, cy, cz] = getCameraDistance();
+            camera.position.set(cx, cy, cz);
+            camera.lookAt(scene.position);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.domElement.style.touchAction = 'none';
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.76));
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.55);
+            directionalLight.position.set(10, 20, 10);
+            scene.add(directionalLight);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enablePan = false;
+            controls.minDistance = 4.2;
+            controls.maxDistance = 14;
+            controls.addEventListener('start', () => {
+                isPeekingCamera = true;
+                cameraTween = null;
+            });
+            controls.addEventListener('end', () => {
+                isPeekingCamera = false;
+                if (snapBackEnabled) {
+                    startCameraSnap(getHomeCameraPos(snapCornerIndex), 280);
+                }
+            });
+
+            cubeGroup = new THREE.Group();
+            scene.add(cubeGroup);
+            pivot = new THREE.Group();
+            scene.add(pivot);
+
+            // Live swipe preview arrow (teal)
+            swipeArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 1.3, 0x00ffcc, 0.35, 0.24);
+            swipeArrow.visible = false;
+            swipeArrow.line.material.depthTest = false;
+            swipeArrow.cone.material.depthTest = false;
+            swipeArrow.renderOrder = 999;
+            scene.add(swipeArrow);
+
+            // Orientation-aware Curved 3D Arc Hint Arrow with flat sharp chevron arrowhead
+            // (never foreshortens into a flat circle even when pointing toward the camera!)
+            hintArrow = new THREE.Group();
+            const arcCurve = new THREE.QuadraticBezierCurve3(
+                new THREE.Vector3(-0.85, 0, 0),
+                new THREE.Vector3(0, 0.24, 0),
+                new THREE.Vector3(0.72, 0, 0)
+            );
+            const arcGeo = new THREE.TubeGeometry(arcCurve, 22, 0.085, 10, false);
+            const arcMat = new THREE.MeshBasicMaterial({
+                color: 0xffea00,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.98,
+            });
+            const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+            arcMesh.renderOrder = 1000;
+            hintArrow.add(arcMesh);
+
+            // Crisp flat chevron triangle arrowhead lying in the arc plane
+            const headShape = new THREE.Shape();
+            headShape.moveTo(0.42, 0);
+            headShape.lineTo(-0.18, 0.30);
+            headShape.lineTo(-0.08, 0);
+            headShape.lineTo(-0.18, -0.30);
+            headShape.closePath();
+            const headGeo = new THREE.ExtrudeGeometry(headShape, { depth: 0.08, bevelEnabled: false });
+            headGeo.translate(0, 0, -0.04);
+            const headMat = new THREE.MeshBasicMaterial({
+                color: 0xffea00,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.98,
+                side: THREE.DoubleSide,
+            });
+            const headMesh = new THREE.Mesh(headGeo, headMat);
+            const endPt = arcCurve.getPoint(1);
+            const endTan = arcCurve.getTangent(1).normalize();
+            headMesh.position.copy(endPt);
+            // Align chevron local +X strictly along end tangent in the XY plane
+            headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), endTan);
+            headMesh.renderOrder = 1001;
+            hintArrow.add(headMesh);
+
+            hintArrow.visible = false;
+            hintArrow.renderOrder = 1000;
+            scene.add(hintArrow);
+
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function buildCube() {
+            cubes.forEach(c => cubeGroup.remove(c));
+            cubes = [];
+            yellowCenterCube = null;
+            whiteCenterCube = null;
+            clearHint();
+
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -1; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const materials = [
+                            new THREE.MeshPhongMaterial({ color: x === 1 ? COLORS.right : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: x === -1 ? COLORS.left : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: y === 1 ? COLORS.up : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: y === -1 ? COLORS.down : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: z === 1 ? COLORS.front : COLORS.core }),
+                            new THREE.MeshPhongMaterial({ color: z === -1 ? COLORS.back : COLORS.core }),
+                        ];
+                        materials.forEach(m => { if (m.color.getHex() !== COLORS.core) m.shininess = 50; });
+                        const mesh = new THREE.Mesh(geometry, materials);
+                        mesh.position.set(x * spacing, y * spacing, z * spacing);
+                        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 })));
+                        // Save home metadata for orientation-aware helper
+                        mesh.userData = {
+                            isEdge: Math.abs(x) + Math.abs(y) + Math.abs(z) === 2,
+                            hasWhite: y === 1,
+                            homePos: new THREE.Vector3(x, y, z),
+                        };
+                        if (x === 0 && y === -1 && z === 0) yellowCenterCube = mesh;
+                        if (x === 0 && y === 1 && z === 0) whiteCenterCube = mesh;
+                        cubeGroup.add(mesh);
+                        cubes.push(mesh);
+                    }
+                }
+            }
+        }
+
+        function setCue(text) {
+            const banner = document.getElementById('cue-banner');
+            if (!banner) return;
+            if (text) {
+                banner.textContent = text;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // --- Orientation-Aware 3D Hint System ---
+        function clearHint() {
+            hintCubes.forEach(cube => {
+                cube.material.forEach(m => { if (m.emissive) m.emissive.setHex(0x000000); });
+            });
+            hintCubes = [];
+            hintBasePos = null;
+            hintDirVec = null;
+            if (hintArrow) hintArrow.visible = false;
+        }
+
+        function getCameraRelativeAxes() {
+            // Find which world face (+X, -X, +Z, -Z) is currently closest to the camera horizontally
+            const camDir = new THREE.Vector3();
+            camera.getWorldDirection(camDir);
+            const horiz = new THREE.Vector3(-camDir.x, 0, -camDir.z).normalize();
+            let frontAxis = 'z', frontSign = 1;
+            if (Math.abs(horiz.x) > Math.abs(horiz.z)) {
+                frontAxis = 'x';
+                frontSign = Math.sign(horiz.x);
+            } else {
+                frontAxis = 'z';
+                frontSign = Math.sign(horiz.z);
+            }
+            // Right is cross(up, front)
+            const upVec = new THREE.Vector3(0, 1, 0);
+            const frontVec = new THREE.Vector3(frontAxis === 'x' ? frontSign : 0, 0, frontAxis === 'z' ? frontSign : 0);
+            const rightVec = new THREE.Vector3().crossVectors(upVec, frontVec).round();
+            let rightAxis = 'x', rightSign = 1;
+            if (Math.abs(rightVec.x) > 0.5) { rightAxis = 'x'; rightSign = Math.sign(rightVec.x); }
+            else { rightAxis = 'z'; rightSign = Math.sign(rightVec.z); }
+            return { frontVec, rightVec, upVec, frontAxis, frontSign, rightAxis, rightSign };
+        }
+
+        function resolveNotationToMove(notation) {
+            const raw = String(notation || '').trim();
+            const basis = getCameraRelativeAxes();
+            // Map standard beginner notation relative to the CURRENT camera viewing angle!
+            if (raw === 'R' || raw === "R'") {
+                const dir = raw === 'R' ? -basis.rightSign : basis.rightSign;
+                return { axis: basis.rightAxis, layerValue: basis.rightSign, dir, swipeVec: new THREE.Vector3(0, raw === 'R' ? 1 : -1, 0), label: raw === 'R' ? 'Swipe RIGHT side UP ↑' : 'Swipe RIGHT side DOWN ↓' };
+            }
+            if (raw === 'L' || raw === "L'") {
+                const dir = raw === 'L' ? basis.rightSign : -basis.rightSign;
+                return { axis: basis.rightAxis, layerValue: -basis.rightSign, dir, swipeVec: new THREE.Vector3(0, raw === 'L' ? -1 : 1, 0), label: raw === 'L' ? 'Swipe LEFT side DOWN ↓' : 'Swipe LEFT side UP ↑' };
+            }
+            if (raw === 'U' || raw === "U'") {
+                const dir = raw === 'U' ? -1 : 1;
+                const swipeVec = basis.rightVec.clone().multiplyScalar(raw === 'U' ? -1 : 1);
+                return { axis: 'y', layerValue: 1, dir, swipeVec, label: raw === 'U' ? 'Swipe TOP row LEFT ←' : 'Swipe TOP row RIGHT →' };
+            }
+            if (raw === 'D' || raw === "D'") {
+                const dir = raw === 'D' ? 1 : -1;
+                const swipeVec = basis.rightVec.clone().multiplyScalar(raw === 'D' ? 1 : -1);
+                return { axis: 'y', layerValue: -1, dir, swipeVec, label: raw === 'D' ? 'Swipe BOTTOM row RIGHT →' : 'Swipe BOTTOM row LEFT ←' };
+            }
+            if (raw === 'F' || raw === "F'") {
+                const dir = raw === 'F' ? -basis.frontSign : basis.frontSign;
+                const swipeVec = basis.rightVec.clone().multiplyScalar(raw === 'F' ? 1 : -1);
+                return { axis: basis.frontAxis, layerValue: basis.frontSign, dir, swipeVec, label: raw === 'F' ? 'Turn FRONT face clockwise ↻' : 'Turn FRONT face back ↺' };
+            }
+            return null;
+        }
+
+        function showSliceHint(move) {
+            clearHint();
+            if (!move) return;
+            scene.updateMatrixWorld();
+            const slice = cubes.filter(cube => {
+                const pos = new THREE.Vector3();
+                cube.getWorldPosition(pos);
+                return Math.round(pos[move.axis] / spacing) === move.layerValue;
+            });
+            slice.forEach(cube => {
+                cube.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
+                hintCubes.push(cube);
+            });
+            // Place the glowing arrow squarely centered across the target face sticker
+            const basis = getCameraRelativeAxes();
+            let bestCube = slice[0];
+            let bestScore = -Infinity;
+            slice.forEach(c => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                const frontDepth = pos.dot(basis.frontVec);
+                // For front-face clockwise/CCW turns (F / F'), anchor cleanly on the TOP row (y = +1)!
+                const isFrontFaceTurn = move.axis === basis.frontAxis;
+                const heightBias = isFrontFaceTurn ? pos.y * 2.5 : 0;
+                const centerPenalty = (move.axis === 'y' || isFrontFaceTurn
+                    ? Math.abs(pos.dot(basis.rightVec))
+                    : Math.abs(pos.y)) * 0.6;
+                const score = frontDepth + heightBias - centerPenalty;
+                if (score > bestScore) { bestScore = score; bestCube = c; }
+            });
+            if (bestCube) {
+                const pos = new THREE.Vector3();
+                bestCube.getWorldPosition(pos);
+                hintDirVec = move.swipeVec.clone().normalize();
+                // Keep the flat chevron lying cleanly parallel to the front face (+Z) with +Y bowing slightly UP/OUT
+                const faceOut = basis.frontVec.clone().normalize();
+                const xAxis = hintDirVec.clone().normalize();
+                const zAxis = faceOut.clone();
+                const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+                const isFrontTurn = move.axis === basis.frontAxis;
+                hintBasePos = pos.clone()
+                    .add(faceOut.clone().multiplyScalar(0.68))
+                    .add(new THREE.Vector3(0, isFrontTurn ? 0.44 : 0, 0));
+                hintArrow.position.copy(hintBasePos);
+                hintArrow.quaternion.setFromRotationMatrix(basisMat);
+                hintArrow.visible = true;
+            }
+            setCue(`💡 ${move.label}`);
+        }
+
+        function showOrientationHint(color) {
+            clearHint();
+            const target = color === 'yellow' ? yellowCenterCube : whiteCenterCube;
+            if (!target) return;
+            const pos = new THREE.Vector3();
+            target.getWorldPosition(pos);
+            const gy = Math.round(pos.y / spacing);
+            if (gy === -1) {
+                setCue(`✓ ${color === 'yellow' ? 'Yellow' : 'White'} is already on the bottom!`);
+                return;
+            }
+            target.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
+            hintCubes.push(target);
+            hintBasePos = pos.clone().multiplyScalar(1.45);
+            hintDirVec = new THREE.Vector3(0, -1, 0);
+            const camOutO = camera.position.clone().sub(pos).normalize();
+            const xo = hintDirVec.clone();
+            const zo = new THREE.Vector3().crossVectors(xo, camOutO).normalize();
+            const yo = new THREE.Vector3().crossVectors(zo, xo).normalize();
+            hintArrow.position.copy(hintBasePos);
+            hintArrow.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xo, yo, zo));
+            hintArrow.visible = true;
+            setCue(`💡 Tip ${color === 'yellow' ? 'Yellow' : 'White'} toward the bottom (or tap ${color === 'yellow' ? 'Yellow' : 'White'} Down)`);
+        }
+
+        function showDaisyHint() {
+            clearHint();
+            scene.updateMatrixWorld();
+            const yellowPos = new THREE.Vector3();
+            if (yellowCenterCube) yellowCenterCube.getWorldPosition(yellowPos);
+            const yellowIsTop = Math.round(yellowPos.y / spacing) === 1;
+            if (!yellowIsTop) {
+                showOrientationHint('white');
+                return;
+            }
+            const candidate = cubes.find(c => {
+                if (!c.userData.isEdge || !c.userData.hasWhite) return false;
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.y / spacing) < 1;
+            });
+            if (!candidate) {
+                setCue('🌸 Amazing! All 4 white daisy petals are on top!');
+                return;
+            }
+            const pos = new THREE.Vector3();
+            candidate.getWorldPosition(pos);
+            candidate.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x665200); });
+            hintCubes.push(candidate);
+            const basis = getCameraRelativeAxes();
+            hintBasePos = pos.clone().add(basis.frontVec.clone().multiplyScalar(1.15));
+            hintDirVec = new THREE.Vector3(0, 1, 0);
+            const camOutD = camera.position.clone().sub(pos).normalize();
+            const xd = hintDirVec.clone();
+            const zd = new THREE.Vector3().crossVectors(xd, camOutD).normalize();
+            const yd = new THREE.Vector3().crossVectors(zd, xd).normalize();
+            hintArrow.position.copy(hintBasePos);
+            hintArrow.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xd, yd, zd));
+            hintArrow.visible = true;
+            setCue('🌸 Swipe this glowing white petal UP toward Yellow!');
+        }
+
+        // Smart self-healing hint queue (stays relevant even after accidental turns!)
+        let remainingSolution = [];
+        let hintAutoFollow = false;
+
+        function expandTokenList(moves) {
+            return (Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))
+                .flatMap((tok) => {
+                    const t = String(tok || '').trim();
+                    if (!t) return [];
+                    if (t.endsWith('2')) return [t.slice(0, -1), t.slice(0, -1)];
+                    return [t];
+                })
+                .filter(Boolean);
+        }
+
+        function invertSingleToken(tok) {
+            const t = String(tok || '').trim();
+            if (t.endsWith("'")) return t.slice(0, -1);
+            return `${t}'`;
+        }
+
+        function matchRotationToToken(axis, value, dir) {
+            for (const [tok, def] of Object.entries(ENGINE_MOVE_DEFS)) {
+                if (def.axis === axis && def.value === value && def.dir === dir) return tok;
+            }
+            return null;
+        }
+
+        function showNextQueueHint() {
+            if (remainingSolution.length === 0) {
+                clearHint();
+                return;
+            }
+            const nextTok = remainingSolution[0];
+            const move = resolveNotationToMove(nextTok);
+            if (move) {
+                showSliceHint(move);
+                setCue(`Step ${remainingSolution.length === 1 ? 'final' : `(${remainingSolution.length} left)`}: ${move.label}`);
+            }
+        }
+
+        function handleHint(spec) {
+            if (!spec) { clearHint(); return; }
+            if (remainingSolution.length > 0 && spec.kind !== 'orient') {
+                hintAutoFollow = true;
+                showNextQueueHint();
+                return;
+            }
+            if (spec.kind === 'daisy') { showDaisyHint(); return; }
+            if (spec.kind === 'orient' && spec.color) { showOrientationHint(spec.color); return; }
+            const move = resolveNotationToMove(spec.notation);
+            if (move) {
+                hintAutoFollow = true;
+                showSliceHint(move);
+            } else if (spec.fallbackText) {
+                clearHint();
+                setCue(`💡 ${spec.fallbackText}`);
+            }
+        }
+
+        // --- Pointer Swipe Interaction ---
+        function setupInteraction() {
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', onPointerDown);
+            dom.addEventListener('pointermove', onPointerMove);
+            dom.addEventListener('pointerup', onPointerUp);
+            dom.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function updatePointer(e) {
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        }
+
+        function onPointerDown(e) {
+            if (isAnimating) return;
+            updatePointer(e);
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(cubes);
+            if (intersects.length > 0) {
+                isDraggingFace = true;
+                controls.enabled = false;
+                intersectedCube = intersects[0].object;
+                dragStartPointer.copy(pointer);
+                intersectPoint = intersects[0].point.clone();
+                intersectedFaceNormal = intersects[0].face.normal.clone().transformDirection(intersectedCube.matrixWorld).round();
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!isDraggingFace) return;
+            updatePointer(e);
+            updateVisualFeedback();
+        }
+
+        function onPointerUp() {
+            if (!isDraggingFace) return;
+            isDraggingFace = false;
+            controls.enabled = true;
+            clearHighlights();
+            if (swipeArrow) swipeArrow.visible = false;
+            const swipeVector = new THREE.Vector2().subVectors(pointer, dragStartPointer);
+            if (swipeVector.length() > 0.05) {
+                const pred = predictSwipe(swipeVector);
+                if (pred) {
+                    clearHint();
+                    queueRotation(pred.rotAxisStr, pred.layerValue, pred.dir, defaultSpeed);
+                }
+            }
+        }
+
+        function clearHighlights() {
+            highlightedCubes.forEach(cube => {
+                cube.material.forEach(m => { if (m.emissive && !hintCubes.includes(cube)) m.emissive.setHex(0x000000); });
+            });
+            highlightedCubes = [];
+        }
+
+        function updateVisualFeedback() {
+            const swipe2D = new THREE.Vector2().subVectors(pointer, dragStartPointer);
+            clearHighlights();
+            if (swipe2D.length() < 0.02) {
+                if (swipeArrow) swipeArrow.visible = false;
+                return;
+            }
+            const pred = predictSwipe(swipe2D);
+            if (!pred) return;
+            swipeArrow.setDirection(pred.physicalSwipeDir.normalize());
+            swipeArrow.position.copy(intersectPoint).add(intersectedFaceNormal.clone().multiplyScalar(0.05));
+            swipeArrow.visible = true;
+            const activeCubes = cubes.filter(cube => {
+                const pos = new THREE.Vector3();
+                cube.getWorldPosition(pos);
+                return Math.round(pos[pred.rotAxisStr] / spacing) === pred.layerValue;
+            });
+            activeCubes.forEach(cube => {
+                cube.material.forEach(m => { if (m.color.getHex() !== COLORS.core && m.emissive) m.emissive.setHex(0x444444); });
+                highlightedCubes.push(cube);
+            });
+        }
+
+        function predictSwipe(swipe2D) {
+            const N = intersectedFaceNormal;
+            if (!N) return null;
+            const orthogonalAxes = [];
+            if (Math.abs(N.x) < 0.5) orthogonalAxes.push(new THREE.Vector3(1, 0, 0));
+            if (Math.abs(N.y) < 0.5) orthogonalAxes.push(new THREE.Vector3(0, 1, 0));
+            if (Math.abs(N.z) < 0.5) orthogonalAxes.push(new THREE.Vector3(0, 0, 1));
+            const worldPos = intersectedCube.position;
+            const screenVectors = orthogonalAxes.map(axis => {
+                const p1 = worldPos.clone().project(camera);
+                const p2 = worldPos.clone().add(axis).project(camera);
+                return { axis, screenVec: new THREE.Vector2(p2.x - p1.x, p2.y - p1.y).normalize() };
+            });
+            let bestMatch = null;
+            let maxDot = -Infinity;
+            screenVectors.forEach(vec => {
+                const dot = swipe2D.dot(vec.screenVec);
+                if (Math.abs(dot) > maxDot) { maxDot = Math.abs(dot); bestMatch = { axis: vec.axis, dotProduct: dot }; }
+            });
+            if (!bestMatch) return null;
+            const swipeAxis = bestMatch.axis;
+            const cross = new THREE.Vector3().crossVectors(N, swipeAxis);
+            let rotAxisStr = 'x';
+            if (Math.abs(cross.y) > 0.5) rotAxisStr = 'y';
+            if (Math.abs(cross.z) > 0.5) rotAxisStr = 'z';
+            const layerValue = Math.round(intersectedCube.position[rotAxisStr] / spacing);
+            const dir = Math.sign(bestMatch.dotProduct) * Math.sign(cross[rotAxisStr]);
+            const physicalSwipeDir = swipeAxis.clone().multiplyScalar(Math.sign(bestMatch.dotProduct));
+            return { rotAxisStr, layerValue, dir, physicalSwipeDir };
+        }
+
+        function queueRotation(axis, value, dir, speed, isWholeCube = false) {
+            actionQueue.push({ axis, value, dir, speed, isWholeCube });
+            processQueue();
+        }
+
+        function processQueue() {
+            if (isAnimating || actionQueue.length === 0) return;
+            isAnimating = true;
+            const action = actionQueue.shift();
+            performRotation(action.axis, action.value, action.dir, action.speed, action.isWholeCube);
+        }
+
+        // Real-time auto-completion check (compares every outward face color by normal direction)
+        function isCubeVisuallySolved() {
+            scene.updateMatrixWorld();
+            const faceBuckets = { px: [], nx: [], py: [], ny: [], pz: [], nz: [] };
+            const hexByIdx = [COLORS.right, COLORS.left, COLORS.up, COLORS.down, COLORS.front, COLORS.back];
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0),
+                new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0),
+                new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1),
+                new THREE.Vector3(0, 0, -1),
+            ];
+            for (const cube of cubes) {
+                for (let i = 0; i < 6; i++) {
+                    const colorHex = cube.material[i].color.getHex();
+                    if (colorHex === COLORS.core) continue;
+                    const worldN = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (worldN.x === 1) faceBuckets.px.push(colorHex);
+                    else if (worldN.x === -1) faceBuckets.nx.push(colorHex);
+                    else if (worldN.y === 1) faceBuckets.py.push(colorHex);
+                    else if (worldN.y === -1) faceBuckets.ny.push(colorHex);
+                    else if (worldN.z === 1) faceBuckets.pz.push(colorHex);
+                    else if (worldN.z === -1) faceBuckets.nz.push(colorHex);
+                }
+            }
+            return Object.values(faceBuckets).every(
+                (arr) => arr.length === 9 && arr.every((c) => c === arr[0])
+            );
+        }
+
+        let allowSolveEmit = false;
+        let currentBaseState = 'solved';
+        let currentTargetCheck = 'solved';
+        let lastAnchorSent = { visible: false, x: -1, y: -1 };
+
+        function isWhiteCrossComplete() {
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const downNormal = new THREE.Vector3(0, -1, 0);
+            const botCenter = findCubeAt(0, -1, 0);
+            if (getStickerHex(botCenter, downNormal) !== COLORS.up) return false; // White center on bottom
+            const checks = [
+                { edge: [1, -1, 0], side: [1, 0, 0], n: new THREE.Vector3(1, 0, 0) },
+                { edge: [-1, -1, 0], side: [-1, 0, 0], n: new THREE.Vector3(-1, 0, 0) },
+                { edge: [0, -1, 1], side: [0, 0, 1], n: new THREE.Vector3(0, 0, 1) },
+                { edge: [0, -1, -1], side: [0, 0, -1], n: new THREE.Vector3(0, 0, -1) },
+            ];
+            return checks.every(({ edge, side, n }) => {
+                const e = findCubeAt(...edge);
+                const s = findCubeAt(...side);
+                return getStickerHex(e, downNormal) === COLORS.up && getStickerHex(e, n) === getStickerHex(s, n);
+            });
+        }
+
+        function isDaisyComplete() {
+            scene.updateMatrixWorld();
+            const topCenter = cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === 0 && Math.round(pos.y / spacing) === 1 && Math.round(pos.z / spacing) === 0;
+            });
+            if (!topCenter) return false;
+            const upNormal = new THREE.Vector3(0, 1, 0);
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const getTopStickerHex = (cube) => {
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(upNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            if (getTopStickerHex(topCenter) !== COLORS.down) return false; // Yellow center must be on top!
+            const edgeCoords = [[1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1]];
+            return edgeCoords.every(([ex, ey, ez]) => {
+                const edgeCube = cubes.find((c) => {
+                    const pos = new THREE.Vector3();
+                    c.getWorldPosition(pos);
+                    return Math.round(pos.x / spacing) === ex && Math.round(pos.y / spacing) === ey && Math.round(pos.z / spacing) === ez;
+                });
+                return edgeCube && getTopStickerHex(edgeCube) === COLORS.up; // White petal!
+            });
+        }
+
+        function notifyIfSolved() {
+            if (!allowSolveEmit) return;
+            const done = currentTargetCheck === 'daisy'
+                ? isDaisyComplete()
+                : currentTargetCheck === 'white_cross'
+                    ? isWhiteCrossComplete()
+                    : isCubeVisuallySolved();
+            if (done) {
+                allowSolveEmit = false;
+                const msg = currentTargetCheck === 'daisy'
+                    ? '🌼 White Daisy Complete!'
+                    : currentTargetCheck === 'white_cross'
+                        ? '🛗 White Cross Complete!'
+                        : '🎉 Solved! Great work!';
+                setCue(msg);
+                try {
+                    window.parent?.postMessage({ type: 'rubiks:solved', targetCheck: currentTargetCheck }, '*');
+                } catch {}
+            }
+        }
+
+        function performRotation(axis, value, dir, speed, isWholeCube) {
+            scene.updateMatrixWorld();
+            const activeCubes = isWholeCube
+                ? cubes
+                : cubes.filter(cube => {
+                    const pos = new THREE.Vector3();
+                    cube.getWorldPosition(pos);
+                    return Math.round(pos[axis] / spacing) === value;
+                });
+            activeCubes.forEach(cube => pivot.attach(cube));
+            const startAngle = pivot.rotation[axis];
+            const targetAngle = startAngle + (Math.PI / 2) * dir;
+            const startTime = performance.now();
+            function animate(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / speed, 1);
+                const ease = -(Math.cos(Math.PI * progress) - 1) / 2;
+                pivot.rotation[axis] = startAngle + (targetAngle - startAngle) * ease;
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    pivot.rotation[axis] = targetAngle;
+                    pivot.updateMatrixWorld();
+                    activeCubes.forEach(cube => {
+                        cubeGroup.attach(cube);
+                        cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                        cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                        cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                        const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                        euler.x = Math.round(euler.x / (Math.PI/2)) * (Math.PI/2);
+                        euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
+                        euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
+                        cube.quaternion.setFromEuler(euler);
+                    });
+                    pivot.rotation.set(0, 0, 0);
+                    isAnimating = false;
+                    if (!isWholeCube && allowSolveEmit) {
+                        const performedTok = matchRotationToToken(axis, value, dir);
+                        if (performedTok) {
+                            if (remainingSolution.length > 0 && remainingSolution[0] === performedTok) {
+                                remainingSolution.shift();
+                            } else {
+                                // Accidental turn! Prepend exact undo move so Hint guides straight back!
+                                remainingSolution.unshift(invertSingleToken(performedTok));
+                            }
+                            if (hintAutoFollow && remainingSolution.length > 0) {
+                                showNextQueueHint();
+                            }
+                        }
+                    }
+                    if (actionQueue.length === 0 && !isWholeCube) {
+                        notifyIfSolved();
+                    }
+                    processQueue();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.orientFaceDown = function(color) {
+            if (actionQueue.length > 0 || isAnimating) return;
+            const targetCube = color === 'yellow' ? yellowCenterCube : whiteCenterCube;
+            if (!targetCube) return;
+            const pos = new THREE.Vector3();
+            targetCube.getWorldPosition(pos);
+            const gx = Math.round(pos.x / spacing);
+            const gy = Math.round(pos.y / spacing);
+            const gz = Math.round(pos.z / spacing);
+            clearHint();
+            if (gy === -1) return;
+            if (gy === 1) { queueRotation('x', 0, 1, 200, true); queueRotation('x', 0, 1, 200, true); }
+            else if (gx === 1) queueRotation('z', 0, 1, 200, true);
+            else if (gx === -1) queueRotation('z', 0, -1, 200, true);
+            else if (gz === 1) queueRotation('x', 0, -1, 200, true);
+            else if (gz === -1) queueRotation('x', 0, 1, 200, true);
+        };
+
+        window.shuffleCube = function() {
+            if (actionQueue.length > 5) return;
+            clearHint();
+            const axes = ['x', 'y', 'z'];
+            const values = [-1, 0, 1];
+            const dirs = [-1, 1];
+            for (let i = 0; i < 20; i++) {
+                queueRotation(
+                    axes[Math.floor(Math.random() * axes.length)],
+                    values[Math.floor(Math.random() * values.length)],
+                    dirs[Math.floor(Math.random() * dirs.length)],
+                    60
+                );
+            }
+        };
+
+        window.resetCube = function() {
+            actionQueue = [];
+            isAnimating = false;
+            pivot.rotation.set(0, 0, 0);
+            buildCube();
+        };
+
+        // Instant deterministic move applier (for predetermined mini-level setups — zero random shuffles!)
+        const ENGINE_MOVE_DEFS = {
+            R: { axis: 'x', value: 1, dir: -1 },
+            "R'": { axis: 'x', value: 1, dir: 1 },
+            L: { axis: 'x', value: -1, dir: 1 },
+            "L'": { axis: 'x', value: -1, dir: -1 },
+            U: { axis: 'y', value: 1, dir: -1 },
+            "U'": { axis: 'y', value: 1, dir: 1 },
+            D: { axis: 'y', value: -1, dir: 1 },
+            "D'": { axis: 'y', value: -1, dir: -1 },
+            F: { axis: 'z', value: 1, dir: -1 },
+            "F'": { axis: 'z', value: 1, dir: 1 },
+            B: { axis: 'z', value: -1, dir: 1 },
+            "B'": { axis: 'z', value: -1, dir: -1 },
+        };
+
+        function applyWholeFlipX2Instant() {
+            scene.updateMatrixWorld();
+            cubes.forEach((cube) => pivot.attach(cube));
+            pivot.rotation.x += Math.PI;
+            pivot.updateMatrixWorld();
+            cubes.forEach((cube) => {
+                cubeGroup.attach(cube);
+                cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                euler.x = Math.round(euler.x / (Math.PI/2)) * (Math.PI/2);
+                euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
+                euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
+                cube.quaternion.setFromEuler(euler);
+            });
+            pivot.rotation.set(0, 0, 0);
+        }
+
+        function applySetupInstant(moves, baseState = 'solved', targetCheck = 'solved') {
+            actionQueue = [];
+            isAnimating = false;
+            currentBaseState = baseState || 'solved';
+            currentTargetCheck = targetCheck || (currentBaseState === 'daisy' ? 'daisy' : 'solved');
+            pivot.rotation.set(0, 0, 0);
+            buildCube();
+            // Flip Yellow center to top (x2) for both 'daisy' and 'white_on_bottom' Beginner Method stages
+            const baseMoves = currentBaseState === 'daisy' ? ['R2', 'L2', 'F2', 'B2'] : [];
+            if (currentBaseState === 'daisy' || currentBaseState === 'white_on_bottom') {
+                applyWholeFlipX2Instant();
+            }
+            const list = [...baseMoves, ...(Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))]
+                .flatMap((tok) => tok.endsWith('2') ? [tok.slice(0, -1), tok.slice(0, -1)] : [tok])
+                .filter(Boolean);
+            list.forEach((tok) => {
+                const def = ENGINE_MOVE_DEFS[tok];
+                if (!def) return;
+                scene.updateMatrixWorld();
+                const slice = cubes.filter((cube) => {
+                    const pos = new THREE.Vector3();
+                    cube.getWorldPosition(pos);
+                    return Math.round(pos[def.axis] / spacing) === def.value;
+                });
+                slice.forEach((cube) => pivot.attach(cube));
+                pivot.rotation[def.axis] += (Math.PI / 2) * def.dir;
+                pivot.updateMatrixWorld();
+                slice.forEach((cube) => {
+                    cubeGroup.attach(cube);
+                    cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                    cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                    cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                    const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                    euler.x = Math.round(euler.x / (Math.PI / 2)) * (Math.PI / 2);
+                    euler.y = Math.round(euler.y / (Math.PI / 2)) * (Math.PI / 2);
+                    euler.z = Math.round(euler.z / (Math.PI / 2)) * (Math.PI / 2);
+                    cube.quaternion.setFromEuler(euler);
+                });
+                pivot.rotation.set(0, 0, 0);
+            });
+            clearHint();
+            remainingSolution = expandTokenList(moves).reverse().map(invertSingleToken);
+            hintAutoFollow = true;
+            allowSolveEmit = list.length > 0;
+        }
+
+        // Bridge for Crowd Tutor Lite parent iframe
+        window.addEventListener('message', (event) => {
+            const msg = event.data;
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'rubiks:applySetup') {
+                applySetupInstant(msg.moves || [], msg.baseState || 'solved', msg.targetCheck || 'solved');
+                if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
+                    remainingSolution = expandTokenList(msg.solutionMoves);
+                }
+                if (msg.hideAutoHint) {
+                    hintAutoFollow = false;
+                    clearHint();
+                } else if (remainingSolution.length > 0) {
+                    hintAutoFollow = true;
+                    showNextQueueHint();
+                } else if (msg.hintNotation) {
+                    const move = resolveNotationToMove(msg.hintNotation);
+                    if (move) showSliceHint(move);
+                }
+            }
+            if (msg.type === 'rubiks:orient') window.orientFaceDown(msg.color);
+            if (msg.type === 'rubiks:shuffle') window.shuffleCube();
+            if (msg.type === 'rubiks:reset') window.resetCube();
+            if (msg.type === 'rubiks:cue') setCue(msg.text || '');
+            if (msg.type === 'rubiks:hint') handleHint(msg.spec);
+            if (msg.type === 'rubiks:clearHint') clearHint();
+            if (msg.type === 'rubiks:peekDelta') {
+                isPeekingCamera = true;
+                cameraTween = null;
+                const spherical = new THREE.Spherical().setFromVector3(camera.position);
+                spherical.theta -= Number(msg.dx || 0) * 0.011;
+                spherical.phi = Math.max(0.22, Math.min(Math.PI - 0.22, spherical.phi - Number(msg.dy || 0) * 0.011));
+                camera.position.setFromSpherical(spherical);
+                camera.lookAt(scene.position);
+            }
+            if (msg.type === 'rubiks:peekEnd') {
+                isPeekingCamera = false;
+                if (snapBackEnabled) {
+                    startCameraSnap(getHomeCameraPos(snapCornerIndex), 260);
+                }
+            }
+            if (msg.type === 'rubiks:snapLeft') {
+                snapCornerIndex = (snapCornerIndex + 3) % 4;
+                startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
+            if (msg.type === 'rubiks:snapRight') {
+                snapCornerIndex = (snapCornerIndex + 1) % 4;
+                startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
+            if (msg.type === 'rubiks:setSnapBack') {
+                snapBackEnabled = Boolean(msg.enabled);
+                if (snapBackEnabled) startCameraSnap(getHomeCameraPos(snapCornerIndex), 240);
+            }
+            if (msg.type === 'rubiks:demoMove') {
+                const move = resolveNotationToMove(msg.notation);
+                if (move && !isAnimating) {
+                    showSliceHint(move);
+                    setTimeout(() => {
+                        clearHint();
+                        queueRotation(move.axis, move.layerValue, move.dir, 560);
+                    }, 350);
+                }
+            }
+        });
+
+        function onWindowResize() {
+            setTimeout(() => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                const [cx, cy, cz] = getCameraDistance();
+                camera.position.set(cx, cy, cz);
+                camera.lookAt(scene.position);
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }, 100);
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            if (cameraTween && !isPeekingCamera) {
+                const t = Math.min((performance.now() - cameraTween.startTime) / cameraTween.duration, 1);
+                const ease = 1 - Math.pow(1 - t, 3);
+                camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+                camera.lookAt(scene.position);
+                if (t >= 1) cameraTween = null;
+            }
+            if (hintArrow && hintArrow.visible && hintBasePos && hintDirVec) {
+                hintPulsePhase += 0.08;
+                const s = 1 + Math.sin(hintPulsePhase) * 0.08;
+                hintArrow.scale.set(s, s, s);
+                const bob = Math.sin(hintPulsePhase) * 0.12;
+                hintArrow.position.copy(hintBasePos).add(hintDirVec.clone().multiplyScalar(bob));
+                const projected = hintBasePos.clone().project(camera);
+                const px = Math.round((projected.x * 0.5 + 0.5) * 1000) / 10;
+                const py = Math.round((-projected.y * 0.5 + 0.5) * 1000) / 10;
+                if (!lastAnchorSent.visible || Math.abs(px - lastAnchorSent.x) > 0.6 || Math.abs(py - lastAnchorSent.y) > 0.6) {
+                    lastAnchorSent = { visible: true, x: px, y: py };
+                    try { window.parent?.postMessage({ type: 'rubiks:arrowAnchor', visible: true, x: px, y: py }, '*'); } catch {}
+                }
+            } else if (lastAnchorSent.visible) {
+                lastAnchorSent = { visible: false, x: -1, y: -1 };
+                try { window.parent?.postMessage({ type: 'rubiks:arrowAnchor', visible: false, x: -1, y: -1 }, '*'); } catch {}
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
