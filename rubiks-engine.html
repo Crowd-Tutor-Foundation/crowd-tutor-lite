@@ -893,8 +893,11 @@
             const basis = getCameraRelativeAxes();
             if (window.fenceOverlayGroup) {
                 const isS3 = currentTargetCheck === 'first_layer';
-                const twisted = isS3 && checkBottomFrontRightWhiteCornerTwisted();
-                window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && isS3 && !twisted);
+                const crossReady = isS3 && isWhiteCrossComplete();
+                const cornerReady = crossReady && checkTopFrontRightWhiteCornerAligned();
+                const twisted = crossReady && checkBottomFrontRightWhiteCornerTwisted();
+                // ONLY display the fence when bottom cross is in place AND a matching corner is in top-front-right!
+                window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && isS3 && cornerReady && !twisted);
                 if (window.fenceOverlayGroup.visible) {
                     // Always orient fence cleanly perpendicular to the active viewer's FRONT face!
                     window.fenceOverlayGroup.rotation.y = Math.atan2(basis.frontVec.x, basis.frontVec.z);
