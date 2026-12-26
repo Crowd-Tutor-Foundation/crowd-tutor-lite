@@ -174,19 +174,11 @@
             scene.add(directionalLight);
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
+            // Disable direct background dragging so ONLY the centered Peek Joystick rotates/peeks the view!
+            controls.enabled = false;
+            controls.enableRotate = false;
+            controls.enableZoom = false;
             controls.enablePan = false;
-            controls.minDistance = 4.2;
-            controls.maxDistance = 14;
-            controls.addEventListener('start', () => {
-                isPeekingCamera = true;
-                cameraTween = null;
-            });
-            controls.addEventListener('end', () => {
-                isPeekingCamera = false;
-                if (snapBackEnabled) {
-                    startCameraSnap(getHomeCameraPos(snapCornerIndex), 280);
-                }
-            });
 
             cubeGroup = new THREE.Group();
             scene.add(cubeGroup);
@@ -1145,6 +1137,10 @@
                 allowSolveEmit = true;
                 if (msg.cue) setCue(msg.cue);
                 clearHint();
+            }
+            if (msg.type === 'rubiks:snapCornerDelta') {
+                snapCornerIndex = (snapCornerIndex + Number(msg.delta || 1) + 4) % 4;
+                startCameraSnap(getHomeCameraPos(snapCornerIndex), 260);
             }
             if (msg.type === 'rubiks:requestSingleHint') {
                 // Separate single-move hint: shows ONLY the next move arrow without enabling auto-follow!
