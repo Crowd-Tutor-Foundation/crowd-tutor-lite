@@ -873,7 +873,17 @@
                             }
                             if (hintAutoFollow && remainingSolution.length > 0) {
                                 showNextQueueHint();
+                            } else {
+                                // Single-move hint mode (Medium & Hard): clear arrow after ONE rotation!
+                                clearHint();
                             }
+                            try {
+                                window.parent?.postMessage({
+                                    type: 'rubiks:queueStep',
+                                    remainingCount: remainingSolution.length,
+                                    nextMove: remainingSolution[0] || null,
+                                }, '*');
+                            } catch {}
                         }
                     }
                     if (actionQueue.length === 0 && !isWholeCube) {
@@ -1017,15 +1027,28 @@
                 if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
                     remainingSolution = expandTokenList(msg.solutionMoves);
                 }
-                if (msg.hideAutoHint) {
-                    hintAutoFollow = false;
-                    clearHint();
-                } else if (remainingSolution.length > 0) {
-                    hintAutoFollow = true;
+                const autoFollow = Boolean(msg.autoArrows) && !msg.hideAutoHint;
+                hintAutoFollow = autoFollow;
+                if (autoFollow && remainingSolution.length > 0) {
                     showNextQueueHint();
-                } else if (msg.hintNotation) {
-                    const move = resolveNotationToMove(msg.hintNotation);
-                    if (move) showSliceHint(move);
+                } else {
+                    clearHint();
+                }
+                try {
+                    window.parent?.postMessage({
+                        type: 'rubiks:queueStep',
+                        remainingCount: remainingSolution.length,
+                        nextMove: remainingSolution[0] || null,
+                    }, '*');
+                } catch {}
+            }
+            if (msg.type === 'rubiks:requestSingleHint') {
+                // Separate single-move hint: shows ONLY the next move arrow without enabling auto-follow!
+                hintAutoFollow = false;
+                if (remainingSolution.length > 0) {
+                    showNextQueueHint();
+                } else {
+                    handleHint(msg.spec);
                 }
             }
             if (msg.type === 'rubiks:orient') window.orientFaceDown(msg.color);
