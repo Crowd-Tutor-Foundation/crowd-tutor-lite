@@ -241,6 +241,53 @@
             hintArrow.renderOrder = 1000;
             scene.add(hintArrow);
 
+            // In-place 3D White Picket Fence overlay for Stage 3 ("Away, Gate Up, Through, Down!")
+            window.fenceOverlayGroup = new THREE.Group();
+            const picketMat = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.88,
+                depthTest: false,
+            });
+            const railMat = new THREE.MeshBasicMaterial({
+                color: 0xffe4a0,
+                transparent: true,
+                opacity: 0.92,
+                depthTest: false,
+            });
+            const gatePostMat = new THREE.MeshBasicMaterial({
+                color: 0xffd500,
+                transparent: true,
+                opacity: 0.95,
+                depthTest: false,
+            });
+            const fenceZ = 1.62;
+            const fenceBottomY = -1.52;
+            // 6 front pickets spanning left & center (the fence wall)
+            for (let i = 0; i < 6; i++) {
+                const px = -1.45 + i * 0.42;
+                const picket = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.95, 0.06), picketMat);
+                picket.position.set(px, fenceBottomY + 0.48, fenceZ);
+                picket.renderOrder = 990;
+                window.fenceOverlayGroup.add(picket);
+            }
+            // Horizontal wooden rail along the fence
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.09, 0.05), railMat);
+            rail.position.set(-0.38, fenceBottomY + 0.56, fenceZ);
+            rail.renderOrder = 991;
+            window.fenceOverlayGroup.add(rail);
+            // Glowing golden gate pillar at the right-hand corner (the "Gate" that lifts UP!)
+            const gatePost = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 0.09), gatePostMat);
+            gatePost.position.set(1.06, fenceBottomY + 0.56, fenceZ);
+            gatePost.renderOrder = 992;
+            window.fenceOverlayGroup.add(gatePost);
+            const gateBar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.07), gatePostMat);
+            gateBar.position.set(1.33, fenceBottomY + 0.85, fenceZ);
+            gateBar.renderOrder = 992;
+            window.fenceOverlayGroup.add(gateBar);
+            window.fenceOverlayGroup.visible = false;
+            scene.add(window.fenceOverlayGroup);
+
             window.addEventListener('resize', onWindowResize, false);
         }
 
@@ -727,7 +774,13 @@
         let currentBaseState = 'solved';
         let currentTargetCheck = 'solved';
         let currentTrackMode = 'medium';
+        let storyOverlaysEnabled = true;
         let lastAnchorSent = { visible: false, x: -1, y: -1 };
+
+        function updateStageOverlayVisibility() {
+            if (!window.fenceOverlayGroup) return;
+            window.fenceOverlayGroup.visible = Boolean(storyOverlaysEnabled && currentTargetCheck === 'first_layer');
+        }
 
         function serializeEngineState() {
             return cubes.map((cube) => ({
@@ -885,20 +938,63 @@
             });
         }
 
+        function isFirstLayerComplete() {
+            if (!isWhiteCrossComplete()) return false;
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const down = new THREE.Vector3(0, -1, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let z = -1; z <= 1; z++) {
+                    if (getStickerHex(findCubeAt(x, -1, z), down) !== COLORS.up) return false;
+                }
+            }
+            const sideChecks = [
+                { n: new THREE.Vector3(1, 0, 0), center: [1, 0, 0], row: [[1, -1, -1], [1, -1, 0], [1, -1, 1]] },
+                { n: new THREE.Vector3(-1, 0, 0), center: [-1, 0, 0], row: [[-1, -1, -1], [-1, -1, 0], [-1, -1, 1]] },
+                { n: new THREE.Vector3(0, 0, 1), center: [0, 0, 1], row: [[-1, -1, 1], [0, -1, 1], [1, -1, 1]] },
+                { n: new THREE.Vector3(0, 0, -1), center: [0, 0, -1], row: [[-1, -1, -1], [0, -1, -1], [1, -1, -1]] },
+            ];
+            return sideChecks.every(({ n, center, row }) => {
+                const target = getStickerHex(findCubeAt(...center), n);
+                return row.every((coord) => getStickerHex(findCubeAt(...coord), n) === target);
+            });
+        }
+
         function notifyIfSolved() {
             if (!allowSolveEmit) return;
             const done = currentTargetCheck === 'daisy'
                 ? isDaisyComplete()
                 : currentTargetCheck === 'white_cross'
                     ? isWhiteCrossComplete()
-                    : isCubeVisuallySolved();
+                    : currentTargetCheck === 'first_layer'
+                        ? isFirstLayerComplete()
+                        : isCubeVisuallySolved();
             if (done) {
                 allowSolveEmit = false;
                 const msg = currentTargetCheck === 'daisy'
                     ? '🌼 White Daisy Complete!'
                     : currentTargetCheck === 'white_cross'
-                        ? '🛗 White Cross Complete!'
-                        : '🎉 Solved! Great work!';
+                        ? '🌼 White Cross Complete!'
+                        : currentTargetCheck === 'first_layer'
+                            ? '🏡 First Layer Complete!'
+                            : '🎉 Solved! Great work!';
                 setCue(msg);
                 try {
                     window.parent?.postMessage({ type: 'rubiks:solved', targetCheck: currentTargetCheck }, '*');
@@ -1106,6 +1202,7 @@
             if (msg.type === 'rubiks:applySetup') {
                 currentTrackMode = msg.trackMode || 'easy';
                 applySetupInstant(msg.moves || [], msg.baseState || 'solved', msg.targetCheck || 'solved');
+                updateStageOverlayVisibility();
                 if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
                     remainingSolution = expandTokenList(msg.solutionMoves);
                 }
@@ -1135,8 +1232,21 @@
                 // Zero-reshuffle stage transition: keep the EXACT live cube untouched!
                 currentTargetCheck = msg.targetCheck || 'solved';
                 allowSolveEmit = true;
+                updateStageOverlayVisibility();
                 if (msg.cue) setCue(msg.cue);
                 clearHint();
+            }
+            if (msg.type === 'rubiks:setStoryOverlays') {
+                storyOverlaysEnabled = Boolean(msg.enabled);
+                updateStageOverlayVisibility();
+            }
+            if (msg.type === 'rubiks:showBeatArrow') {
+                const tok = String(msg.move || '').trim();
+                const move = resolveNotationToMove(tok.endsWith('2') ? tok[0] : tok);
+                if (move) {
+                    hintAutoFollow = false;
+                    showSliceHint(move);
+                }
             }
             if (msg.type === 'rubiks:snapCornerDelta') {
                 snapCornerIndex = (snapCornerIndex + Number(msg.delta || 1) + 4) % 4;
