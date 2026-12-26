@@ -399,16 +399,54 @@
                 const pos = new THREE.Vector3();
                 bestCube.getWorldPosition(pos);
                 hintDirVec = move.swipeVec.clone().normalize();
-                // Keep the flat chevron lying cleanly parallel to the front face (+Z) with +Y bowing slightly UP/OUT
                 const faceOut = basis.frontVec.clone().normalize();
-                const xAxis = hintDirVec.clone().normalize();
-                const zAxis = faceOut.clone();
-                const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
-                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+                const rightOut = basis.rightVec.clone().normalize();
+                const worldUp = new THREE.Vector3(0, 1, 0);
                 const isFrontTurn = move.axis === basis.frontAxis;
-                hintBasePos = pos.clone()
-                    .add(faceOut.clone().multiplyScalar(0.68))
-                    .add(new THREE.Vector3(0, isFrontTurn ? 0.44 : 0, 0));
+                const isTopTurn = move.axis === 'y';
+                const isSideTurn = !isFrontTurn && !isTopTurn;
+
+                let xAxis = hintDirVec.clone().normalize();
+                let yAxis;
+                let zAxis;
+
+                if (isFrontTurn) {
+                    // F & F': ALWAYS arch UP like a rainbow (∩), never a smile (🙂), raised just over the top edge
+                    yAxis = worldUp.clone();
+                    zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+                    hintBasePos = new THREE.Vector3(
+                        pos.x * 0.2,
+                        spacing + 0.58,
+                        pos.z
+                    ).add(faceOut.clone().multiplyScalar(0.68));
+                } else if (isTopTurn) {
+                    // U & U': Flat horizontal curve wrapping around the top edge (NOT vertical up/down!)
+                    zAxis = worldUp.clone();
+                    const goingRight = xAxis.dot(rightOut) > 0;
+                    // Anchor toward the right face for U' (curving right -> back), front face for U (curving left)
+                    const anchorOut = goingRight ? rightOut.clone() : faceOut.clone();
+                    xAxis = goingRight ? faceOut.clone().negate() : rightOut.clone().negate();
+                    yAxis = anchorOut.clone();
+                    hintBasePos = new THREE.Vector3(0, spacing, 0)
+                        .add(anchorOut.clone().multiplyScalar(spacing + 0.62))
+                        .add((goingRight ? faceOut : rightOut).clone().multiplyScalar(0.15));
+                } else if (isSideTurn) {
+                    // R & R': Curve strictly in the SAME vertical plane as the RIGHT face, bowing outward toward front!
+                    zAxis = rightOut.clone();
+                    yAxis = faceOut.clone();
+                    xAxis = hintDirVec.clone().normalize();
+                    // Re-orthogonalize cleanly
+                    zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+                    hintBasePos = pos.clone()
+                        .add(rightOut.clone().multiplyScalar(0.66))
+                        .add(faceOut.clone().multiplyScalar(0.26));
+                } else {
+                    zAxis = faceOut.clone();
+                    yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+                    hintBasePos = pos.clone().add(faceOut.clone().multiplyScalar(0.68));
+                }
+
+                const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
                 hintArrow.position.copy(hintBasePos);
                 hintArrow.quaternion.setFromRotationMatrix(basisMat);
                 hintArrow.visible = true;
@@ -695,6 +733,44 @@
 
         let allowSolveEmit = false;
         let currentBaseState = 'solved';
+        let currentTargetCheck = 'solved';
+        let lastAnchorSent = { visible: false, x: -1, y: -1 };
+
+        function isWhiteCrossComplete() {
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const downNormal = new THREE.Vector3(0, -1, 0);
+            const botCenter = findCubeAt(0, -1, 0);
+            if (getStickerHex(botCenter, downNormal) !== COLORS.up) return false; // White center on bottom
+            const checks = [
+                { edge: [1, -1, 0], side: [1, 0, 0], n: new THREE.Vector3(1, 0, 0) },
+                { edge: [-1, -1, 0], side: [-1, 0, 0], n: new THREE.Vector3(-1, 0, 0) },
+                { edge: [0, -1, 1], side: [0, 0, 1], n: new THREE.Vector3(0, 0, 1) },
+                { edge: [0, -1, -1], side: [0, 0, -1], n: new THREE.Vector3(0, 0, -1) },
+            ];
+            return checks.every(({ edge, side, n }) => {
+                const e = findCubeAt(...edge);
+                const s = findCubeAt(...side);
+                return getStickerHex(e, downNormal) === COLORS.up && getStickerHex(e, n) === getStickerHex(s, n);
+            });
+        }
 
         function isDaisyComplete() {
             scene.updateMatrixWorld();
@@ -731,12 +807,21 @@
 
         function notifyIfSolved() {
             if (!allowSolveEmit) return;
-            const done = currentBaseState === 'daisy' ? isDaisyComplete() : isCubeVisuallySolved();
+            const done = currentTargetCheck === 'daisy'
+                ? isDaisyComplete()
+                : currentTargetCheck === 'white_cross'
+                    ? isWhiteCrossComplete()
+                    : isCubeVisuallySolved();
             if (done) {
                 allowSolveEmit = false;
-                setCue(currentBaseState === 'daisy' ? '🌼 White Daisy Complete!' : '🎉 Solved! Loading next micro-step...');
+                const msg = currentTargetCheck === 'daisy'
+                    ? '🌼 White Daisy Complete!'
+                    : currentTargetCheck === 'white_cross'
+                        ? '🛗 White Cross Complete!'
+                        : '🎉 Solved! Great work!';
+                setCue(msg);
                 try {
-                    window.parent?.postMessage({ type: 'rubiks:solved' }, '*');
+                    window.parent?.postMessage({ type: 'rubiks:solved', targetCheck: currentTargetCheck }, '*');
                 } catch {}
             }
         }
@@ -788,7 +873,17 @@
                             }
                             if (hintAutoFollow && remainingSolution.length > 0) {
                                 showNextQueueHint();
+                            } else {
+                                // Single-move hint mode (Medium & Hard): clear arrow after ONE rotation!
+                                clearHint();
                             }
+                            try {
+                                window.parent?.postMessage({
+                                    type: 'rubiks:queueStep',
+                                    remainingCount: remainingSolution.length,
+                                    nextMove: remainingSolution[0] || null,
+                                }, '*');
+                            } catch {}
                         }
                     }
                     if (actionQueue.length === 0 && !isWholeCube) {
@@ -858,10 +953,10 @@
         };
 
         function applyWholeFlipX2Instant() {
-            scene.updateMatrixWorld();
-            cubes.forEach((cube) => pivot.attach(cube));
+            scene.updateMatrixWorld(true);
+            cubes.forEach((cube) => { cube.updateMatrixWorld(true); pivot.attach(cube); });
             pivot.rotation.x += Math.PI;
-            pivot.updateMatrixWorld();
+            pivot.updateMatrixWorld(true);
             cubes.forEach((cube) => {
                 cubeGroup.attach(cube);
                 cube.position.x = Math.round(cube.position.x / spacing) * spacing;
@@ -872,19 +967,21 @@
                 euler.y = Math.round(euler.y / (Math.PI/2)) * (Math.PI/2);
                 euler.z = Math.round(euler.z / (Math.PI/2)) * (Math.PI/2);
                 cube.quaternion.setFromEuler(euler);
+                cube.updateMatrixWorld(true);
             });
             pivot.rotation.set(0, 0, 0);
         }
 
-        function applySetupInstant(moves, baseState = 'solved') {
+        function applySetupInstant(moves, baseState = 'solved', targetCheck = 'solved') {
             actionQueue = [];
             isAnimating = false;
             currentBaseState = baseState || 'solved';
+            currentTargetCheck = targetCheck || (currentBaseState === 'daisy' ? 'daisy' : 'solved');
             pivot.rotation.set(0, 0, 0);
             buildCube();
-            // If building the REAL White Daisy: flip Yellow center to top (x2) + lift all 4 white edges up (R2 L2 F2 B2)!
+            // Flip Yellow center to top (x2) for both 'daisy' and 'white_on_bottom' Beginner Method stages
             const baseMoves = currentBaseState === 'daisy' ? ['R2', 'L2', 'F2', 'B2'] : [];
-            if (currentBaseState === 'daisy') {
+            if (currentBaseState === 'daisy' || currentBaseState === 'white_on_bottom') {
                 applyWholeFlipX2Instant();
             }
             const list = [...baseMoves, ...(Array.isArray(moves) ? moves : String(moves || '').split(/\s+/))]
@@ -926,16 +1023,32 @@
             const msg = event.data;
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'rubiks:applySetup') {
-                applySetupInstant(msg.moves || [], msg.baseState || 'solved');
+                applySetupInstant(msg.moves || [], msg.baseState || 'solved', msg.targetCheck || 'solved');
                 if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
                     remainingSolution = expandTokenList(msg.solutionMoves);
                 }
-                if (remainingSolution.length > 0) {
-                    hintAutoFollow = true;
+                const autoFollow = Boolean(msg.autoArrows) && !msg.hideAutoHint;
+                hintAutoFollow = autoFollow;
+                if (autoFollow && remainingSolution.length > 0) {
                     showNextQueueHint();
-                } else if (msg.hintNotation) {
-                    const move = resolveNotationToMove(msg.hintNotation);
-                    if (move) showSliceHint(move);
+                } else {
+                    clearHint();
+                }
+                try {
+                    window.parent?.postMessage({
+                        type: 'rubiks:queueStep',
+                        remainingCount: remainingSolution.length,
+                        nextMove: remainingSolution[0] || null,
+                    }, '*');
+                } catch {}
+            }
+            if (msg.type === 'rubiks:requestSingleHint') {
+                // Separate single-move hint: shows ONLY the next move arrow without enabling auto-follow!
+                hintAutoFollow = false;
+                if (remainingSolution.length > 0) {
+                    showNextQueueHint();
+                } else {
+                    handleHint(msg.spec);
                 }
             }
             if (msg.type === 'rubiks:orient') window.orientFaceDown(msg.color);
@@ -1009,6 +1122,16 @@
                 hintArrow.scale.set(s, s, s);
                 const bob = Math.sin(hintPulsePhase) * 0.12;
                 hintArrow.position.copy(hintBasePos).add(hintDirVec.clone().multiplyScalar(bob));
+                const projected = hintBasePos.clone().project(camera);
+                const px = Math.round((projected.x * 0.5 + 0.5) * 1000) / 10;
+                const py = Math.round((-projected.y * 0.5 + 0.5) * 1000) / 10;
+                if (!lastAnchorSent.visible || Math.abs(px - lastAnchorSent.x) > 0.6 || Math.abs(py - lastAnchorSent.y) > 0.6) {
+                    lastAnchorSent = { visible: true, x: px, y: py };
+                    try { window.parent?.postMessage({ type: 'rubiks:arrowAnchor', visible: true, x: px, y: py }, '*'); } catch {}
+                }
+            } else if (lastAnchorSent.visible) {
+                lastAnchorSent = { visible: false, x: -1, y: -1 };
+                try { window.parent?.postMessage({ type: 'rubiks:arrowAnchor', visible: false, x: -1, y: -1 }, '*'); } catch {}
             }
             controls.update();
             renderer.render(scene, camera);
