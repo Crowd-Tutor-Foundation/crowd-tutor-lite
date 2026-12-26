@@ -64,6 +64,7 @@ import RecallToolsWidget from './components/RecallToolsWidget.jsx';
 import RocketAnatomyWidget from './components/RocketAnatomyWidget.jsx';
 import LaunchThrustSimWidget from './components/LaunchThrustSimWidget.jsx';
 import MoonPhotoForensicsLab from './components/MoonPhotoForensicsLab.jsx';
+import RubiksQuestWidget from './components/RubiksQuestWidget.jsx';
 import RushHourStationSim from './components/RushHourStationSim.jsx';
 import { TRANSITION_AUDIO } from './data/transitionAudio.js';
 import crowdTutorLogo from './assets/brand/crowd_tutor_logo_simplified.png';
@@ -270,6 +271,13 @@ export default function LiteApp() {
   const pendingDiffAudioRef = useRef(null);
   const [affectTip, setAffectTip] = useState('');
   const [gateWarning, setGateWarning] = useState('');
+  const unlockAllMode = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('unlock') === 'all';
+    } catch {
+      return false;
+    }
+  }, []);
   const [correctStreak, setCorrectStreak] = useState(0);
   const [sessionId, setSessionId] = useState(() => makeRandomId());
   const [events, setEvents] = useState([]);
@@ -1190,6 +1198,7 @@ export default function LiteApp() {
 
   const isActivitySatisfied = (act) => {
     if (!act) return false;
+    if (unlockAllMode) return true;
     // Check base activity AND any nested `byDifficulty` bank items (whose runtime IDs differ from `act.id`!)
     if (act.byDifficulty && typeof act.byDifficulty === 'object') {
       const bankItems = ['easy', 'medium', 'hard'].flatMap((d) => {
@@ -1241,7 +1250,7 @@ export default function LiteApp() {
     if (act.type === 'peer_commons') {
       return String(responses[act.id] || '').trim().length >= 5;
     }
-    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber' || act.type === 'rocket_anatomy' || act.type === 'thrust_sim' || act.type === 'moon_forensics' || act.type === 'rush_sim') {
+    if (act.type === 'fact_legend' || act.type === 'timeline_scrubber' || act.type === 'rocket_anatomy' || act.type === 'thrust_sim' || act.type === 'moon_forensics' || act.type === 'rush_sim' || act.type === 'rubiks_quest') {
       return Boolean(widgetStatus[act.id]);
     }
     return true;
@@ -3001,6 +3010,23 @@ export default function LiteApp() {
                       }));
                       setGateWarning('');
                       recordEvent('rush_sim_complete', { activityId: currentActivity.id, ...payload });
+                    }}
+                  />
+                )}
+
+                {currentActivity.type === 'rubiks_quest' && (
+                  <RubiksQuestWidget
+                    key={currentActivity.id}
+                    activity={currentActivity}
+                    isCompleted={Boolean(widgetStatus[currentActivity.id])}
+                    onComplete={() => {
+                      setWidgetStatus((p) => ({ ...p, [currentActivity.id]: true }));
+                      setCompletedDifficulties((prev) => ({
+                        ...prev,
+                        [currentActivity.id]: upgradeDifficulty(prev[currentActivity.id], difficulty),
+                      }));
+                      setGateWarning('');
+                      recordEvent('rubiks_quest_complete', { activityId: currentActivity.id });
                     }}
                   />
                 )}
