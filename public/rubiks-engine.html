@@ -864,6 +864,63 @@
             return { aligned: false, targetSide: 'right', cube: null };
         }
 
+        let currentStoryboardOverlays = [];
+        let lastStoryboardPush = '';
+
+        function projectAndEmitStoryboardOverlays(force = false) {
+            if (!storyOverlaysEnabled || currentStoryboardOverlays.length === 0) {
+                if (lastStoryboardPush !== '[]') {
+                    lastStoryboardPush = '[]';
+                    try { window.parent?.postMessage({ type: 'rubiks:projectedOverlays', items: [] }, '*'); } catch {}
+                }
+                return;
+            }
+            scene.updateMatrixWorld(true);
+            const basis = getCameraRelativeAxes();
+            const F = basis.frontVec.clone().normalize();
+            const R = basis.rightVec.clone().normalize();
+            const U = new THREE.Vector3(0, 1, 0);
+            const L = R.clone().negate();
+            const B = F.clone().negate();
+            const D = U.clone().negate();
+            const camDir = camera.position.clone().normalize();
+            const half = spacing * 1.54;
+
+            const items = [];
+            for (const ov of currentStoryboardOverlays) {
+                const r = Number(ov.row) || 0;
+                const c = Number(ov.col) || 0;
+                let n = F;
+                let uAxis = R;
+                let vAxis = D;
+                if (ov.face === 'U') { n = U; uAxis = R; vAxis = F; }
+                else if (ov.face === 'D') { n = D; uAxis = R; vAxis = B; }
+                else if (ov.face === 'F') { n = F; uAxis = R; vAxis = D; }
+                else if (ov.face === 'B') { n = B; uAxis = L; vAxis = D; }
+                else if (ov.face === 'L') { n = L; uAxis = F; vAxis = D; }
+                else if (ov.face === 'R') { n = R; uAxis = B; vAxis = D; }
+                // Only show stickers on faces angled toward the camera!
+                if (n.dot(camDir) < 0.08) continue;
+                const worldPt = n.clone().multiplyScalar(half)
+                    .add(uAxis.clone().multiplyScalar((c - 1) * spacing))
+                    .add(vAxis.clone().multiplyScalar((r - 1) * spacing));
+                const proj = worldPt.project(camera);
+                items.push({
+                    id: ov.id,
+                    asset: ov.asset,
+                    rot: ov.rot || 0,
+                    mode: ov.mode || 'track',
+                    x: Math.round((proj.x * 0.5 + 0.5) * 1000) / 10,
+                    y: Math.round((-proj.y * 0.5 + 0.5) * 1000) / 10,
+                });
+            }
+            const key = JSON.stringify(items);
+            if (force || key !== lastStoryboardPush) {
+                lastStoryboardPush = key;
+                try { window.parent?.postMessage({ type: 'rubiks:projectedOverlays', items }, '*'); } catch {}
+            }
+        }
+
         function updateStageOverlayVisibility() {
             const basis = getCameraRelativeAxes();
             if (window.fenceOverlayGroup) {
@@ -880,6 +937,7 @@
             }
             // Keep sticker colors 100% pure (never tint tiles!)
             clearPlayerHighlight();
+            projectAndEmitStoryboardOverlays(true);
         }
 
         function serializeEngineState() {
@@ -1600,6 +1658,10 @@
                 storyOverlaysEnabled = Boolean(msg.enabled);
                 updateStageOverlayVisibility();
             }
+            if (msg.type === 'rubiks:setStoryboardOverlays') {
+                currentStoryboardOverlays = Array.isArray(msg.overlays) ? msg.overlays : [];
+                projectAndEmitStoryboardOverlays(true);
+            }
             if (msg.type === 'rubiks:showBeatArrow') {
                 const tok = String(msg.move || '').trim();
                 const move = resolveNotationToMove(tok.endsWith('2') ? tok[0] : tok);
@@ -1707,6 +1769,9 @@
             }
             controls.update();
             renderer.render(scene, camera);
+            if (currentStoryboardOverlays.length > 0 && storyOverlaysEnabled) {
+                projectAndEmitStoryboardOverlays(false);
+            }
         }
     </script>
 </body>
