@@ -734,7 +734,95 @@
         let allowSolveEmit = false;
         let currentBaseState = 'solved';
         let currentTargetCheck = 'solved';
+        let currentTrackMode = 'medium';
         let lastAnchorSent = { visible: false, x: -1, y: -1 };
+
+        function serializeEngineState() {
+            return cubes.map((cube) => ({
+                p: [cube.position.x, cube.position.y, cube.position.z],
+                q: [cube.quaternion.x, cube.quaternion.y, cube.quaternion.z, cube.quaternion.w],
+            }));
+        }
+
+        function emitMediumSnapshot() {
+            if (currentTrackMode !== 'medium') return;
+            try {
+                window.parent?.postMessage({
+                    type: 'rubiks:mediumSnapshot',
+                    snapshot: serializeEngineState(),
+                    targetCheck: currentTargetCheck,
+                }, '*');
+            } catch {}
+        }
+
+        function restoreEngineState(snapshot, targetCheck = 'daisy') {
+            if (!Array.isArray(snapshot) || snapshot.length !== cubes.length) return false;
+            actionQueue = [];
+            isAnimating = false;
+            pivot.rotation.set(0, 0, 0);
+            snapshot.forEach((entry, idx) => {
+                const cube = cubes[idx];
+                if (!cube || !entry?.p || !entry?.q) return;
+                cubeGroup.attach(cube);
+                cube.position.set(entry.p[0], entry.p[1], entry.p[2]);
+                cube.quaternion.set(entry.q[0], entry.q[1], entry.q[2], entry.q[3]);
+                cube.updateMatrixWorld(true);
+            });
+            currentTrackMode = 'medium';
+            currentTargetCheck = targetCheck || 'daisy';
+            allowSolveEmit = true;
+            hintAutoFollow = false;
+            clearHint();
+            return true;
+        }
+
+        function startRandomMediumInstant(targetCheck = 'daisy') {
+            actionQueue = [];
+            isAnimating = false;
+            currentTrackMode = 'medium';
+            currentBaseState = 'white_on_bottom';
+            currentTargetCheck = targetCheck || 'daisy';
+            pivot.rotation.set(0, 0, 0);
+            buildCube();
+            // Flip Yellow center to TOP so S1 White Daisy begins cleanly
+            applyWholeFlipX2Instant();
+            const moveKeys = Object.keys(ENGINE_MOVE_DEFS);
+            let prevBase = '';
+            for (let i = 0; i < 16; i++) {
+                const choices = moveKeys.filter((k) => k[0] !== prevBase);
+                const tok = choices[Math.floor(Math.random() * choices.length)];
+                prevBase = tok[0];
+                const def = ENGINE_MOVE_DEFS[tok];
+                scene.updateMatrixWorld(true);
+                const slice = cubes.filter((cube) => {
+                    const pos = new THREE.Vector3();
+                    cube.getWorldPosition(pos);
+                    return Math.round(pos[def.axis] / spacing) === def.value;
+                });
+                slice.forEach((cube) => pivot.attach(cube));
+                pivot.rotation[def.axis] += (Math.PI / 2) * def.dir;
+                pivot.updateMatrixWorld(true);
+                slice.forEach((cube) => {
+                    cubeGroup.attach(cube);
+                    cube.position.x = Math.round(cube.position.x / spacing) * spacing;
+                    cube.position.y = Math.round(cube.position.y / spacing) * spacing;
+                    cube.position.z = Math.round(cube.position.z / spacing) * spacing;
+                    const euler = new THREE.Euler().setFromQuaternion(cube.quaternion);
+                    euler.x = Math.round(euler.x / (Math.PI / 2)) * (Math.PI / 2);
+                    euler.y = Math.round(euler.y / (Math.PI / 2)) * (Math.PI / 2);
+                    euler.z = Math.round(euler.z / (Math.PI / 2)) * (Math.PI / 2);
+                    cube.quaternion.setFromEuler(euler);
+                    cube.updateMatrixWorld(true);
+                });
+                pivot.rotation.set(0, 0, 0);
+            }
+            clearHint();
+            remainingSolution = [];
+            hintAutoFollow = false;
+            allowSolveEmit = true;
+            setCue('🌼 Build the White Daisy around the Yellow Sun!');
+            emitMediumSnapshot();
+        }
 
         function isWhiteCrossComplete() {
             scene.updateMatrixWorld();
@@ -887,6 +975,7 @@
                         }
                     }
                     if (actionQueue.length === 0 && !isWholeCube) {
+                        emitMediumSnapshot();
                         notifyIfSolved();
                     }
                     processQueue();
@@ -1023,6 +1112,7 @@
             const msg = event.data;
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'rubiks:applySetup') {
+                currentTrackMode = msg.trackMode || 'easy';
                 applySetupInstant(msg.moves || [], msg.baseState || 'solved', msg.targetCheck || 'solved');
                 if (Array.isArray(msg.solutionMoves) && msg.solutionMoves.length > 0) {
                     remainingSolution = expandTokenList(msg.solutionMoves);
@@ -1041,6 +1131,13 @@
                         nextMove: remainingSolution[0] || null,
                     }, '*');
                 } catch {}
+            }
+            if (msg.type === 'rubiks:startMediumRandom') {
+                startRandomMediumInstant(msg.targetCheck || 'daisy');
+            }
+            if (msg.type === 'rubiks:restoreMediumState') {
+                restoreEngineState(msg.snapshot, msg.targetCheck || 'daisy');
+                if (msg.cue) setCue(msg.cue);
             }
             if (msg.type === 'rubiks:advanceTarget') {
                 // Zero-reshuffle stage transition: keep the EXACT live cube untouched!
