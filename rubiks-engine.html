@@ -979,9 +979,11 @@
             if (currentTrackMode !== 'medium') return;
             if (performedTok) lastPerformedMove = performedTok;
             const isS1 = currentTargetCheck === 'daisy';
+            const isS2 = currentTargetCheck === 'white_cross';
             const isS3 = currentTargetCheck === 'first_layer';
             const isS4 = currentTargetCheck === 'second_layer';
             const daisyInfo = isS1 ? detectDaisySituation() : null;
+            const stemMatched = isS2 ? checkFrontTopPetalMatchesCenter() : false;
             const cornerAligned = isS3 ? checkTopFrontRightWhiteCornerAligned() : false;
             const cornerTwisted = isS3 ? checkBottomFrontRightWhiteCornerTwisted() : false;
             const s4Info = isS4 ? checkStage4PlayerAligned() : { aligned: false, targetSide: 'right' };
@@ -1014,6 +1016,7 @@
                     targetCheck: currentTargetCheck,
                     performedMove: performedTok || null,
                     daisySituation: daisyInfo ? daisyInfo.kind : null,
+                    stemMatched,
                     cornerAligned,
                     cornerTwisted,
                     playerAligned: s4Info.aligned,
@@ -1233,6 +1236,94 @@
             });
         }
 
+        function isYellowCrossComplete() {
+            if (!isSecondLayerComplete()) return false;
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const up = new THREE.Vector3(0, 1, 0);
+            if (getStickerHex(findCubeAt(0, 1, 0), up) !== COLORS.down) return false; // Yellow center on top!
+            return [[1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1]].every(
+                (coord) => getStickerHex(findCubeAt(...coord), up) === COLORS.down
+            );
+        }
+
+        function isYellowFaceComplete() {
+            if (!isYellowCrossComplete()) return false;
+            scene.updateMatrixWorld();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findCubeAt = (x, y, z) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === x && Math.round(pos.y / spacing) === y && Math.round(pos.z / spacing) === z;
+            });
+            const getStickerHex = (cube, targetNormal) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(targetNormal) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const up = new THREE.Vector3(0, 1, 0);
+            for (let x = -1; x <= 1; x++) {
+                for (let z = -1; z <= 1; z++) {
+                    if (getStickerHex(findCubeAt(x, 1, z), up) !== COLORS.down) return false;
+                }
+            }
+            return true;
+        }
+
+        function checkFrontTopPetalMatchesCenter() {
+            scene.updateMatrixWorld(true);
+            const basis = getCameraRelativeAxes();
+            const localNormals = [
+                new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1),
+            ];
+            const findAt = (vec) => cubes.find((c) => {
+                const pos = new THREE.Vector3();
+                c.getWorldPosition(pos);
+                return Math.round(pos.x / spacing) === Math.round(vec.x)
+                    && Math.round(pos.y / spacing) === Math.round(vec.y)
+                    && Math.round(pos.z / spacing) === Math.round(vec.z);
+            });
+            const getHex = (cube, n) => {
+                if (!cube) return null;
+                for (let i = 0; i < 6; i++) {
+                    const wn = localNormals[i].clone().transformDirection(cube.matrixWorld).round();
+                    if (wn.distanceTo(n) < 0.1) return cube.material[i].color.getHex();
+                }
+                return null;
+            };
+            const topFrontEdge = findAt(new THREE.Vector3(0, 1, 0).add(basis.frontVec));
+            const frontCenter = findAt(basis.frontVec);
+            if (!topFrontEdge || !frontCenter) return false;
+            return getHex(topFrontEdge, new THREE.Vector3(0, 1, 0)) === COLORS.up
+                && getHex(topFrontEdge, basis.frontVec) === getHex(frontCenter, basis.frontVec);
+        }
+
         function notifyIfSolved() {
             if (!allowSolveEmit) return;
             const done = currentTargetCheck === 'daisy'
@@ -1243,7 +1334,11 @@
                         ? isFirstLayerComplete()
                         : currentTargetCheck === 'second_layer'
                             ? isSecondLayerComplete()
-                            : isCubeVisuallySolved();
+                            : currentTargetCheck === 'yellow_cross'
+                                ? isYellowCrossComplete()
+                                : currentTargetCheck === 'yellow_face'
+                                    ? isYellowFaceComplete()
+                                    : isCubeVisuallySolved();
             if (done) {
                 allowSolveEmit = false;
                 const msg = currentTargetCheck === 'daisy'
@@ -1253,8 +1348,12 @@
                         : currentTargetCheck === 'first_layer'
                             ? '🏡 First Layer Complete!'
                             : currentTargetCheck === 'second_layer'
-                                ? '📦 Second Layer Complete!'
-                                : '🎉 Solved! Great work!';
+                                ? '🌸 Second Layer Complete!'
+                                : currentTargetCheck === 'yellow_cross'
+                                    ? '☀️ Yellow Cross Complete!'
+                                    : currentTargetCheck === 'yellow_face'
+                                        ? '🐟 Yellow Roof Complete!'
+                                        : '🎉 Solved! Great work!';
                 setCue(msg);
                 try {
                     window.parent?.postMessage({ type: 'rubiks:solved', targetCheck: currentTargetCheck }, '*');
